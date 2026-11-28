@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '@/app/lib/supabase'
 
-type Target = { id: string; name: string; locality?: string }
+type Target = { id: string; name: string; locality?: string; aliases?: string[] }
 type Edition = {
   id: string; title: string; date: string | null; city: string | null; country: string | null
   brand: string | null; series_id: string | null; organizer_id: string | null; review_count: number
@@ -19,6 +19,11 @@ const formatDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeZ
 const countryNames = new Intl.DisplayNames('de', { type: 'region' })
 const labelFor = (e: Edition) => [e.date ? formatDate.format(new Date(e.date)) : 'Termin offen', e.city, e.country].filter(Boolean).join(' · ')
 const searchable = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase('de')
+const nameFields = (target: Target) => [target.name, target.locality ?? '', ...(target.aliases ?? [])]
+const compactName = (text: string) => searchable(text).replace(/[^\p{L}\p{N}]/gu, '')
+const matchesTarget = (target: Target, query: string) =>
+  searchable(nameFields(target).join(' ')).includes(searchable(query)) ||
+  nameFields(target).some(name => compactName(name).includes(compactName(query)))
 const errors: Record<string, string> = {
   review_assignment_changed: 'Eine Zuordnung wurde inzwischen geändert. Die Übersicht wurde aktualisiert.',
   review_assignment_in_use: 'Ausgaben mit vorhandenen Bewertungen sind vor einer Neuzuordnung geschützt.',
@@ -31,7 +36,7 @@ function TargetPicker({ title, items, value, onChange }: {
   title: string; items: Target[]; value: Choice; onChange: (value: Choice) => void
 }) {
   const [query, setQuery] = useState('')
-  const matches = items.filter(item => searchable(item.name + ' ' + (item.locality ?? '')).includes(searchable(query)))
+  const matches = items.filter(item => matchesTarget(item, query))
   const visible = matches.some(item => item.id === value.id) ? matches : [...items.filter(item => item.id === value.id), ...matches]
   return (
     <fieldset className="grid min-w-0 content-start gap-2 rounded-xl border border-white/10 p-3">
@@ -63,7 +68,7 @@ function TargetDirectory({ title, kind, items, editions, onSaved }: {
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const active = items.find(item => item.id === selected)
-  const matches = items.filter(item => searchable(item.name+' '+(item.locality ?? '')).includes(searchable(query)))
+  const matches = items.filter(item => matchesTarget(item, query))
   const attached = editions.filter(edition => (kind === 'series' ? edition.series_id : edition.organizer_id) === selected)
   async function rename(event: FormEvent) {
     event.preventDefault()
@@ -137,7 +142,7 @@ export default function AssignmentManager() {
     (!year || edition.date?.startsWith(year)) &&
     (!country || edition.country === country) &&
     (!status || Boolean(edition.series_id) === (status === 'assigned')) &&
-    searchable([edition.title, edition.city, edition.brand, organizerName(edition.organizer_id)].join(' ')).includes(searchable(search)),
+    searchable([edition.title, edition.city, edition.brand, organizerName(edition.organizer_id), ...(data?.organizers.find(item => item.id === edition.organizer_id)?.aliases ?? [])].join(' ')).includes(searchable(search)),
   ) ?? []
   const nextName = (choice: Choice, current: string, lookup: (id: string | null) => string) =>
     choice.id === 'new' ? choice.name.trim()+' (neu)' : choice.id ? lookup(choice.id) : current

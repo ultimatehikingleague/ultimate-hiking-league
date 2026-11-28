@@ -1,4 +1,5 @@
-import { notFound } from 'next/navigation'
+import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
+import { notFound, redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { supabase } from '@/app/lib/supabase'
 import { reviewCopy } from '@/app/lib/review-copy'
@@ -12,6 +13,10 @@ export const dynamic = 'force-dynamic'
 export default async function OrganizerPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams?: Promise<ReviewQuery> }) {
   const [{slug}, locale, query] = await Promise.all([params, getLocale(), searchParams])
   const cursor = reviewCursor(query?.before)
+  const { data: canonical } = await supabase.rpc('uhl_resolve_organizer_slug', { p_slug: slug })
+  if (typeof canonical === 'string' && canonical !== slug) {
+    redirect(`/${locale}/organizers/${encodeURIComponent(canonical)}${cursor ? `?before=${cursor}` : ''}`)
+  }
   const copy = reviewCopy(locale)
   const [overview, entries] = await Promise.all([
     supabase.rpc('uhl_organizer_review_summary', { p_slug: slug }),
@@ -20,6 +25,7 @@ export default async function OrganizerPage({ params, searchParams }: { params: 
   const organizer = (overview.data as (ReviewSummary & { name: string })[] | null)?.[0]
   if (!organizer && !overview.error) notFound()
   return <main className="min-h-screen bg-[#141312] text-stone-100">
+      <ReviewRefresh />
     <ReviewRankingHero locale={locale} title={organizer?.name ?? copy.organizer}>
       {organizer && <ReviewBadge {...organizer} locale={locale} />}
     </ReviewRankingHero>

@@ -1,7 +1,8 @@
 'use client'
 
 import ProfileEventReviewLink from '../components/reviews/ProfileEventReviewLink'
-import { eventReviewSummaries, type ReviewSummary } from '../lib/event-reviews'
+import { useReviewRefresh } from '../lib/review-refresh'
+import { eventReviewSummaries, type EventReviewSummary, type ReviewSummary } from '../lib/event-reviews'
 
 import { useLocale, useTranslations } from 'next-intl'
 import type { UiFeedback } from '../../i18n/feedback'
@@ -10,7 +11,7 @@ import { garminAttribution, type GarminRecordAttribution } from '../lib/activity
 import { formatDistanceKm, formatElevationMeters, formatElapsedTime } from '../lib/activity/display'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useMilestoneLaunch } from '../lib/useMilestoneLaunch'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { formatRankingDistance } from '@/i18n/display'
 import { FIRST_SEASON_YEAR, getSeasonYear, SEASON_RANKINGS_START } from '../lib/season'
@@ -340,6 +341,27 @@ export default function AccountPage() {
   const [seasonHistory, setSeasonHistory] = useState<SeasonStat[]>([])
   const milestoneLive = useMilestoneLaunch()
   const [milestoneBalance, setMilestoneBalance] = useState<number | null>(null)
+  const reviewRequest = useRef<AbortController | null>(null)
+
+  useReviewRefresh(() => {
+    const ids = new Set(records.flatMap(record => record.event_master_id && record.eventReview ? [record.event_master_id] : []))
+    if (!ids.size) return
+    reviewRequest.current?.abort()
+    const controller = new AbortController()
+    reviewRequest.current = controller
+    void (async () => {
+      const { data, error } = await supabase.rpc('uhl_event_review_summaries', { p_events: [...ids] }).abortSignal(controller.signal)
+      if (error || controller.signal.aborted) return
+      const summaries = new Map((data as EventReviewSummary[]).map(row => [row.event_id, row]))
+      setRecords(current => current.map(record => {
+        if (!record.eventReview || !record.event_master_id || !ids.has(record.event_master_id)) return record
+        const summary = summaries.get(record.event_master_id)
+        return { ...record, eventReview: { ...record.eventReview, summary: { score: summary?.score ?? null, review_count: summary?.review_count ?? 0 } } }
+      }))
+    })()
+  })
+  useEffect(() => () => reviewRequest.current?.abort(), [])
+
   useEffect(() => {
     if (!milestoneLive) { setMilestoneBalance(null); return }
     let cancelled = false
@@ -606,7 +628,7 @@ export default function AccountPage() {
           const review = record.event_master_id == null ? undefined : reviewSummaries.get(record.event_master_id)
           return {
             ...record,
-            eventReview: event?.slug && review ? { slug: event.slug, summary: { score: review.score, review_count: review.review_count } } : undefined,
+            eventReview: event?.slug ? { slug: event.slug, summary: { score: review?.score ?? null, review_count: review?.review_count ?? 0 } } : undefined,
             event_master_id: record.event_master_id,
             event_name: event?.title ?? record.custom_title ?? 'Privater Eintrag',
             displayEventName: event?.title ?? record.custom_title,

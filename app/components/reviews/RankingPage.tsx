@@ -1,3 +1,4 @@
+import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import { getLocale } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { supabase } from '@/app/lib/supabase'
@@ -31,6 +32,7 @@ export default async function RankingPage({ kind, searchParams }: RankingProps &
   const rows = data as RankingRow[] | null
 
   return <main className="min-h-screen bg-[#141312] text-stone-100">
+      <ReviewRefresh />
     <ReviewRankingHero locale={locale} title={kind === 'series' ? copy.events : copy.organizers} />
     <div className="mx-auto max-w-5xl space-y-6 px-6 py-10 md:px-10">
       {error && <p role="alert">{copy.error}</p>}
