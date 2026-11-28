@@ -1,3 +1,4 @@
+import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import { eventReviewSummaries, reviewCursor, type PublicReview, type ReviewQuery } from '../../lib/event-reviews'
 import ReviewPanel, { ReviewOverviewLink } from '../../components/reviews/ReviewPanel'
 import { ReviewBadge } from '../../components/reviews/ReviewDisplay'
@@ -232,6 +233,7 @@ export default async function EventDetailPage({
 
   return (
     <main className="min-h-screen bg-[#141312] text-stone-100">
+      <ReviewRefresh />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <img

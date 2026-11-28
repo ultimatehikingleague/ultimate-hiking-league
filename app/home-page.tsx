@@ -1,3 +1,4 @@
+import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import { useLocale, useTranslations } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
@@ -233,6 +234,7 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-[#141312] text-stone-100">
+      <ReviewRefresh />
       <SeasonRefresh year={year} />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">

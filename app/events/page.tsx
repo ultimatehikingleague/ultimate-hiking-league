@@ -1,3 +1,4 @@
+import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import { eventReviewSummaries, type ReviewSummary } from '../lib/event-reviews'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
 import { useTranslations } from 'next-intl'
@@ -188,6 +189,7 @@ export default async function EventsPage() {
 
   return (
     <main className="min-h-screen bg-[#141312] text-stone-100">
+      <ReviewRefresh />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <img

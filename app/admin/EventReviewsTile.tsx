@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useLocale } from 'next-intl'
+import { useReviewRefresh } from '../lib/review-refresh'
 import { reviewUiCopy } from '../lib/review-copy'
 import { supabase } from '../lib/supabase'
 
@@ -15,6 +16,9 @@ export default function EventReviewsTile() {
   const [failed, setFailed] = useState(false)
   const label = pending === null ? (failed ? copy.unavailable : copy.loading) : copy.pending
   const badge = pending === null ? (failed ? '—' : '…') : new Intl.NumberFormat(locale).format(pending)
+
+  const [refreshVersion, setRefreshVersion] = useState(0)
+  useReviewRefresh(() => setRefreshVersion(version => version + 1))
 
   useEffect(() => {
     let request: AbortController | undefined
@@ -49,17 +53,9 @@ export default function EventReviewsTile() {
       }
     }
 
-    function restore(event: PageTransitionEvent) {
-      if (event.persisted) void refresh()
-    }
-
     void refresh()
-    window.addEventListener('pageshow', restore)
-    return () => {
-      request?.abort()
-      window.removeEventListener('pageshow', restore)
-    }
-  }, [])
+    return () => request?.abort()
+  }, [refreshVersion])
 
   return (
     <Link href="/admin/event-reviews" className="relative inline-flex items-center rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 hover:bg-white/10">

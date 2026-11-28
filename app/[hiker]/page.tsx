@@ -1,3 +1,4 @@
+import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import ProfileEventReviewLink from '../components/reviews/ProfileEventReviewLink'
 import { eventReviewSummaries } from '../lib/event-reviews'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -275,6 +276,7 @@ const elevationPerKm =
 
   return (
     <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
+      <ReviewRefresh />
       <SeasonRefresh year={year} />
       <div className="mx-auto max-w-5xl">
         <ProfileBrandBar />

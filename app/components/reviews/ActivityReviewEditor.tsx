@@ -1,5 +1,7 @@
 'use client'
 
+import { notifyReviewChange } from '@/app/lib/review-refresh'
+import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '@/app/lib/supabase'
 import { reviewCopy } from '@/app/lib/review-copy'
@@ -9,6 +11,7 @@ import ReviewFields, { emptyReviewDraft, reviewOptIn } from './ReviewFields'
 type OwnReview = { id: number; status: string; stars: number[]; comments: (string | null)[]; show_name: boolean; pending_revision: boolean; editable: boolean }
 
 export default function ActivityReviewEditor({ recordId, locale }: { recordId: number; locale: string }) {
+  const router = useRouter()
   const copy = reviewCopy(locale)
   const policy = reviewPolicyCopy(locale)
   const [eventId, setEventId] = useState<number>()
@@ -48,6 +51,7 @@ export default function ActivityReviewEditor({ recordId, locale }: { recordId: n
       ? await supabase.rpc('uhl_revise_review', { p_review: own.id, ...content })
       : await supabase.rpc('uhl_submit_review', { p_event: eventId, p_record: recordId, ...content })
     if (!error) {
+      notifyReviewChange()
       const { data } = await supabase.rpc('uhl_my_review', { p_event: eventId })
       setOwn(data?.[0])
       setOpen(false)
@@ -62,6 +66,8 @@ export default function ActivityReviewEditor({ recordId, locale }: { recordId: n
     const { error } = await supabase.rpc('uhl_manage_own_review', { p_review: own.id, p_action: action })
     const {data} = !error ? await supabase.rpc('uhl_my_review', { p_event: eventId }) : {data:null}
     if (!error) {
+      notifyReviewChange()
+      router.refresh()
       setOwn(data?.[0])
       setDraft(current => ({...current, named:false}))
       if (action === 'withdraw') setOpen(false)

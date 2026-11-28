@@ -1,5 +1,7 @@
 'use client'
 
+import { notifyReviewChange } from '@/app/lib/review-refresh'
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/app/lib/supabase'
@@ -34,6 +36,7 @@ const button = 'rounded-lg border border-white/20 bg-white/5 px-4 py-2 hover:bg-
 const copy = reviewCopy('de')
 
 export default function AdminReviews() {
+  const router = useRouter()
   const [allowed, setAllowed] = useState<boolean | null | 'error'>(null)
   const [filter, setFilter] = useState<Status>('pending')
   const [reviews, setReviews] = useState<Review[]>([])
@@ -65,7 +68,12 @@ export default function AdminReviews() {
       p_review: review.id, p_status: target, p_note: String(form.get('note') ?? ''), p_revision: review.revision,
     })
     if (error) setMessage(copy.error)
-    else { await load(filter); setMessage('Entscheidung gespeichert.') }
+    else {
+      notifyReviewChange()
+      router.refresh()
+      await load(filter)
+      setMessage('Entscheidung gespeichert.')
+    }
     setBusy(false)
   }
 
@@ -75,7 +83,11 @@ export default function AdminReviews() {
     const { error } = await supabase.rpc('uhl_redact_review_comment', {
       p_review: review.id, p_category: category, p_note: 'Kommentar entfernt', p_draft: review.is_revision,
     })
-    if (!error) await load(filter)
+    if (!error) {
+      notifyReviewChange()
+      router.refresh()
+      await load(filter)
+    }
     setMessage(error ? copy.error : 'Kommentar entfernt.')
     setBusy(false)
   }
