@@ -13,6 +13,17 @@ import { activityDateInBerlin } from '../lib/activity/compare'
 import { ActivitySummary, type ActivityPreview } from './ActivityImportPreview'
 import { type GarminInboxActivity } from '../lib/activity/garmin-metrics'
 
+const reviewInvitationCopy: Record<string, [title: string, description: string]> = {
+  de: ['Deine Erfahrung zählt!', 'Bewerte diese Veranstaltung und hilf anderen Hikern bei der Wahl ihrer nächsten Herausforderung.'],
+  en: ['Your experience counts!', 'Review this event and help other hikers choose their next challenge.'],
+  fr: ['Ton expérience compte !', 'Donne ton avis sur cet événement et aide les autres randonneurs à choisir leur prochain défi.'],
+  nl: ['Jouw ervaring telt!', 'Beoordeel dit evenement en help andere wandelaars hun volgende uitdaging te kiezen.'],
+  it: ['La tua esperienza conta!', 'Recensisci questo evento e aiuta gli altri escursionisti a scegliere la loro prossima sfida.'],
+  es: ['¡Tu experiencia cuenta!', 'Valora este evento y ayuda a otros senderistas a elegir su próximo reto.'],
+  pl: ['Twoje doświadczenie ma znaczenie!', 'Oceń to wydarzenie i pomóż innym piechurom wybrać kolejne wyzwanie.'],
+  cs: ['Na tvé zkušenosti záleží!', 'Ohodnoť tuto akci a pomoz ostatním turistům vybrat si další výzvu.'],
+}
+
 const eventSelectClass = 'mt-2 min-h-11 w-full rounded-xl border border-white/15 bg-stone-900 px-3 text-sm text-white'
 
 type EntryMode = 'import' | 'manual'
@@ -58,6 +69,7 @@ export default function RecordSubmissionForm({
   const ui = useTranslations('ui')
   const garminText = useTranslations('garminDisplay')
   const locale = useLocale()
+  const [reviewTitle, reviewDescription] = reviewInvitationCopy[locale] ?? reviewInvitationCopy.en
   const errorText = (feedback: UiFeedback<'recordSubmission'>) => {
     if (locale === 'de' && feedback.key === 'importFailed' && feedback.detail) return feedback.detail
     return t(feedback.key, { message: locale === 'de' ? feedback.detail ?? t('unknown') : '' })
@@ -843,9 +855,14 @@ if (isOfficialEvent) {
           />
         </div>}
 
-        {!garminActivity && isOfficialEvent && <div className="space-y-4 rounded-2xl border border-white/15 p-4">
-          <label className="flex items-center gap-3 font-medium">
-            <input type="checkbox" className="accent-amber-300" checked={reviewEnabled} onChange={event => setReviewEnabled(event.target.checked)} />
+        {!garminActivity && isOfficialEvent && <div className="space-y-4 rounded-2xl border border-amber-300/25 bg-gradient-to-br from-[#29231a] to-[#1c1a17] p-4 shadow-lg shadow-black/15 sm:p-5">
+          <div className="space-y-1.5">
+            <p aria-hidden="true" className="text-base tracking-[0.18em] text-amber-300">★★★★★</p>
+            <h3 className="text-lg font-bold text-white">{reviewTitle}</h3>
+            <p className="text-sm leading-relaxed text-stone-300">{reviewDescription}</p>
+          </div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm font-medium text-stone-100 transition hover:border-amber-300/25 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-amber-300">
+            <input type="checkbox" className="size-4 shrink-0 accent-amber-300" checked={reviewEnabled} onChange={event => setReviewEnabled(event.target.checked)} />
             {reviewOptIn(locale)}
           </label>
           {reviewEnabled && <ReviewFields locale={locale} value={reviewDraft} onChange={setReviewDraft} />}
