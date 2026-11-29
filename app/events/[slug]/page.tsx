@@ -1,4 +1,7 @@
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
+import EventCalendarAction from '../../components/EventCalendarAction'
+import EventCalendarScope from '../../components/EventCalendarScope'
+import { isUpcomingOrToday } from '../../lib/event-calendar-date'
 import { eventReviewSummaries, reviewCursor, type PublicReview, type ReviewQuery } from '../../lib/event-reviews'
 import ReviewPanel, { ReviewOverviewLink } from '../../components/reviews/ReviewPanel'
 import { ReviewBadge } from '../../components/reviews/ReviewDisplay'
@@ -279,11 +282,16 @@ export default async function EventDetailPage({
               </span>
             </div>
 
-            <div className="flex flex-col items-start gap-4 lg:flex-row lg:items-center">
+            <div className="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-center">
               <h1 className="min-w-0 text-4xl font-bold tracking-tight text-white md:text-6xl">{event.title}</h1>
               {reviewSummary && <ReviewOverviewLink>
                 {reviewSummary.review_count ? <ReviewBadge {...reviewSummary} locale={locale} stacked /> : reviewCopy(locale).reviews}
               </ReviewOverviewLink>}
+              {isUpcomingOrToday(event.event_date) && (
+                <EventCalendarScope>
+                  <EventCalendarAction eventId={event.id} />
+                </EventCalendarScope>
+              )}
             </div>
 
             

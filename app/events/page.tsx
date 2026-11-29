@@ -8,6 +8,8 @@ import Link from '@/i18n/prototype/LocalizedLink'
 import { formatDistanceKm } from '../lib/activity/display'
 import { supabase } from '../lib/supabase'
 import EventsFilterClient from '../components/EventsFilterClient'
+import EventCalendarScope from '../components/EventCalendarScope'
+import { isUpcomingOrToday } from '../lib/event-calendar-date'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,17 +42,6 @@ type EventItem = {
   brand: string
   special?: string
   review?: ReviewSummary
-}
-
-function getTodayStart() {
-  const now = new Date()
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate())
-}
-
-function isUpcomingOrToday(eventDate?: string | null) {
-  if (!eventDate) return false
-  const date = new Date(eventDate)
-  return date >= getTodayStart()
 }
 
 async function getEvents() {
@@ -258,7 +249,9 @@ export default async function EventsPage() {
           </div>
 
           {upcomingEvents.length > 0 ? (
-            <EventsFilterClient events={upcomingEvents} partnerAds={partnerAds} />
+            <EventCalendarScope>
+              <EventsFilterClient events={upcomingEvents} partnerAds={partnerAds} />
+            </EventCalendarScope>
           ) : (
             <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-4 text-sm text-stone-400">
               {t('noneListed')}

@@ -14,6 +14,7 @@ import {
   Users,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { removeCalendarEvent } from '../../lib/personal-event-calendar'
 import RecordSubmissionForm from '../../components/RecordSubmissionForm'
 
 
@@ -194,10 +195,7 @@ const [eventDistances, setEventDistances] = useState<
     }, []) 
 
     async function removeEventFromCalendar(calendarEntryId: number) {
-        const { error } = await supabase
-            .from('user_event_calendar')
-            .delete()
-            .eq('id', calendarEntryId)
+        const { error } = await removeCalendarEvent({ id: calendarEntryId })
 
         if (error) {
             console.error('Event konnte nicht aus dem Kalender entfernt werden:', error)
