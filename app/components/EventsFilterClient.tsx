@@ -1,12 +1,12 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { CalendarDays } from 'lucide-react'
 import { EventSponsors } from './PartnerPlacements'
 import { eventAdIndex, type PartnerAd } from '../lib/partnerBookings'
-import { supabase } from '../lib/supabase'
+import EventCalendarAction, { useEventCalendar } from './EventCalendarAction'
 import type { ReviewSummary } from '../lib/event-reviews'
 import { ReviewBadge } from './reviews/ReviewDisplay'
 
@@ -86,17 +86,9 @@ function getMonthLabel(dateString: string, locale: string, missing: string) {
 
 function EventCard({
   event,
-  userId,
-  isSaved,
-  calendarLoading,
-  onAddToCalendar,
   ads,
 }: {
   event: EventItem
-  userId: string | null
-  isSaved: boolean
-  calendarLoading: boolean
-  onAddToCalendar: (eventId: number) => Promise<void>
   ads?: PartnerAd[]
 }) {
   const t = useTranslations('eventCalendar')
@@ -159,24 +151,7 @@ function EventCard({
           {t('openEvent')}
         </Link>
 
-        {userId ? (
-          <button
-            type="button"
-            onClick={() => onAddToCalendar(event.id)}
-            disabled={calendarLoading || isSaved}
-            className={`inline-flex items-center rounded-2xl border px-4 py-2 text-sm font-medium transition ${
-              isSaved
-                ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
-                : 'border-white/15 bg-white/5 text-stone-100 hover:bg-white/10'
-            } disabled:cursor-default`}
-          >
-            {calendarLoading
-              ? t('loadingCalendar')
-              : isSaved
-                ? t('saved')
-                : t('addToCalendar')}
-          </button>
-        ) : null}
+        <EventCalendarAction eventId={event.id} allowRemove={false} />
       </div>
     </div>
   )
@@ -193,65 +168,7 @@ export default function EventsFilterClient({
   const locale = useLocale()
   const [selectedCountry, setSelectedCountry] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const [userId, setUserId] = useState<string | null>(null)
-  const [savedEventIds, setSavedEventIds] = useState<Set<number>>(new Set())
-  const [calendarLoading, setCalendarLoading] = useState(true)
-
-  useEffect(() => {
-    async function loadCalendar() {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
-
-      const currentUserId = session?.user?.id ?? null
-      setUserId(currentUserId)
-
-      if (!currentUserId) {
-        setCalendarLoading(false)
-        return
-      }
-
-      const { data, error } = await supabase
-        .from('user_event_calendar')
-        .select('event_master_id')
-        .eq('user_id', currentUserId)
-
-      if (!error && data) {
-        setSavedEventIds(
-          new Set(
-            data.map((item) => Number(item.event_master_id))
-          )
-        )
-      }
-
-      setCalendarLoading(false)
-    }
-
-    loadCalendar()
-  }, [])
-
-  async function addEventToCalendar(eventId: number) {
-    if (!userId || savedEventIds.has(eventId)) return
-
-    const { error } = await supabase
-      .from('user_event_calendar')
-      .insert({
-        user_id: userId,
-        event_master_id: eventId,
-        status: 'planned',
-      })
-
-    if (error) {
-      console.error('Event konnte nicht zum Kalender hinzugefügt werden:', error)
-      return
-    }
-
-    setSavedEventIds((current) => {
-      const next = new Set(current)
-      next.add(eventId)
-      return next
-    })
-  }
+  const { userId } = useEventCalendar()
 
   const countries = useMemo<CountryOption[]>(() => {
     const groupedCountries = new Map<string, number>()
@@ -389,8 +306,7 @@ export default function EventsFilterClient({
       {featuredEvents.length > 0 && (
         <div className="mb-8 grid gap-4 xl:grid-cols-2">
           {featuredEvents.map(event => (
-            <EventCard key={event.id} event={event} ads={adsByEvent.get(event.id)} userId={userId}
-              isSaved={savedEventIds.has(event.id)} calendarLoading={calendarLoading} onAddToCalendar={addEventToCalendar} />
+            <EventCard key={event.id} event={event} ads={adsByEvent.get(event.id)} />
           ))}
         </div>
       )}
@@ -434,10 +350,6 @@ export default function EventsFilterClient({
                     <EventCard
                       key={event.id}
                       event={event}
-                      userId={userId}
-                      isSaved={savedEventIds.has(event.id)}
-                      calendarLoading={calendarLoading}
-                      onAddToCalendar={addEventToCalendar}
                     />
                   ))}
                 </div>

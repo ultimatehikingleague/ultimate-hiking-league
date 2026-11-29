@@ -2,6 +2,9 @@ import { getTranslations } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatDistanceKm } from '../lib/activity/display'
 import { supabase } from '../lib/supabase'
+import EventCalendarAction from '../components/EventCalendarAction'
+import EventCalendarScope from '../components/EventCalendarScope'
+import { isUpcomingOrToday } from '../lib/event-calendar-date'
 
 type SearchPageProps = {
   searchParams: Promise<{
@@ -197,42 +200,46 @@ export default async function SearchPage({
                 </div>
 
                 {(events ?? []).length > 0 ? (
-                  <div className="space-y-3">
-                    {(events ?? []).map((event) => (
-                      <Link
-                        key={event.id}
-                        href={`/events/${event.slug}`}
-                        className="block rounded-2xl border border-white/10 bg-black/10 p-4 transition hover:border-white/20 hover:bg-white/[0.05]"
-                      >
-                        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                          <div className="min-w-0">
-                            <div className="truncate font-semibold text-white">
-                              {event.city ?? t('unknownLocation')}
-                              {event.brand ? ` · ${event.brand}` : ''}
-                            </div>
+                  <EventCalendarScope>
+                    <div className="space-y-3">
+                      {(events ?? []).map((event) => (
+                        <article key={event.id} className="relative grid gap-3 rounded-2xl border border-white/10 bg-black/10 p-4 transition hover:border-white/20 hover:bg-white/[0.05]">
+                          <Link
+                            href={`/events/${event.slug}`}
+                            className="block outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-stone-200"
+                          >
+                            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                              <div className="min-w-0">
+                                <div className="truncate font-semibold text-white">
+                                  {event.city ?? t('unknownLocation')}
+                                  {event.brand ? ` · ${event.brand}` : ''}
+                                </div>
 
-                            <div className="mt-1 text-sm text-stone-400">
-                              {event.title ?? t('untitledEvent')}
-                            </div>
+                                <div className="mt-1 text-sm text-stone-400">
+                                  {event.title ?? t('untitledEvent')}
+                                </div>
 
-                            <div className="mt-1 text-sm text-stone-400">
-                              {countryToFlag(event.country_code)}{' '}
-                              {event.country ?? '—'}
-                            </div>
-                          </div>
+                                <div className="mt-1 text-sm text-stone-400">
+                                  {countryToFlag(event.country_code)}{' '}
+                                  {event.country ?? '—'}
+                                </div>
+                              </div>
 
-                          <div className="text-left md:text-right">
-                            <div className="text-sm text-stone-300">
-                              {formatDate(event.event_date)}
+                              <div className="text-left md:text-right">
+                                <div className="text-sm text-stone-300">
+                                  {formatDate(event.event_date)}
+                                </div>
+                                <div className="text-xs text-stone-500">
+                                  {formatDistances(event.event_distances)}
+                                </div>
+                              </div>
                             </div>
-                            <div className="text-xs text-stone-500">
-                              {formatDistances(event.event_distances)}
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
+                          </Link>
+                          {isUpcomingOrToday(event.event_date) && <EventCalendarAction eventId={event.id} />}
+                        </article>
+                      ))}
+                    </div>
+                  </EventCalendarScope>
                 ) : (
                   <div className="rounded-2xl border border-white/10 bg-black/10 p-4 text-sm text-stone-400">
                     {t('noEvents')}
