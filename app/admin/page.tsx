@@ -13,6 +13,7 @@ import { supabase } from '../lib/supabase'
 import ProfileBrandBar from '../components/ProfileBrandBar'
 import GarminMonitoring from './GarminMonitoring'
 import EventReviewsTile from './EventReviewsTile'
+import { insertCalendarEvent, previewEventOfficialUrls } from './event-actions'
 
 type AdminUserRow = {
   user_id: string
@@ -137,7 +138,8 @@ type EventCsvImportRow = {
   brand: string
   distancesRaw: string
   description: string
-  official_url: string
+  official_url: string | null
+  officialUrlWarning: string | null
   distances: number[]
   normalizedCountry: string | null
   normalizedCountryCode: string | null
@@ -373,15 +375,6 @@ function isValidIsoDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const date = new Date(value)
   return !Number.isNaN(date.getTime())
-}
-
-function isValidHttpUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
 }
 
 function parseDistanceList(input: string) {
@@ -1605,9 +1598,14 @@ export default function AdminPage() {
       const { name: normalizedCountry, code: normalizedCountryCode } =
         normalizeCountryForEvent(eventCountry)
 
-      const { data: createdEvent, error: eventError } = await supabase
-        .from('events_master')
-        .insert({
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        setEventCreateMessage('Bitte erneut anmelden.')
+        return
+      }
+      const { data: createdEvent, error: eventError, warning } = await insertCalendarEvent(
+        session.access_token,
+        {
           slug,
           title: eventTitle.trim(),
           city: eventCity.trim() || null,
@@ -1616,13 +1614,12 @@ export default function AdminPage() {
           event_date: eventDate,
           brand: eventBrand.trim() || null,
           description: eventDescription.trim() || null,
-          official_url: eventOfficialUrl.trim() || null,
-        })
-        .select('id')
-        .single()
+          official_url: eventOfficialUrl,
+        },
+      )
 
       if (eventError || !createdEvent) {
-        setEventCreateMessage(`Fehler: ${eventError?.message}`)
+        setEventCreateMessage(`Fehler: ${eventError ?? 'Event konnte nicht erstellt werden.'}`)
         return
       }
 
@@ -1652,7 +1649,7 @@ export default function AdminPage() {
       setEventDescription('')
       setEventOfficialUrl('')
 
-      setEventCreateMessage('Event erfolgreich erstellt.')
+      setEventCreateMessage(warning ? `Event erfolgreich erstellt. ${warning}` : 'Event erfolgreich erstellt.')
     } catch (err: any) {
       setEventCreateMessage(err.message ?? 'Unbekannter Fehler')
     } finally {
@@ -1680,7 +1677,15 @@ export default function AdminPage() {
         }
       )
 
-      const rows = (parsed.data ?? []).map((rawRow, index) => {
+      const rawRows = parsed.data ?? []
+      const officialUrls: Awaited<ReturnType<typeof previewEventOfficialUrls>> = []
+      for (let start = 0; start < rawRows.length; start += 100) {
+        const batch = rawRows.slice(start, start + 100)
+        officialUrls.push(...await previewEventOfficialUrls(
+          batch.map((row) => String(row.official_url ?? '')),
+        ))
+      }
+      const rows = rawRows.map((rawRow, index) => {
         const title = String(rawRow.title ?? '').trim()
         const event_date = String(rawRow.event_date ?? '').trim()
         const city = String(rawRow.city ?? '').trim()
@@ -1688,7 +1693,7 @@ export default function AdminPage() {
         const brand = String(rawRow.brand ?? '').trim()
         const distancesRaw = String(rawRow.distances ?? '').trim()
         const description = String(rawRow.description ?? '').trim()
-        const official_url = String(rawRow.official_url ?? '').trim()
+        const officialUrl = officialUrls[index]
 
         const errors: string[] = []
 
@@ -1708,8 +1713,8 @@ export default function AdminPage() {
           errors.push('Distanzen konnten nicht gelesen werden')
         }
 
-        if (official_url && !isValidHttpUrl(official_url)) {
-          errors.push('Offizielle URL ist ungültig')
+        if (officialUrl.error) {
+          errors.push(officialUrl.error)
         }
 
         const { name: normalizedCountry, code: normalizedCountryCode } =
@@ -1724,7 +1729,8 @@ export default function AdminPage() {
           brand,
           distancesRaw,
           description,
-          official_url,
+          official_url: officialUrl.url,
+          officialUrlWarning: officialUrl.warning,
           distances,
           normalizedCountry,
           normalizedCountryCode,
@@ -1741,9 +1747,11 @@ export default function AdminPage() {
 
       const validCount = rows.filter((row) => row.errors.length === 0).length
       const invalidCount = rows.filter((row) => row.errors.length > 0).length
+      const httpCount = rows.filter((row) => row.officialUrlWarning).length
 
       setEventCsvMessage(
-        `CSV geladen: ${rows.length} Zeilen erkannt. ${validCount} gültig, ${invalidCount} mit Fehlern.`
+        `CSV geladen: ${rows.length} Zeilen erkannt. ${validCount} gültig, ${invalidCount} mit Fehlern.` +
+          (httpCount ? ` ${httpCount} Zeile(n) verwenden unverschlüsseltes HTTP.` : ''),
       )
     } catch (error: any) {
       setEventCsvRows([])
@@ -1785,6 +1793,11 @@ export default function AdminPage() {
     setEventCsvMessage('')
 
     try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        setEventCsvMessage('Bitte erneut anmelden.')
+        return
+      }
       const { data: existingEvents, error: existingEventsError } = await supabase
         .from('events_master')
         .select('id, slug, title, city, country, country_code, event_date')
@@ -1817,9 +1830,9 @@ export default function AdminPage() {
         const baseSlug = buildEventSlug(row.title, row.city, row.event_date)
         const slug = ensureUniqueSlug(baseSlug, usedSlugs)
 
-        const { data: createdEvent, error: createEventError } = await supabase
-          .from('events_master')
-          .insert({
+        const { data: createdEvent, error: createEventError } = await insertCalendarEvent(
+          session.access_token,
+          {
             slug,
             title: row.title,
             city: row.city,
@@ -1828,12 +1841,11 @@ export default function AdminPage() {
             event_date: row.event_date,
             brand: row.brand,
             description: row.description || null,
-            official_url: row.official_url || null,
+            official_url: row.official_url,
             status: 'upcoming',
             is_featured: false,
-          })
-          .select('id, slug, title, city, country, country_code, event_date')
-          .single()
+          },
+        )
 
         if (createEventError || !createdEvent) {
           result.failed += 1
@@ -2489,8 +2501,8 @@ export default function AdminPage() {
                 Vorschau
               </div>
 
-              <div className="space-y-3">
-                {eventCsvRows.slice(0, 20).map((row) => (
+              <div className="max-h-[40rem] space-y-3 overflow-y-auto">
+                {eventCsvRows.map((row) => (
                   <div
                     key={`${row.rowNumber}-${row.title}-${row.event_date}`}
                     className="rounded-2xl border border-white/8 bg-black/10 p-4"
@@ -2533,6 +2545,14 @@ export default function AdminPage() {
                       </div>
                     </div>
 
+                    {row.errors.length === 0 ? (
+                      <div className="mt-3 break-all text-sm text-stone-300">
+                        Offizielle URL: {row.official_url ?? 'Keine URL'}
+                      </div>
+                    ) : null}
+                    {row.officialUrlWarning ? (
+                      <div className="mt-2 text-sm text-amber-200">{row.officialUrlWarning}</div>
+                    ) : null}
                     {row.errors.length > 0 ? (
                       <div className="mt-3 rounded-2xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">
                         {row.errors.join(' · ')}
@@ -2541,12 +2561,6 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-
-              {eventCsvRows.length > 20 ? (
-                <div className="mt-3 text-sm text-stone-500">
-                  Es werden nur die ersten 20 Zeilen in der Vorschau angezeigt.
-                </div>
-              ) : null}
 
               <div className="mt-5">
                 <button
