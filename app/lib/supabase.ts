@@ -10,6 +10,13 @@ const useConfiguredActivityProject = developmentUrl && developmentKey &&
   (isLocalActivityImport(developmentUrl) ||
     (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_ACTIVITY_IMPORT_ENABLED === 'true'))
 
-export const supabase = useConfiguredActivityProject
-  ? createClient(developmentUrl, developmentKey)
-  : createClient(supabaseUrl, supabaseKey)
+const projectUrl = useConfiguredActivityProject ? developmentUrl : supabaseUrl
+const projectKey = useConfiguredActivityProject ? developmentKey : supabaseKey
+
+export const supabase = createClient(projectUrl, projectKey)
+
+export function createSupabaseForAccessToken(accessToken: string) {
+  return createClient(projectUrl, projectKey, {
+    accessToken: async () => accessToken,
+  })
+}
