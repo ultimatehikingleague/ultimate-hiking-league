@@ -182,16 +182,19 @@ export function MilestonePartners() {
   if (!ads.length) return null
 
   return (
-    <section aria-labelledby="milestone-partners-heading" className="bg-[#171f19] px-6 py-8 text-stone-100">
+    <section aria-labelledby="milestone-partners-heading" className="border-t border-white/10 bg-[#141312] px-6 py-12 text-stone-100 md:px-10 md:py-16">
       <div className="mx-auto max-w-6xl">
-        <h2 id="milestone-partners-heading" className="mb-4 text-lg font-semibold text-emerald-100">Milestone-Partner</h2>
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3">
+        <h2 id="milestone-partners-heading" className="mb-8 text-2xl font-bold text-white md:text-3xl">Unsere Partner</h2>
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {ads.map(ad => (
-            <li key={ad.id}>
-              <a href={ad.url} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 p-3 text-center text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4">
-                <img src={ad.logo} alt="" width="144" height="40" loading="lazy" decoding="async"
-                  className="h-10 w-36 max-w-full object-contain" />
-                <span className="break-words">{ad.name}</span>
+            <li key={ad.id} className="min-w-0">
+              <a href={ad.url} target="_blank" rel="noopener noreferrer"
+                className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/15 bg-white/[0.04] text-center shadow-xl shadow-black/10 transition-colors hover:border-white/35 hover:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                <div className="m-5 flex items-center justify-center overflow-hidden rounded-2xl bg-white p-4 md:m-6">
+                  <img src={ad.logo} alt="" width="320" height="176" loading="lazy" decoding="async"
+                    className="h-36 w-full object-contain md:h-44" />
+                </div>
+                <span className="px-6 pb-6 text-lg font-semibold text-white break-words md:text-xl">{ad.name}<span aria-hidden="true" className="ml-2 inline-block text-stone-400 transition-colors group-hover:text-white">↗</span></span>
               </a>
             </li>
           ))}
