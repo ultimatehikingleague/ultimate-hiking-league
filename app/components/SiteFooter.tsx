@@ -55,8 +55,8 @@ export default function SiteFooter() {
   const milestone = pathname === '/milestone-shop' || pathname.startsWith('/milestone-shop/') || pathname === '/account/rewards' || pathname === '/admin/milestone-shop/vorschau'
   const leaguePage = pathname !== '/shop' && !pathname.startsWith('/shop/') && !pathname.startsWith('/admin')
   if (!milestone) return <>
-          <PartnershipFooter />
           {leaguePage && <MilestonePartners />}
+          <PartnershipFooter />
 
          <footer className="border-t border-white/10 px-6 py-6 text-sm text-stone-500">
             <div className="mx-auto max-w-6xl">
