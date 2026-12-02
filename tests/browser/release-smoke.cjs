@@ -93,6 +93,8 @@ const languages=['de','en','fr','nl','pl','it','es','cs']
       await context.close()
       console.log('Browser: '+year+', eight languages, home and public profiles')
     }
+    const {default:checkAccountLayout} = await import('./account-layout.mjs')
+    await checkAccountLayout(browser,'http://127.0.0.1:55826')
     console.log('Browser: private season switch, rankings, Garmin monitor, partner admin and store passed')
   } finally {await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

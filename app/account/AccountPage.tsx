@@ -24,7 +24,7 @@ import BackToHomeButton from '../components/BackToHomeButton'
 import RecordEditRequestForm from '../components/RecordEditRequestForm'
 import { countryToFlag, normalizeCountryCode } from '../lib/country'
 import RecordVisibilityToggle from '../components/RecordVisibilityToggle'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Footprints, Route, Medal, Trophy, Gauge, Mountain, TrendingUp, Building2, ShieldCheck, LogOut, ArrowRight, type LucideIcon } from 'lucide-react'
 
 type Hiker = {
   id: number
@@ -260,12 +260,12 @@ function formatClaimStatus(status: string | null, t: ReturnType<typeof useTransl
 function getDivisionGlow(division: string | null) {
   switch (division) {
     case 'platinum':
-      return 'border-fuchsia-400/40 bg-fuchsia-400/[0.06] shadow-[0_0_28px_rgba(217,70,239,0.22)]'
+      return 'border-fuchsia-300/25 bg-fuchsia-300/[0.05]'
     case 'gold':
-      return 'border-yellow-400/40 bg-yellow-400/[0.05] shadow-[0_0_28px_rgba(250,204,21,0.18)]'
+      return 'border-amber-200/25 bg-amber-200/[0.05]'
     case 'silver':
     default:
-      return 'border-stone-300/20 bg-black/10 shadow-[0_0_16px_rgba(255,255,255,0.04)]'
+      return 'border-stone-300/20 bg-white/[0.04]'
   }
 }
 
@@ -273,21 +273,25 @@ function StatCard({
   label,
   value,
   division,
+  icon: Icon,
+  prominent = false,
 }: {
   label: string
   value: string
   division: string | null
+  icon: LucideIcon
+  prominent?: boolean
 }) {
   return (
     <div
-      className={`rounded-2xl border px-4 py-4 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:scale-[1.01] ${getDivisionGlow(
-        division
-      )}`}
+      data-account-stat
+      className={`relative flex min-w-0 flex-col justify-between gap-2 rounded-2xl border p-3 ${prominent ? `min-h-24 sm:min-h-21 ${getDivisionGlow(division)}` : 'min-h-20 border-white/8 bg-black/15'}`}
     >
-      <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
+      <Icon aria-hidden="true" className={`absolute top-3 right-3 h-4 w-4 ${prominent ? 'text-stone-200' : 'text-stone-500'}`} strokeWidth={1.7} />
+      <div className="pr-5 text-xs leading-4 font-medium text-stone-400 hyphens-auto [overflow-wrap:anywhere]">
         {label}
       </div>
-      <div className="mt-2 text-2xl font-bold text-white">{value}</div>
+      <div className={`font-semibold leading-tight tracking-tight text-white tabular-nums [overflow-wrap:anywhere] ${prominent ? 'text-[clamp(1.125rem,5vw,1.5rem)]' : 'text-lg sm:text-xl'}`}>{value}</div>
     </div>
   )
 }
@@ -956,7 +960,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
+    <main className="min-h-screen bg-[#141312] px-3 py-6 text-stone-100 sm:px-6 md:px-10 md:py-8">
       <SeasonRefresh year={year} />
       <div className="mx-auto max-w-6xl">
         <ProfileBrandBar />
@@ -969,17 +973,18 @@ export default function AccountPage() {
         </Link>
 
         <section
-          className={`mt-8 rounded-[2rem] border bg-gradient-to-b from-white/[0.06] to-white/[0.03] p-6 shadow-2xl backdrop-blur-sm md:p-8 ${
+          data-account-overview
+          className={`mt-5 min-w-0 rounded-3xl border bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-4 shadow-xl shadow-black/15 sm:p-6 ${
             hiker.division === 'platinum'
-              ? 'border-fuchsia-400/30 shadow-[0_0_40px_rgba(217,70,239,0.25)]'
+              ? 'border-fuchsia-300/25'
               : hiker.division === 'gold'
-              ? 'border-yellow-400/30 shadow-[0_0_40px_rgba(250,204,21,0.2)]'
+              ? 'border-amber-200/25'
               : 'border-white/10'
           }`}
         >
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div className="flex flex-col gap-6 md:flex-row md:items-start">
-              <label className="relative flex h-32 w-32 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-black/15 text-5xl shadow-xl shadow-black/10">
+          <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <label className="relative flex h-18 w-18 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black/15 text-3xl shadow-lg shadow-black/10 sm:h-24 sm:w-24 sm:rounded-3xl sm:text-4xl">
                 {hiker.profile_image ? (
                   <img
                     src={hiker.profile_image}
@@ -1001,74 +1006,55 @@ export default function AccountPage() {
                 />
 
                 {!hiker.profile_image && (
-                  <div className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2 py-1 text-xs text-white">
+                  <div className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-1 text-center text-[9px] leading-tight text-white sm:text-[10px]">
                     {t('changePicture')}
                   </div>
                 )}
               </label>
 
-              <div className="min-w-0">
-                <div className="text-sm font-semibold uppercase tracking-[0.24em] text-stone-400">
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400 sm:text-xs">
                   {t('myLeagueProfile')}
                 </div>
 
-                <h1 className="mt-2 text-4xl font-bold tracking-tight text-white md:text-5xl">
+                <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight text-white [overflow-wrap:anywhere] sm:text-3xl lg:text-4xl">
                   {hiker.display_name ?? t('noProfileYet')}
                 </h1>
 
-                {milestoneLive && (<>
-                {/* Milestone-Guthaben */}
-                <div className="mt-4 flex items-center gap-5">
-                  <img
-                    src="/images/milestone.png"
-                    alt="Milestone"
-                    className="h-12 w-12 object-contain"
-                  />
+                <p className="mt-2 text-xs leading-5 text-stone-500 [overflow-wrap:anywhere]">
+                  {t('signedInAs')}{' '}<span className="text-stone-300">{user?.email}</span>
+                </p>
+              </div>
+            </div>
 
-                  <div>
-                    <div className="text-2xl font-bold" style={{ color: '#67DCE8' }}>
-                      {milestoneBalance === null
-                        ? '–'
-                        : milestoneBalance.toLocaleString('de-DE')}
-                    </div>
-                    <div className="text-xs font-semibold uppercase tracking-widest text-cyan-300">
-                      Milestones
-                    </div>
-                  </div>
+            <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+              <Link href="/account/calendar"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-stone-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm">
+                <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {t('myCalendar')}
+              </Link>
+              <button type="button" onClick={handleLogout}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-stone-400 transition hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm">
+                <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {t('signOut')}
+              </button>
+            </div>
+          </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Link
-                      href="/milestone-shop"
-                      className="rounded-xl bg-[#67DCE8] px-4 py-2.5 text-sm font-bold text-[#07111a] transition hover:bg-[#8CEAF2]"
-                    >
-                      {t('goToTheShop')}
-                    </Link>
-
-                    <Link
-                      href="/account/rewards"
-                      className="rounded-xl border border-[#67DCE8]/30 bg-[#67DCE8]/10 px-4 py-2.5 text-sm font-semibold text-[#67DCE8] transition hover:bg-[#67DCE8]/20"
-                    >
-                      {t('myRewards')}
-                    </Link>
-                  </div>
-                </div>
-
-                </>)}
-
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/15 px-3 py-1.5 text-sm text-stone-200">
-                    <span className="text-base">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/15 px-2.5 py-1 text-[11px] text-stone-300 sm:text-xs">
+                    <span>
                       {countryToFlag(hiker.country ?? null)}
                     </span>
                     <span>{getCountryLabel(hiker.country ?? null, locale === 'de' ? undefined : countryNames)}</span>
                   </div>
 
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/15 px-3 py-1.5 text-sm text-stone-200">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/15 px-2.5 py-1 text-[11px] text-stone-300 sm:text-xs">
                     <span>{getGenderLabel(hiker.gender, t)}</span>
                   </div>
 
                   <div
-                    className={`inline-flex rounded-full px-3 py-1.5 text-sm ${getDivisionBadgeClass(
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] capitalize sm:text-xs ${getDivisionBadgeClass(
                       hiker.division ?? 'silver'
                     )}`}
                   >
@@ -1076,55 +1062,53 @@ export default function AccountPage() {
                   </div>
 
                   {hiker.claimed_profile ? (
-                    <div className="inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/12 px-3 py-1.5 text-sm text-emerald-200">
+                    <div className="inline-flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/8 px-2.5 py-1 text-[11px] text-emerald-200 sm:text-xs">
+                      <ShieldCheck aria-hidden="true" className="h-3 w-3 shrink-0" />
                       {t('verifiedProfile')}
                     </div>
                   ) : null}
 
                   {skyscraperRank ? (
-                    <div className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/12 px-3 py-1.5 text-sm text-sky-200">
+                    <div className="inline-flex items-center gap-1 rounded-full border border-sky-400/20 bg-sky-400/8 px-2.5 py-1 text-[11px] text-sky-200 sm:text-xs">
+                      <Building2 aria-hidden="true" className="h-3 w-3 shrink-0" />
                       {t('skyscraperAchieved')}
                     </div>
                   ) : null}
                 </div>
 
-                <p className="mt-4 text-sm text-stone-400">
-                  {t('signedInAs')}{' '}
-                  <span className="font-semibold text-stone-200">
-                    {user?.email}
-                  </span>
-                </p>
+          {milestoneLive && (
+            <div data-account-wallet className="mt-4 grid min-w-0 gap-3 rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.05] p-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <img src="/images/milestone.png" alt="Milestone" className="h-10 w-8 shrink-0 object-contain" />
+                <div className="min-w-0">
+                  <div className="text-2xl leading-tight font-bold text-[#67DCE8] tabular-nums [overflow-wrap:anywhere]">
+                    {milestoneBalance === null ? '–' : milestoneBalance.toLocaleString('de-DE')}
+                  </div>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200">Milestones</div>
+                </div>
+              </div>
+              <div className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-2 sm:flex sm:flex-wrap">
+                <Link href="/milestone-shop" className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[#67DCE8] px-3 py-2 text-center text-xs leading-5 font-bold text-[#07111a] transition hover:bg-[#8CEAF2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 sm:text-sm">
+                  <span className="min-w-0">{t('goToTheShop').replace(/\s*→$/, '')}</span>
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                </Link>
+                <Link href="/account/rewards" className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-cyan-300/25 px-3 py-2 text-center text-xs leading-5 font-semibold text-cyan-200 transition hover:bg-cyan-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200 sm:text-sm">
+                  <span className="min-w-0">{t('myRewards').replace(/\s*→$/, '')}</span>
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                </Link>
               </div>
             </div>
-
-            <div className="flex items-center gap-3">
-              <Link
-                href="/account/calendar"
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-stone-100 transition hover:-translate-y-0.5 hover:bg-white/10"
-              >
-                <CalendarDays className="h-4 w-4" />
-                {t('myCalendar')}
-              </Link>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-stone-100 transition hover:-translate-y-0.5 hover:bg-white/10"
-              >
-                {t('signOut')}
-              </button>
-            </div>
-          </div>
+          )}
 
           <div
             className={
               showProfileMetaForm
                 ? 'mt-5 rounded-2xl border border-white/8 bg-black/10 px-4 py-4'
-                : 'mt-4'
+                : 'mt-3'
             }
           >
             {!showProfileMetaForm ? (
-              <div className="mt-1 flex items-center justify-between gap-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
                 <span className="text-stone-500">
                   {t('profileDetailsSaved')}
                 </span>
@@ -1136,7 +1120,7 @@ export default function AccountPage() {
                     setProfileSaveError(null)
                     setShowProfileMetaForm(true)
                   }}
-                  className="text-sm font-medium text-stone-300 underline underline-offset-4 transition hover:text-white"
+                  className="inline-flex min-h-11 items-center text-xs font-medium text-stone-300 underline underline-offset-4 transition hover:text-white"
                 >
                   {t('editProfile')}
                 </button>
@@ -1313,7 +1297,7 @@ export default function AccountPage() {
           </div>
 
           {seasonYears.length > 1 ? (
-            <div className="mt-8">
+            <div className="mt-5">
               <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">
                 {t('season')}
               </div>
@@ -1323,14 +1307,14 @@ export default function AccountPage() {
                   type="button"
                   onClick={() => setPickedSeasonYear(seasonYears[seasonIndex + 1])}
                   disabled={seasonIndex >= seasonYears.length - 1}
-                  className="flex h-14 w-16 shrink-0 items-center justify-center border-r border-white/10 text-3xl text-stone-300 transition active:bg-white/10 disabled:opacity-20"
+                  className="flex h-11 w-12 shrink-0 items-center justify-center border-r border-white/10 text-2xl text-stone-300 transition active:bg-white/10 disabled:opacity-20"
                   aria-label={t('previousSeason')}
                 >
                   ‹
                 </button>
 
-                <div className="flex h-14 min-w-0 flex-1 items-center justify-center">
-                  <span className="text-lg font-bold text-white">
+                <div className="flex h-11 min-w-0 flex-1 items-center justify-center">
+                  <span className="text-base font-bold text-white">
                     {selectedSeasonYear}
                   </span>
                 </div>
@@ -1339,7 +1323,7 @@ export default function AccountPage() {
                   type="button"
                   onClick={() => setPickedSeasonYear(seasonYears[seasonIndex - 1])}
                   disabled={seasonIndex <= 0}
-                  className="flex h-14 w-16 shrink-0 items-center justify-center border-l border-white/10 text-3xl text-stone-300 transition active:bg-white/10 disabled:opacity-20"
+                  className="flex h-11 w-12 shrink-0 items-center justify-center border-l border-white/10 text-2xl text-stone-300 transition active:bg-white/10 disabled:opacity-20"
                   aria-label={t('nextSeason')}
                 >
                   ›
@@ -1348,36 +1332,40 @@ export default function AccountPage() {
             </div>
                     ) : null}
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div className={`mt-4 grid grid-cols-2 gap-2.5 border-t border-white/8 pt-4 sm:grid-cols-3 sm:gap-3 ${useSeason ? 'xl:grid-cols-4' : 'xl:grid-cols-5'}`}>
             <StatCard
               label={ui('seasonDistance', { year: selectedSeasonYear })}
               value={seasonUnavailable ? ui('rankingUnavailable') : `${formatRankingDistance(selectedSeasonKm, locale)} km`}
               division={hiker.division}
+              icon={Footprints}
+              prominent
             />
             <StatCard
               label={ui('allTimeDistance')}
               value={`${formatRankingDistance(hiker.total_km ?? 0, locale)} km`}
               division={hiker.division}
+              icon={Route}
+              prominent
             />
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label={t('currentDivision')}
               value={(hiker.division ?? 'silver').toUpperCase()}
               division={hiker.division}
+              icon={Medal}
             />
 
             <StatCard
               label={useSeason ? ui('divisionSeasonRank', { year }) : t('divisionRank')}
               value={divisionRank ? `#${divisionRank}` : '—'}
               division={hiker.division}
+              icon={Trophy}
             />
 
             <StatCard
               label={useSeason ? ui('seasonRank', { year }) : ui('allTimeRank')}
               value={overallRank ? `#${overallRank}` : '—'}
               division={hiker.division}
+              icon={Trophy}
             />
 
             {useSeason ? (
@@ -1385,6 +1373,7 @@ export default function AccountPage() {
                 label={t('seasonElevation', { year: selectedSeasonYear })}
                 value={seasonUnavailable ? ui('rankingUnavailable') : `${Math.round(selectedSeasonElevation).toLocaleString(locale)} hm`}
                 division={hiker.division}
+                icon={Mountain}
               />
             ) : null}
 
@@ -1392,26 +1381,31 @@ export default function AccountPage() {
               label={t('averageSpeed')}
               value={`${hiker.avg_speed ?? '—'} km/h`}
               division={hiker.division}
+              icon={Gauge}
             />
             <StatCard
               label={t('averageEventSpeed')}
               value={eventAvgSpeed !== null ? `${eventAvgSpeed.toFixed(2)} km/h` : '-'}
               division={hiker.division}
+              icon={Gauge}
             />
             <StatCard
               label={t('elevationGain')}
               value={`${Math.round(hiker.total_elevation_gain ?? 0).toLocaleString('de-DE')} hm`}
               division={hiker.division}
+              icon={Mountain}
             />
             <StatCard
               label={t('elevationGainPerKm')}
               value={elevationPerKm !== null ? `${elevationPerKm.toFixed(1)} hm/km` : '-'}
               division={hiker.division}
+              icon={TrendingUp}
             />
             <StatCard
               label="Skyscraper"
               value={skyscraperRank ? `#${skyscraperRank}` : skyscraperUnavailable ? ui('rankingUnavailable') : t('notYetAchieved')}
               division={hiker.division}
+              icon={Building2}
             />
           </div>
         </section>
