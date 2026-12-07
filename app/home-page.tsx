@@ -7,6 +7,7 @@ import { clientScope } from '../i18n/client-scope'
 import Image from 'next/image'
 import { supabase } from './lib/supabase'
 import Nav from './components/Nav'
+import HomeRegistrationCta from './components/HomeRegistrationCta'
 import SeasonRefresh from './components/SeasonRefresh'
 import HomeMilestoneShop from './components/HomeMilestoneShop'
 import { getSeasonYear, SEASON_RANKINGS_START } from './lib/season'
@@ -277,6 +278,7 @@ export default async function Home() {
               </h1>
 
               <p className="mx-auto mt-5 max-w-3xl text-lg font-medium text-stone-200">{t("leagueTagline")}</p>
+              <HomeRegistrationCta />
             </div>
 
             <div className="mx-auto mt-8 max-w-7xl">

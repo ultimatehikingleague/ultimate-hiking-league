@@ -13,12 +13,19 @@ declare global {
   }
 }
 
+function hasAnalyticsConsent() {
+  return window.localStorage.getItem(CONSENT_KEY) === 'accepted_all'
+}
+
+export function trackRegistrationCtaClick() {
+  if (!hasAnalyticsConsent()) return
+  window.gtag?.('event', 'home_cta_register_click')
+}
+
 export default function GoogleAnalyticsLoader() {
   useEffect(() => {
     function initAnalytics() {
-      const consent = window.localStorage.getItem(CONSENT_KEY)
-
-      if (consent !== 'accepted_all') {
+      if (!hasAnalyticsConsent()) {
         return
       }
 
