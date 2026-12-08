@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { authLanguageCookie, authLanguageHint } from './i18n/auth-language'
+import { calendarEventRedirect } from './app/lib/calendar-event-redirect'
 import { isLocale } from './i18n/locales'
 
 function preserveLanguageHint(request: NextRequest) {
@@ -26,6 +27,15 @@ function preserveLanguageHint(request: NextRequest) {
 }
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+  if (/^\/(?:[a-z]{2}\/)?events\//.test(pathname)) {
+    const target = calendarEventRedirect(pathname)
+    if (!target) return NextResponse.next()
+    const url = request.nextUrl.clone()
+    url.pathname = target
+    return NextResponse.redirect(url, 308)
+  }
+
   if (request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/shop/checkout') {
     return preserveLanguageHint(request)
   }
@@ -53,5 +63,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/login', '/shop/checkout', '/activity-ocr/:path*', '/api/activity-ocr/:path*', '/api/ocr/:path*', '/admin/milestone-shop/:path*', '/milestone-shop/:path*', '/account/rewards/:path*'],
+  matcher: ['/events/:slug', '/de/events/:slug', '/en/events/:slug', '/fr/events/:slug', '/nl/events/:slug', '/it/events/:slug', '/es/events/:slug', '/pl/events/:slug', '/cs/events/:slug', '/login', '/shop/checkout', '/activity-ocr/:path*', '/api/activity-ocr/:path*', '/api/ocr/:path*', '/admin/milestone-shop/:path*', '/milestone-shop/:path*', '/account/rewards/:path*'],
 }

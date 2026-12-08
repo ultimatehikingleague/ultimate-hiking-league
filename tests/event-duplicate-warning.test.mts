@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { findEventMatches, type EventCandidate } from '../app/admin/event-duplicate-matching'
+import { insertCalendarEvent, previewCalendarDuplicates } from '../app/admin/event-actions'
+
+const calendarEvent = {
+  slug: 'ultra-madrid-2027-02-20',
+  title: 'Mammutmarsch Madrid',
+  city: 'Madrid',
+  country: 'Spanien',
+  country_code: 'ES',
+  event_date: '2027-02-20',
+  brand: 'Mammutmarsch',
+  official_url: 'https://example.test/registration?edition=2027',
+  description: null,
+}
+const existing = {
+  ...calendarEvent,
+  id: 12,
+  key: '12',
+  title: 'MAMMUTMARSCH – Madrid 2027',
+  city: 'Alcalá',
+  country: 'España',
+  country_code: null,
+  distances: [20, 45],
+  official_url: 'https://example.test/registration?utm_source=newsletter&edition=2027',
+}
+
+test('flags spelling, translated countries, changed place and changed distances', () => {
+  const match = findEventMatches({ ...calendarEvent, distances: [10, 30] }, [existing])[0]
+  assert.deepEqual(match.reasons, [
+    'Gleiches Datum oder überlappender Zeitraum', 'Gleiche Veranstaltungs-URL',
+    'Ähnlicher Titel', 'Gleicher Veranstalter / Brand', 'Gleiches Land',
+  ])
+})
+
+test('cross-checks different titles with organizer/region and never matches by a generic URL alone', () => {
+  const other: EventCandidate = {
+    ...calendarEvent, title: 'Frühlingsrunde', official_url: 'https://example.test/events', distances: [10],
+  }
+  assert.equal(findEventMatches(other, [{ ...existing, official_url: other.official_url }]).length, 0)
+  assert.equal(findEventMatches(other, [{ ...existing, city: 'Madrid' }]).length, 1)
+  assert.equal(findEventMatches(other, [{ ...existing, distances: [10, 45] }]).length, 1)
+  assert.equal(findEventMatches(other, [{ ...existing, city: 'Madrid', event_date: '2028-02-20' }]).length, 0)
+})
+
+test('keeps identifiers in event URLs and recognizes overlapping dates', () => {
+  const event = { ...calendarEvent, distances: [], title: 'Wanderwochenende', end_date: '2027-02-22' }
+  const opaque = { ...existing, title: 'Tour 1', brand: 'Host', distances: [], event_date: '2027-02-22' }
+  assert.equal(findEventMatches(event, [opaque]).length, 1)
+  assert.equal(findEventMatches(event, [{ ...opaque, official_url: 'https://example.test/registration?edition=2026' }]).length, 0)
+})
+
+test('CSV previews existing and in-file candidates; insert requires acknowledgement and checks again', async t => {
+  const created: object[] = []
+  let hasNewMatch = false
+  let authorized = true
+  const toRestRow = ({ distances, key: _key, ...row }: typeof existing) => ({
+    ...row, event_distances: distances.map(km => ({ distance_km: km })),
+  })
+  t.mock.method(globalThis, 'fetch', async (input: string | URL, init?: RequestInit) => {
+    const url = new URL(input)
+    if (url.pathname === '/auth/v1/user') return Response.json({ id: 'test-admin' })
+    if (url.pathname.endsWith('/admin_users')) return Response.json(authorized ? { user_id: 'test-admin' } : null)
+    assert.equal(url.pathname, '/rest/v1/events_master')
+    if (init?.method === 'POST') {
+      const row = JSON.parse(String(init.body))
+      created.push(row)
+      return Response.json({ id: 700, ...row })
+    }
+    if (url.searchParams.has('slug')) {
+      return Response.json(url.searchParams.get('slug') === `eq.${calendarEvent.slug}` ? { id: 12 } : null)
+    }
+    return Response.json([toRestRow(existing), ...(hasNewMatch ? [toRestRow({ ...existing, id: 13 })] : [])])
+  })
+
+  const candidate = { ...calendarEvent, distances: [10, 30] }
+  const preview = await previewCalendarDuplicates('token', [
+    { ...candidate, rowNumber: 2 },
+    { ...candidate, rowNumber: 3 },
+  ])
+  assert.deepEqual(preview.map(row => row.matches.map(match => match.key)), [['12', 'CSV-Zeile 3'], ['12', 'CSV-Zeile 2']])
+  assert.deepEqual((await insertCalendarEvent('token', calendarEvent, [10, 30])).matches?.map(match => match.key), ['12'])
+  hasNewMatch = true
+  assert.deepEqual((await insertCalendarEvent('token', calendarEvent, [10, 30], ['12'])).matches?.map(match => match.key), ['12', '13'])
+  assert.equal(created.length, 0)
+  const result = await insertCalendarEvent('token', calendarEvent, [10, 30], ['12', '13'])
+  assert.equal(result.data?.slug, `${calendarEvent.slug}-2`)
+  assert.equal(created.length, 1)
+  authorized = false
+  await assert.rejects(insertCalendarEvent('token', calendarEvent), /Keine Admin-Berechtigung/)
+})
