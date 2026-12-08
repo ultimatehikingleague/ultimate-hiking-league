@@ -5,6 +5,7 @@ import { isWave1Locale } from '@/i18n/wave1'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { blockRegistrationAnalytics } from '../components/GoogleAnalyticsLoader'
 
 const milestoneShopPath = '/milestone-shop'
 const authCallback = 'https://www.ultimatehikingleague.com/login'
@@ -95,6 +96,7 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    blockRegistrationAnalytics()
     setLoading(true)
     setMessage('')
 
@@ -205,6 +207,7 @@ export default function LoginPage() {
   }
 
   async function handleGoogleLogin() {
+    blockRegistrationAnalytics()
     setLoading(true)
     setMessage('')
 
