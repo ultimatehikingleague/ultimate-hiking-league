@@ -16,7 +16,9 @@ import { supabase } from '../lib/supabase'
 import ProfileBrandBar from '../components/ProfileBrandBar'
 import GarminMonitoring from './GarminMonitoring'
 import EventReviewsTile from './EventReviewsTile'
-import { insertCalendarEvent, previewEventOfficialUrls } from './event-actions'
+import { EventDuplicateMatches } from './EventDuplicateMatches'
+import type { EventMatch } from './event-duplicate-matching'
+import { insertCalendarEvent, previewCalendarDuplicates, previewEventOfficialUrls } from './event-actions'
 
 type AdminUserRow = {
   user_id: string
@@ -120,16 +122,6 @@ type EventDistanceMatch = {
   event_id: number
   distance_km: number
   label: string | null
-}
-
-type ExistingEventRow = {
-  id: number
-  slug: string
-  title: string | null
-  city: string | null
-  country: string | null
-  country_code: string | null
-  event_date: string | null
 }
 
 type EventCsvImportRow = {
@@ -395,50 +387,9 @@ function formatDistanceLabel(distance: number) {
     : distance.toFixed(1).replace(/\.0$/, '')
 }
 
-function ensureUniqueSlug(baseSlug: string, usedSlugs: Set<string>) {
-  let nextSlug = baseSlug || `event-${Date.now()}`
-  let counter = 2
-
-  while (usedSlugs.has(nextSlug)) {
-    nextSlug = `${baseSlug}-${counter}`
-    counter += 1
-  }
-
-  usedSlugs.add(nextSlug)
-  return nextSlug
-}
-
 function isSameDate(a: string | null | undefined, b: string | null | undefined) {
   if (!a || !b) return false
   return a.slice(0, 10) === b.slice(0, 10)
-}
-
-function findMatchingExistingEvent(
-  events: ExistingEventRow[],
-  row: EventCsvImportRow
-) {
-  const normalizedImportTitle = normalizeText(row.title)
-  const normalizedImportCity = normalizeText(row.city)
-  const normalizedImportCountry = normalizeCountryInput(row.country)
-
-  return events.find((event) => {
-    const sameDate = isSameDate(event.event_date, row.event_date)
-    const sameTitle = normalizeText(event.title) === normalizedImportTitle
-    const sameCity = normalizeText(event.city) === normalizedImportCity
-
-    const eventCountry = normalizeCountryInput(event.country)
-    const eventCountryCode = normalizeText(event.country_code)
-
-    const sameCountry =
-      (!!normalizedImportCountry.name &&
-        normalizedImportCountry.name === eventCountry.name) ||
-      (!!normalizedImportCountry.code &&
-        normalizedImportCountry.code === eventCountry.code) ||
-      (!!normalizedImportCountry.code &&
-        normalizedImportCountry.code === eventCountryCode)
-
-    return sameDate && sameTitle && sameCity && sameCountry
-  })
 }
 
 function downloadEventCsvTemplate() {
@@ -772,6 +723,11 @@ export default function AdminPage() {
   const [eventDistances, setEventDistances] = useState('')
   const [eventDescription, setEventDescription] = useState('')
   const [eventOfficialUrl, setEventOfficialUrl] = useState('')
+  const [manualDuplicateReview, setManualDuplicateReview] = useState<{ signature: string; matches: EventMatch[] }>()
+  const [csvDuplicateReview, setCsvDuplicateReview] = useState<Record<number, EventMatch[]> | null>(null)
+  const [csvApproved, setCsvApproved] = useState<Record<number, boolean>>({})
+  const manualSignature = JSON.stringify([eventTitle, eventDate, eventCity, eventCountry, eventBrand, eventDistances, eventOfficialUrl])
+  const manualMatches = manualDuplicateReview?.signature === manualSignature ? manualDuplicateReview.matches : []
   const [eventCreateLoading, setEventCreateLoading] = useState(false)
   const [eventCreateMessage, setEventCreateMessage] = useState('')
 
@@ -1602,7 +1558,8 @@ export default function AdminPage() {
         setEventCreateMessage('Bitte erneut anmelden.')
         return
       }
-      const { data: createdEvent, error: eventError, warning } = await insertCalendarEvent(
+      const distances = eventDistances.split(',').map(d => Number(d.trim())).filter(d => Number.isFinite(d) && d > 0)
+      const { data: createdEvent, error: eventError, warning, matches } = await insertCalendarEvent(
         session.access_token,
         {
           slug,
@@ -1615,7 +1572,14 @@ export default function AdminPage() {
           description: eventDescription.trim() || null,
           official_url: eventOfficialUrl,
         },
+        distances,
+        manualMatches.map(match => match.key),
       )
+
+      if (matches) {
+        setManualDuplicateReview({ signature: manualSignature, matches })
+        return
+      }
 
       if (eventError || !createdEvent) {
         setEventCreateMessage(`Fehler: ${eventError ?? 'Event konnte nicht erstellt werden.'}`)
@@ -1624,20 +1588,14 @@ export default function AdminPage() {
 
       const eventId = createdEvent.id
 
-      if (eventDistances.trim()) {
-        const distances = eventDistances
-          .split(',')
-          .map((d) => Number(d.trim()))
-          .filter((d) => !Number.isNaN(d) && d > 0)
-
-        for (const dist of distances) {
-          await supabase.from('event_distances').insert({
-            event_id: eventId,
-            distance_km: dist,
-            label: `${dist} km`,
-          })
-        }
+      for (const dist of distances) {
+        await supabase.from('event_distances').insert({
+          event_id: eventId,
+          distance_km: dist,
+          label: `${dist} km`,
+        })
       }
+      setManualDuplicateReview(undefined)
 
       let imageWarning = ''
       if (eventImage.imageId || eventImage.region.trim() || eventImage.category.trim()) {
@@ -1673,6 +1631,8 @@ export default function AdminPage() {
     setEventCsvLoading(true)
     setEventCsvMessage('')
     setEventCsvFileName(file.name)
+    setCsvDuplicateReview(null)
+    setCsvApproved({})
 
     try {
       const text = await file.text()
@@ -1810,39 +1770,29 @@ export default function AdminPage() {
         setEventCsvMessage('Bitte erneut anmelden.')
         return
       }
-      const { data: existingEvents, error: existingEventsError } = await supabase
-        .from('events_master')
-        .select('id, slug, title, city, country, country_code, event_date')
-        .order('event_date', { ascending: true })
-
-      if (existingEventsError) {
-        setEventCsvMessage(
-          `Fehler beim Laden vorhandener Events: ${existingEventsError.message}`
-        )
+      if (!csvDuplicateReview) {
+        const preview = await previewCalendarDuplicates(session.access_token, validEventCsvRows.map(row => ({
+          ...row, country: row.normalizedCountry, country_code: row.normalizedCountryCode,
+        })))
+        setCsvDuplicateReview(Object.fromEntries(preview.map(({ rowNumber, matches }) => [rowNumber, matches])))
+        setEventCsvMessage('Prüfung abgeschlossen. Verdachtszeilen können einzeln zur Anlage ausgewählt werden.')
         return
       }
 
-      const existing = ((existingEvents as ExistingEventRow[]) ?? []).slice()
-      const usedSlugs = new Set(existing.map((event) => event.slug))
-
-      const result: EventCsvImportResult = {
-        created: 0,
-        skipped: 0,
-        failed: 0,
-      }
+      const result: EventCsvImportResult = { created: 0, skipped: 0, failed: 0 }
+      const completed = new Set<number>()
+      const createdByRow = new Map<string, string>()
+      const updatedReview = { ...csvDuplicateReview }
 
       for (const row of validEventCsvRows) {
-        const duplicate = findMatchingExistingEvent(existing, row)
-
-        if (duplicate) {
+        const reviewed = updatedReview[row.rowNumber] ?? []
+        if (reviewed.length && !csvApproved[row.rowNumber]) {
           result.skipped += 1
           continue
         }
 
-        const baseSlug = buildEventSlug(row.title, row.city, row.event_date)
-        const slug = ensureUniqueSlug(baseSlug, usedSlugs)
-
-        const { data: createdEvent, error: createEventError } = await insertCalendarEvent(
+        const slug = buildEventSlug(row.title, row.city, row.event_date)
+        const { data: createdEvent, error: createEventError, matches } = await insertCalendarEvent(
           session.access_token,
           {
             slug,
@@ -1857,13 +1807,23 @@ export default function AdminPage() {
             status: 'upcoming',
             is_featured: false,
           },
+          row.distances,
+          reviewed.map(match => createdByRow.get(match.key) ?? match.key),
         )
+
+        if (matches) {
+          updatedReview[row.rowNumber] = matches
+          result.skipped += 1
+          continue
+        }
 
         if (createEventError || !createdEvent) {
           result.failed += 1
           continue
         }
 
+        createdByRow.set(`CSV-Zeile ${row.rowNumber}`, String(createdEvent.id))
+        completed.add(row.rowNumber)
         const distancePayload = row.distances.map((distance) => ({
           event_id: createdEvent.id,
           distance_km: distance,
@@ -1879,7 +1839,6 @@ export default function AdminPage() {
           continue
         }
 
-        existing.push(createdEvent as ExistingEventRow)
         result.created += 1
       }
 
@@ -1887,8 +1846,10 @@ export default function AdminPage() {
         `Import abgeschlossen. Erstellt: ${result.created}, übersprungen: ${result.skipped}, fehlgeschlagen: ${result.failed}.`
       )
 
-      if (result.created > 0) {
-        setEventCsvRows([])
+      setCsvDuplicateReview(updatedReview)
+      setCsvApproved({})
+      setEventCsvRows(rows => rows.filter(row => !completed.has(row.rowNumber)))
+      if (completed.size === eventCsvRows.length) {
         setEventCsvFileName('')
 
         if (eventCsvInputRef.current) {
@@ -2367,6 +2328,7 @@ export default function AdminPage() {
           <EventImageSelection title={eventTitle} city={eventCity} country={normalizeCountryForEvent(eventCountry).code}
             date={eventDate} value={eventImage} onChange={setEventImage} />
 
+          <EventDuplicateMatches matches={manualMatches} />
           {eventCreateMessage ? (
             <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-stone-200">
               {eventCreateMessage}
@@ -2380,7 +2342,7 @@ export default function AdminPage() {
               disabled={eventCreateLoading}
               className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-stone-100 transition hover:-translate-y-0.5 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {eventCreateLoading ? 'Wird erstellt…' : 'Event anlegen'}
+              {eventCreateLoading ? 'Wird geprüft…' : manualMatches.length ? 'Als eigenständiges Event anlegen' : 'Event anlegen'}
             </button>
           </div>
         </section>
@@ -2568,6 +2530,17 @@ export default function AdminPage() {
                         Offizielle URL: {row.official_url ?? 'Keine URL'}
                       </div>
                     ) : null}
+                    <EventDuplicateMatches matches={csvDuplicateReview?.[row.rowNumber] ?? []} />
+                    {!!csvDuplicateReview?.[row.rowNumber]?.length && (
+                      <label className="mt-2 flex items-center gap-2 text-sm text-stone-100">
+                        <input type="checkbox" checked={!!csvApproved[row.rowNumber]} disabled={eventCsvImportLoading}
+                          onChange={event => {
+                            const checked = event.target.checked
+                            setCsvApproved(previous => ({ ...previous, [row.rowNumber]: checked }))
+                          }} />
+                        Als eigenständiges Event importieren
+                      </label>
+                    )}
                     {row.officialUrlWarning ? (
                       <div className="mt-2 text-sm text-amber-200">{row.officialUrlWarning}</div>
                     ) : null}
@@ -2589,7 +2562,7 @@ export default function AdminPage() {
                   }
                   className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-stone-100 transition hover:-translate-y-0.5 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {eventCsvImportLoading ? 'Import läuft…' : 'Gültige CSV-Zeilen importieren'}
+                  {eventCsvImportLoading ? 'Prüfung läuft…' : csvDuplicateReview ? 'Freigegebene CSV-Zeilen importieren' : 'CSV auf mögliche Dubletten prüfen'}
                 </button>
               </div>
             </div>
