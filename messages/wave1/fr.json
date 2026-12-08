@@ -447,6 +447,16 @@
     "unknownHiker": "Randonneur inconnu"
   },
   "eventCalendar": {
+    "illustrativePhoto": "Image saisonnière illustrative. Elle ne représente pas le lieu de l’événement.",
+    "photoCredits": "Crédit photo",
+    "closePhotoCredits": "Fermer",
+    "photoAuthor": "Auteur",
+    "photoTitle": "Titre de la photo",
+    "photoLicense": "Licence",
+    "photoSource": "Source originale",
+    "photoEdits": "Modifications",
+    "photoShareAlike": "Le fichier image modifié est disponible sous la même licence.",
+    "photoEditDetails": "Image redimensionnée et enregistrée au format WebP. La carte affiche un recadrage adaptatif avec des dégradés superposés.",
     "date": "Date",
     "distances": "Distances",
     "openEvent": "Afficher l''événement",

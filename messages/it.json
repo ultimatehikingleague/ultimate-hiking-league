@@ -447,6 +447,16 @@
     "unknownHiker": "Escursionista sconosciuto"
   },
   "eventCalendar": {
+    "illustrativePhoto": "Immagine stagionale illustrativa. Non raffigura il luogo dell’evento.",
+    "photoCredits": "Crediti fotografici",
+    "closePhotoCredits": "Chiudi",
+    "photoAuthor": "Autore",
+    "photoTitle": "Titolo della foto",
+    "photoLicense": "Licenza",
+    "photoSource": "Fonte originale",
+    "photoEdits": "Modifiche",
+    "photoShareAlike": "Il file immagine modificato è disponibile con la stessa licenza.",
+    "photoEditDetails": "Immagine ridimensionata e salvata in WebP. Il ritaglio si adatta allo schermo e presenta sfumature sovrapposte.",
     "date": "Data",
     "distances": "Distanze",
     "openEvent": "Apri l’evento",

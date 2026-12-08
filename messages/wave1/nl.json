@@ -447,6 +447,16 @@
     "unknownHiker": "Onbekende wandelaar"
   },
   "eventCalendar": {
+    "illustrativePhoto": "Algemeen seizoensbeeld. Het toont de locatie van het evenement niet.",
+    "photoCredits": "Fotocredits",
+    "closePhotoCredits": "Sluiten",
+    "photoAuthor": "Maker",
+    "photoTitle": "Fototitel",
+    "photoLicense": "Licentie",
+    "photoSource": "Oorspronkelijke bron",
+    "photoEdits": "Bewerkingen",
+    "photoShareAlike": "Het bewerkte beeldbestand valt onder dezelfde licentie.",
+    "photoEditDetails": "Verkleind en opgeslagen als WebP. De kaart toont een uitsnede die zich aanpast aan het scherm, met kleurverlopen eroverheen.",
     "date": "Datum",
     "distances": "Afstanden",
     "openEvent": "Evenement bekijken",
