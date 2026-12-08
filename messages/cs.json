@@ -447,6 +447,16 @@
     "unknownHiker": "Neznámý turista"
   },
   "eventCalendar": {
+    "illustrativePhoto": "Obecný sezónní snímek. Nezobrazuje místo konání akce.",
+    "photoCredits": "Informace o fotografii",
+    "closePhotoCredits": "Zavřít",
+    "photoAuthor": "Autor",
+    "photoTitle": "Název fotografie",
+    "photoLicense": "Licence",
+    "photoSource": "Původní zdroj",
+    "photoEdits": "Úpravy",
+    "photoShareAlike": "Upravený soubor fotografie je dostupný pod stejnou licencí.",
+    "photoEditDetails": "Velikost byla upravena a fotografie uložena ve formátu WebP. Výřez se přizpůsobuje obrazovce a překrývají ho barevné přechody.",
     "date": "Datum",
     "distances": "Vzdálenosti",
     "openEvent": "Otevřít akci",

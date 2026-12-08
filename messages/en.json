@@ -447,6 +447,16 @@
     "unknownHiker": "Unknown hiker"
   },
   "eventCalendar": {
+    "illustrativePhoto": "General seasonal image. It does not show the event location.",
+    "photoCredits": "Photo credit",
+    "closePhotoCredits": "Close",
+    "photoAuthor": "Creator",
+    "photoTitle": "Photo title",
+    "photoLicense": "Licence",
+    "photoSource": "Original source",
+    "photoEdits": "Edits",
+    "photoShareAlike": "The modified image file is available under the same license.",
+    "photoEditDetails": "Resized and saved as WebP. The card displays a responsive crop with gradient overlays.",
     "date": "Date",
     "distances": "Distances",
     "openEvent": "View event",

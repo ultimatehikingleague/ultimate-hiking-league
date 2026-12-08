@@ -1,4 +1,7 @@
 'use client'
+
+import EventImageSelection, { emptyEventImageSelection, manualEventSlug } from './EventImageSelection'
+
 import PrivateScreenshotProof from '../components/PrivateScreenshotProof'
 import { privateScreenshotPaths, privateScreenshotPrefix } from '../lib/activity/screenshot-proof'
 import { screenshotProofPrefix, screenshotProofUrls } from '../lib/activity/screenshot'
@@ -760,6 +763,7 @@ export default function AdminPage() {
   const [showResolvedSubmissions, setShowResolvedSubmissions] = useState(false)
   const [showResolvedCorrections, setShowResolvedCorrections] = useState(false)
 
+  const [eventImage, setEventImage] = useState(emptyEventImageSelection)
   const [eventTitle, setEventTitle] = useState('')
   const [eventDate, setEventDate] = useState('')
   const [eventCity, setEventCity] = useState('')
@@ -1588,12 +1592,7 @@ export default function AdminPage() {
         return
       }
 
-      const slugBase = eventTitle
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-
-      const slug = `${slugBase}-${eventDate}`
+      const slug = manualEventSlug(eventTitle, eventDate)
 
       const { name: normalizedCountry, code: normalizedCountryCode } =
         normalizeCountryForEvent(eventCountry)
@@ -1640,6 +1639,19 @@ export default function AdminPage() {
         }
       }
 
+      let imageWarning = ''
+      if (eventImage.imageId || eventImage.region.trim() || eventImage.category.trim()) {
+        const normalized = (value: string) => value.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase()
+        const { error: imageError } = await supabase.from('calendar_event_image_context').upsert({
+          event_id: eventId,
+          image_id: eventImage.imageId || null,
+          region: normalized(eventImage.region),
+          category: normalized(eventImage.category),
+        })
+        if (imageError) imageWarning = 'Die optionale Bildauswahl konnte nicht gespeichert werden. Die automatische Zuordnung wird verwendet.'
+      }
+      setEventImage(emptyEventImageSelection)
+
       setEventTitle('')
       setEventDate('')
       setEventCity('')
@@ -1649,7 +1661,7 @@ export default function AdminPage() {
       setEventDescription('')
       setEventOfficialUrl('')
 
-      setEventCreateMessage(warning ? `Event erfolgreich erstellt. ${warning}` : 'Event erfolgreich erstellt.')
+      setEventCreateMessage(['Event erfolgreich erstellt.', warning, imageWarning].filter(Boolean).join(' '))
     } catch (err: any) {
       setEventCreateMessage(err.message ?? 'Unbekannter Fehler')
     } finally {
@@ -2231,7 +2243,10 @@ export default function AdminPage() {
 
         <section className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-xl shadow-black/10">
           <div className="mb-5">
-            <h2 className="text-2xl font-bold text-white">Event manuell anlegen</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-bold text-white">Event manuell anlegen</h2>
+              <a href="/admin/bildbibliothek" className="rounded-xl border border-white/15 px-3 py-2 text-sm hover:bg-white/10">Bildbibliothek</a>
+            </div>
             <p className="mt-1 text-sm text-stone-400">
               Für zukünftige offizielle Events mit Veranstalter, Distanzen, Beschreibung und Buchungslink.
             </p>
@@ -2348,6 +2363,9 @@ export default function AdminPage() {
               className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
             />
           </div>
+
+          <EventImageSelection title={eventTitle} city={eventCity} country={normalizeCountryForEvent(eventCountry).code}
+            date={eventDate} value={eventImage} onChange={setEventImage} />
 
           {eventCreateMessage ? (
             <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-stone-200">

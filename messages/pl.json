@@ -447,6 +447,16 @@
     "unknownHiker": "Nieznany wędrowiec"
   },
   "eventCalendar": {
+    "illustrativePhoto": "Ogólne zdjęcie sezonowe. Nie przedstawia miejsca wydarzenia.",
+    "photoCredits": "Informacje o zdjęciu",
+    "closePhotoCredits": "Zamknij",
+    "photoAuthor": "Autor",
+    "photoTitle": "Tytuł zdjęcia",
+    "photoLicense": "Licencja",
+    "photoSource": "Źródło oryginału",
+    "photoEdits": "Modyfikacje",
+    "photoShareAlike": "Zmieniony plik zdjęcia jest dostępny na tej samej licencji.",
+    "photoEditDetails": "Zmieniono rozmiar i zapisano w formacie WebP. Kadr dopasowuje się do ekranu, a na zdjęcie nałożono gradienty.",
     "date": "Data",
     "distances": "Dystanse",
     "openEvent": "Otwórz wydarzenie",

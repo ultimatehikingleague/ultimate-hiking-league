@@ -3,24 +3,29 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
-import { CalendarDays } from 'lucide-react'
+import Image from 'next/image'
+import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react'
 import { EventSponsors } from './PartnerPlacements'
 import { eventAdIndex, type PartnerAd } from '../lib/partnerBookings'
 import EventCalendarAction, { useEventCalendar } from './EventCalendarAction'
 import type { ReviewSummary } from '../lib/event-reviews'
 import { ReviewBadge } from './reviews/ReviewDisplay'
+import type { CalendarPhoto } from '../lib/event-calendar-preview-photos'
+import EventPhotoCredits from './EventPhotoCredits'
 
 type EventItem = {
   id: number
   slug: string
+  title: string
   city: string
   country: string
   countryCode: string
   date: string
-  distances: string
+  distances: string[]
   brand: string
   special?: string
   review?: ReviewSummary
+  photo?: CalendarPhoto
 }
 
 type CountryOption = {
@@ -52,36 +57,16 @@ function countryNameFromCode(countryCode: string | null, locale = 'de') {
   return names.of(code) ?? code
 }
 
-function parseGermanDate(dateString: string) {
-  const [day, month, year] = dateString.split('.')
-  const parsedDay = Number(day)
-  const parsedMonth = Number(month)
-  const parsedYear = Number(year)
-
-  if (!parsedDay || !parsedMonth || !parsedYear) {
-    return null
-  }
-
-  return new Date(parsedYear, parsedMonth - 1, parsedDay)
+function getMonthKey(date: string) {
+  return date ? date.slice(0, 7) : 'unknown'
 }
 
-function getMonthKey(dateString: string) {
-  const date = parseGermanDate(dateString)
-  if (!date) return 'unknown'
-
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  return `${year}-${month}`
-}
-
-function getMonthLabel(dateString: string, locale: string, missing: string) {
-  const date = parseGermanDate(dateString)
-  if (!date) return missing
-
-  return new Intl.DateTimeFormat(locale, {
+function getMonthLabel(date: string, locale: string, missing: string) {
+  return date ? new Intl.DateTimeFormat(locale, {
     month: 'long',
     year: 'numeric',
-  }).format(date)
+    timeZone: 'UTC',
+  }).format(new Date(date)) : missing
 }
 
 function EventCard({
@@ -93,67 +78,80 @@ function EventCard({
 }) {
   const t = useTranslations('eventCalendar')
   const locale = useLocale()
+  const photo = event.photo
+  const date = event.date ? new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(event.date)) : '—'
+
   return (
-    <div className={'rounded-3xl border p-5 shadow-xl shadow-black/10 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-white/20 ' +
-      (ads?.[0]?.package_code === 'D' ? 'border-amber-200/50 bg-[#372e1d]' : ads ? 'border-emerald-200/35 bg-[#213125]' : 'border-white/10 bg-white/[0.05] hover:bg-white/[0.08]')}>
+    <article className={'relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 sm:p-6 ' +
+      (photo ? 'pb-12 sm:pb-12 ' : '') +
+      (ads?.[0]?.package_code === 'D' ? 'border-amber-200/50 bg-[#372e1d]' : ads ? 'border-emerald-200/35 bg-[#213125]' : 'border-white/10 bg-[#181a19]')}>
+      {photo && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full sm:w-[78%]">
+          <Image
+            src={photo.file}
+            alt=""
+            fill
+            unoptimized
+            loading="lazy"
+            sizes="(min-width: 1280px) 460px, (min-width: 640px) 75vw, 100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#181a19_0%,#181a19ed_24%,#181a19ba_47%,#181a197a_68%,#181a1926_91%,#181a190c_100%),linear-gradient(0deg,#181a19c7_0%,#181a1966_19%,transparent_55%)]" />
+        </div>
+      )}
+
       {ads && <div className="mb-4"><EventSponsors ads={ads} /></div>}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <span className="shrink-0 text-xl">
-              {countryToFlag(event.countryCode)}
-            </span>
-            <h3 className="min-w-0 break-words text-xl font-bold text-white">
-              {event.city}
-            </h3>
-          </div>
-
-          <div className="mt-1 text-sm text-stone-400">{event.country}</div>
+      <div className="text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-amber-100">
+          <time dateTime={event.date || undefined}>
+            <span className="sr-only">{t('date')}{' '}</span>{date}
+          </time>
+          {event.special && <span className="text-xs font-medium text-amber-100/85">{event.special}</span>}
         </div>
 
-        {event.brand && (
-          <span className="inline-flex w-fit self-start rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs uppercase tracking-wide text-stone-200">
-            {event.brand}
+        <h3 className="mt-2 text-pretty break-words text-[1.7rem] leading-[1.12] font-bold tracking-tight text-white sm:text-[1.9rem]">
+          {event.title}
+        </h3>
+
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-200">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin aria-hidden="true" className="size-4 shrink-0 text-amber-100/90" />
+            <span className="font-semibold">{event.city}</span>
           </span>
-        )}
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true">{countryToFlag(event.countryCode)}</span>
+            {event.country}
+          </span>
+        </div>
+        {event.brand && <p className="mt-1 break-words text-sm text-stone-300">{event.brand}</p>}
       </div>
 
-      {event.review?.review_count ? <div className="mb-3"><ReviewBadge {...event.review} locale={locale} /></div> : null}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-            {t('date')}
-          </div>
-          <div className="mt-1 font-semibold text-white">{locale === 'de' ? event.date : parseGermanDate(event.date)?.toLocaleDateString(locale === 'en' ? 'en-GB' : locale) ?? event.date}</div>
-        </div>
+      {event.review?.review_count ? <div className="mt-3"><ReviewBadge {...event.review} locale={locale} /></div> : null}
+      <ul aria-label={t('distances')} className="mt-4 mb-5 flex flex-wrap gap-1.5">
+        {event.distances.map((distance, index) => (
+          <li key={index} className="max-w-full break-words rounded-md bg-black/35 px-2.5 py-1 text-sm font-semibold text-white ring-1 ring-white/15 ring-inset">
+            {distance}
+          </li>
+        ))}
+      </ul>
 
-        <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-            {t('distances')}
-          </div>
-          <div className="mt-1 break-words font-semibold text-white">
-            {event.distances}
-          </div>
-        </div>
-      </div>
-
-      {event.special ? (
-        <div className="mt-4 inline-block rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs text-amber-200">
-          {event.special}
-        </div>
-      ) : null}
-
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-auto flex flex-wrap items-start gap-2">
         <Link
           href={`/events/${event.slug}`}
-          className="inline-flex items-center rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-stone-100 transition hover:bg-white/10"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           {t('openEvent')}
+          <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
         </Link>
 
         <EventCalendarAction eventId={event.id} allowRemove={false} />
       </div>
-    </div>
+
+      {photo && <EventPhotoCredits photo={photo} />}
+    </article>
   )
 }
 
@@ -202,7 +200,7 @@ export default function EventsFilterClient({
         event.city.toLowerCase().includes(normalizedQuery) ||
         event.country.toLowerCase().includes(normalizedQuery) ||
         event.brand.toLowerCase().includes(normalizedQuery) ||
-        event.distances.toLowerCase().includes(normalizedQuery)
+        event.distances.join(' / ').toLowerCase().includes(normalizedQuery)
 
       return matchesCountry && matchesSearch
     })

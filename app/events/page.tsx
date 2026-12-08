@@ -1,7 +1,6 @@
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
-import { eventReviewSummaries, type ReviewSummary } from '../lib/event-reviews'
+import { eventReviewSummaries } from '../lib/event-reviews'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
-import { useTranslations } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getPartnerAds } from '../lib/partnerBookings'
 import Link from '@/i18n/prototype/LocalizedLink'
@@ -10,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import EventsFilterClient from '../components/EventsFilterClient'
 import EventCalendarScope from '../components/EventCalendarScope'
 import { isUpcomingOrToday } from '../lib/event-calendar-date'
+import { getCalendarPhotos } from '../lib/event-calendar-photos'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,19 +31,6 @@ type EventRow = {
   event_distances: EventDistanceRow[] | null
 }
 
-type EventItem = {
-  id: number
-  slug: string
-  city: string
-  country: string
-  countryCode: string
-  date: string
-  distances: string
-  brand: string
-  special?: string
-  review?: ReviewSummary
-}
-
 async function getEvents() {
   const { data, error } = await supabase
     .from('events_master')
@@ -55,14 +42,6 @@ async function getEvents() {
   }
 
   return (data as EventRow[]) ?? []
-}
-
-function countryToFlag(countryCode: string) {
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
 }
 
 function getBrand(event: EventRow, fallback: string) {
@@ -77,27 +56,22 @@ function getBrand(event: EventRow, fallback: string) {
   return fallback
 }
 
-function mapEventToCard(event: EventRow, displayLocale: string): EventItem {
-  const italian = displayLocale === 'it-IT'
-  const spanish = displayLocale === 'es-ES'
+function mapEventToCard(event: EventRow, locale: string) {
+  const italian = locale === 'it'
+  const spanish = locale === 'es'
+  const distances = event.event_distances?.slice()
+    .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
+    .map(d => d.label ?? `${formatDistanceKm(d.distance_km) ?? '—'} km`)
 
   return {
     id: event.id,
     slug: event.slug,
+    title: event.title?.trim() || event.city || '—',
     city: event.city ?? '—',
     country: event.country ?? '—',
     countryCode: event.country_code ?? '',
-    date: event.event_date
-      ? new Date(event.event_date).toLocaleDateString(displayLocale)
-      : '—',
-    distances:
-      event.event_distances && event.event_distances.length > 0
-        ? event.event_distances
-            .slice()
-            .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
-            .map((d) => d.label ?? `${formatDistanceKm(d.distance_km) ?? '—'} km`)
-            .join(' / ')
-        : '—',
+    date: event.event_date ?? '',
+    distances: distances?.length ? distances : ['—'],
     brand: getBrand(event, italian || spanish ? 'Evento' : 'Event'),
     special:
       event.country_code && event.country_code !== 'DE'
@@ -106,76 +80,19 @@ function mapEventToCard(event: EventRow, displayLocale: string): EventItem {
   }
 }
 
-function EventCard({ event }: { event: EventItem }) {
-  const t = useTranslations('eventList')
-  return (
-    <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 shadow-xl shadow-black/10 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.08]">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <span className="shrink-0 text-xl">
-              {countryToFlag(event.countryCode)}
-            </span>
-            <h3 className="min-w-0 break-words text-xl font-bold text-white">
-              {event.city}
-            </h3>
-          </div>
-
-          <div className="mt-1 text-sm text-stone-400">{event.country}</div>
-        </div>
-
-        {event.brand && (
-          <span className="inline-flex w-fit self-start rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs uppercase tracking-wide text-stone-200">
-            {event.brand}
-          </span>
-        )}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-            {t('date')}
-          </div>
-          <div className="mt-1 font-semibold text-white">{event.date}</div>
-        </div>
-
-        <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-            {t('distances')}
-          </div>
-          <div className="mt-1 break-words font-semibold text-white">
-            {event.distances}
-          </div>
-        </div>
-      </div>
-
-      {event.special ? (
-        <div className="mt-4 inline-block rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs text-amber-200">
-          {event.special}
-        </div>
-      ) : null}
-
-      <div className="mt-5">
-        <Link
-          href={`/events/${event.slug}`}
-          className="inline-block rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-stone-100 transition hover:bg-white/10"
-        >
-          {t('openEvent')}
-        </Link>
-      </div>
-    </div>
-  )
-}
-
 export default async function EventsPage() {
   const [t, locale] = await Promise.all([getTranslations('eventList'), getLocale()])
   const [events, partnerAds] = await Promise.all([getEvents(), getPartnerAds('events')])
 
   const upcoming = events.filter(event => isUpcomingOrToday(event.event_date))
-  const ratings = await eventReviewSummaries(upcoming.map(event => event.id))
+  const [ratings, photos] = await Promise.all([
+    eventReviewSummaries(upcoming.map(event => event.id)),
+    getCalendarPhotos(upcoming.map(event => event.slug)),
+  ])
   const upcomingEvents = upcoming.map(event => ({
-    ...mapEventToCard(event, locale === 'it' ? 'it-IT' : locale === 'es' ? 'es-ES' : locale === 'cs' ? 'cs-CZ' : 'de-DE'),
+    ...mapEventToCard(event, locale),
     review: ratings.get(event.id),
+    photo: photos.get(event.slug),
   }))
 
   return (
@@ -232,9 +149,9 @@ export default async function EventsPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6 pb-10 md:px-10">
+      <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 md:px-10">
         <ReviewRankingCards locale={locale} placement="calendar" />
-        <section className="mb-12 rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-6 shadow-2xl shadow-black/20 backdrop-blur-sm">
+        <section className="mb-12">
           <div className="mb-6 flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-white">{t('upcoming')}</h2>

@@ -447,6 +447,16 @@
     "unknownHiker": "Unbekannter Hiker"
   },
   "eventCalendar": {
+    "illustrativePhoto": "Allgemeines saisonales Motiv. Es zeigt keine Aufnahme des Veranstaltungsorts.",
+    "photoCredits": "Bildnachweis",
+    "closePhotoCredits": "Schließen",
+    "photoAuthor": "Urheber",
+    "photoTitle": "Bildtitel",
+    "photoLicense": "Lizenz",
+    "photoSource": "Originalquelle",
+    "photoEdits": "Bearbeitung",
+    "photoShareAlike": "Die bearbeitete Bilddatei steht unter derselben Lizenz.",
+    "photoEditDetails": "Verkleinert und als WebP gespeichert. Die Karte zeigt einen responsiven Bildausschnitt mit überlagerten Farbverläufen.",
     "date": "Datum",
     "distances": "Distanzen",
     "openEvent": "Event öffnen",
