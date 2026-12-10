@@ -1,4 +1,6 @@
 import EventCalendarMessages from '../scoped-layout'
+import { RankingHeader, RankingLeader, RankingRow } from '../../components/ChampionshipRanking'
+import rankingStyles from '../../components/HomeRankingPreview.module.css'
 import { countryToFlag } from '../../lib/event-country'
 import EventPhotoBackdrop from '../../components/EventPhotoBackdrop'
 import EventPhotoCredits from '../../components/EventPhotoCredits'
@@ -57,6 +59,8 @@ type HikerRow = {
   id: number
   display_name: string | null
   country: string | null
+  profile_status: string | null
+  profile_image: string | null
 }
 
 function formatDate(dateString: string, locale: string) {
@@ -114,7 +118,7 @@ async function getHikersMap(hikerIds: number[]): Promise<Map<number, HikerRow>> 
 
   const { data, error } = await supabase
     .from('hikers')
-    .select('id,display_name,country')
+    .select('id,display_name,country,profile_status,profile_image')
     .in('id', uniqueIds)
 
   if (error) {
@@ -393,125 +397,54 @@ export default async function EventDetailPage({
           </div>
         </section>
 
-        <section className="mt-6 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-xl shadow-black/10 backdrop-blur-sm">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-white">{t('ranking')}</h2>
-              <p className="mt-1 text-sm text-stone-400">
-                {t('verifiedTimes')}
-              </p>
-            </div>
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold text-white">{t('ranking')}</h2>
+          <p className="mt-1 mb-6 text-sm text-stone-400">{t('verifiedTimes')}</p>
 
-            <div className="hidden text-xs uppercase tracking-[0.2em] text-stone-500 md:block">
-              {t('rankings')}
-            </div>
-          </div>
-
-          <div className="space-y-8">
-            {groupedByDistance.map((group) => (
-              <div
-                key={group.distance}
-                className="rounded-[1.75rem] border border-white/8 bg-black/10 p-5"
-              >
-                <div className="mb-5">
-                  <h3 className="text-xl font-bold text-white">{group.distance}</h3>
-                </div>
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                  <div>
-                    <div className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-stone-400">
-                      {ui('eventRankingLabel')}
-                    </div>
-
-                    {group.timed.length > 0 ? (
-                      <div className="space-y-3">
-                        {group.timed.slice(0, 10).map((entry, index) => (
-                          <div
-                            key={`timed-${entry.id}`}
-                            className="flex flex-col gap-3 rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-4 transition-all duration-300 hover:border-white/15 hover:bg-white/[0.06] md:flex-row md:items-center md:justify-between"
-                          >
-                            <div className="flex min-w-0 items-center gap-4">
-                              <div className="w-8 text-lg font-semibold text-white">
-                                {index + 1}.
-                              </div>
-
-                              <div className="text-lg">
-                                {countryToFlag(getHikerCountry(entry.hiker_id, hikersMap))}
-                              </div>
-
-                             <div className="min-w-0">
-                               {entry.hiker_id ? (
-                                 <Link
-                                   href={`/${entry.hiker_id}`}
-                                   className="truncate font-semibold text-white transition hover:text-stone-300"
-                                 >
-                                   {entry.hiker_id === null ? t('unknownHiker') : getHikerName(entry.hiker_id, hikersMap)}
-                                 </Link>
-                               ) : (
-                                 <div className="truncate font-semibold text-white">
-                                   {entry.hiker_id === null ? t('unknownHiker') : getHikerName(entry.hiker_id, hikersMap)}
-                                 </div>
-                               )}
-                               {entry.garmin_verified && (
-                                 <div className="mt-1 text-sm text-stone-300">{garminAttribution(entry)}</div>
-                               )}
-                             </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-3 md:justify-end">
-                              <div className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1 text-sm text-stone-200">
-                                {t('timeLabel')} {entry.time_text}
-                              </div>
-                            </div>
-                          </div>
+          <div className="space-y-6">
+            {groupedByDistance.map(group => {
+              const timed = group.timed.slice(0, 10)
+              const leader = timed[0]
+              const profile = (entry: RecordRow) => {
+                const hiker = entry.hiker_id ? hikersMap.get(entry.hiker_id) : undefined
+                return {
+                  id: entry.hiker_id,
+                  display_name: entry.hiker_id === null ? t('unknownHiker') : getHikerName(entry.hiker_id, hikersMap),
+                  country: getHikerCountry(entry.hiker_id, hikersMap),
+                  profile_image: hiker?.profile_status === 'active' ? hiker.profile_image : null,
+                  value: entry.time_hours ?? 0,
+                }
+              }
+              return (
+                <section key={group.distance} className={`${rankingStyles.ranking} ${rankingStyles.spotlight} ${rankingStyles.embeddedRanking}`}>
+                  <RankingHeader title={group.distance}>
+                    <p className={rankingStyles.fullDescription}>{ui('eventRankingLabel')}</p>
+                  </RankingHeader>
+                  {leader ? (
+                    <div className={rankingStyles.rankingBody}>
+                      <RankingLeader hiker={profile(leader)} compact={false} score={leader.time_text}
+                        detail={leader.garmin_verified ? garminAttribution(leader) : undefined} scoreDetail={t('timeLabel')} />
+                      <ol className={rankingStyles.rows} start={2}>
+                        {timed.slice(1).map((entry, index) => (
+                          <RankingRow key={entry.id} rank={index + 2} hiker={profile(entry)}
+                            score={entry.time_text} scoreDetail={t('timeLabel')}
+                            detail={entry.garmin_verified ? garminAttribution(entry) : undefined} />
                         ))}
-                      </div>
-                    ) : (
-                      <div className="rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-4 text-sm text-stone-400">
-                        {t('noTimes')}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-stone-400">
-                      {t('otherFinishers')}
+                      </ol>
                     </div>
+                  ) : <p className={rankingStyles.fullEmpty}>{t('noTimes')}</p>}
 
-                    {group.finishers.length > 0 ? (
-                      <div className="space-y-3">
-                        {group.finishers.slice(0, 10).map((entry) => (
-                          <div
-                            key={`finisher-${entry.id}`}
-                            className="flex flex-col gap-3 rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-4 transition-all duration-300 hover:border-white/15 hover:bg-white/[0.06] md:flex-row md:items-center md:justify-between"
-                          >
-                            <div className="flex min-w-0 items-center gap-4">
-                              <div className="text-lg">
-                                {countryToFlag(getHikerCountry(entry.hiker_id, hikersMap))}
-                              </div>
-
-                              <div className="min-w-0">
-                                <div className="truncate font-semibold text-white">
-                                  {entry.hiker_id === null ? t('unknownHiker') : getHikerName(entry.hiker_id, hikersMap)}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1 text-xs text-stone-300">
-                              {t('finishers')}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-4 text-sm text-stone-400">
-                        {t('noOtherFinishers')}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+                  <h4 className={rankingStyles.embeddedLabel}>{t('otherFinishers')}</h4>
+                  {group.finishers.length ? (
+                    <ul className={rankingStyles.rows}>
+                      {group.finishers.slice(0, 10).map(entry => (
+                        <RankingRow key={entry.id} linked={false} hiker={profile(entry)} score={null} scoreDetail={t('finishers')} />
+                      ))}
+                    </ul>
+                  ) : <p className={rankingStyles.fullEmpty}>{t('noOtherFinishers')}</p>}
+                </section>
+              )
+            })}
           </div>
         </section>
         {reviewSummary && <ReviewPanel key={event.id} event={event.id} locale={locale} summary={reviewSummary}

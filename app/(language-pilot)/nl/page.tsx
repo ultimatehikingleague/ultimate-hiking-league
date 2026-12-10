@@ -6,7 +6,7 @@ import Page from '@/app/home-page'
 export const dynamic = 'force-dynamic'
 
 export const metadata = prototypeMetadata('nl', '/')
-export default function LocalizedPage() {
+export default function LocalizedPage(props: Parameters<typeof Page>[0]) {
   setRequestLocale('nl')
-  return <Page />
+  return <Page {...props} />
 }
