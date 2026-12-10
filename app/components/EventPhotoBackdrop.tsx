@@ -3,7 +3,7 @@ import type { CalendarPhoto } from '../lib/event-calendar-preview-photos'
 
 export default function EventPhotoBackdrop({ photo, hero = false }: { photo: CalendarPhoto; hero?: boolean }) {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 -z-10 w-full ${hero ? 'md:w-[85%]' : 'sm:w-[78%]'}`}>
+    <div aria-hidden="true" data-event-photo className={`pointer-events-none absolute inset-y-0 right-0 -z-10 w-full ${hero ? 'md:w-[85%]' : 'sm:w-[78%]'}`}>
       <Image
         src={photo.file}
         alt=""

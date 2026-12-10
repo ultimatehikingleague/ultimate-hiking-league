@@ -10,6 +10,7 @@ import type { ReviewSummary } from '../lib/event-reviews'
 import { ReviewBadge } from './reviews/ReviewDisplay'
 import type { CalendarPhoto } from '../lib/event-calendar-preview-photos'
 import EventPhotoCredits from './EventPhotoCredits'
+import cardStyles from './EventCard.module.css'
 import EventPhotoBackdrop from './EventPhotoBackdrop'
 import { countryToFlag } from '../lib/event-country'
 
@@ -83,7 +84,7 @@ export default function EventCard({
   )
 
   return (
-    <article className={'relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 sm:p-6 ' +
+    <article className={cardStyles.card + ' relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 sm:p-6 ' +
       (photo ? 'pb-12 sm:pb-12 ' : '') +
       (ads?.[0]?.package_code === 'D' ? 'border-amber-200/50 bg-[#372e1d]' : ads ? 'border-emerald-200/35 bg-[#213125]' : 'border-white/10 bg-[#181a19]')}>
       {photo && <EventPhotoBackdrop photo={photo} />}
@@ -110,7 +111,7 @@ export default function EventCard({
         <div className="mt-auto flex flex-wrap items-start gap-2">
           <Link
             href={`/events/${event.slug}`}
-            className={'inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' +
+            className={cardStyles.action + ' inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' +
               (stretchedLink ? ' after:absolute after:inset-0 after:rounded-3xl' : '')}
           >
             {actionLabel ?? t('openEvent')}

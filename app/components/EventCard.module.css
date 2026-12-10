@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: no-preference) {
+  .action { transition: background-color 160ms ease, color 160ms ease; }
+  @media (hover: hover) {
+    .card [data-event-photo] img { transition: transform 230ms ease-out; }
+    .card:hover [data-event-photo] img { transform: scale(1.035); }
+  }
+}
