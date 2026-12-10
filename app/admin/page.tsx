@@ -1,5 +1,7 @@
 'use client'
 
+import { readEventPages } from '../lib/event-query-pages'
+
 import EventImageSelection, { emptyEventImageSelection, manualEventSlug } from './EventImageSelection'
 
 import PrivateScreenshotProof from '../components/PrivateScreenshotProof'
@@ -421,18 +423,14 @@ async function findOrCreateEventMaster(
   const normalizedLocation = getCanonicalLocation(draft.location)
   const normalizedCountryInputValue = normalizeCountryInput(draft.country)
 
-  const { data: existingEvents, error: existingEventsError } = await supabase
+  const existingEvents = await readEventPages<EventMasterMatch>((from, to) => supabase
     .from('events_master')
     .select('id, slug, title, city, country, country_code, event_date')
-    .order('event_date', { ascending: true })
+    .eq('event_date', draft.activity_date.slice(0, 10))
+    .order('id')
+    .range(from, to))
 
-  if (existingEventsError) {
-    throw new Error(
-      `Fehler beim Laden vorhandener Events: ${existingEventsError.message}`
-    )
-  }
-
-  const matches = (existingEvents as EventMasterMatch[]).filter((event) => {
+  const matches = existingEvents.filter((event) => {
     const eventTitle = normalizeText(event.title)
     const eventCity = getCanonicalLocation(event.city)
     const eventCountry = normalizeCountryInput(event.country)

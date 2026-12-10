@@ -1,20 +1,19 @@
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
-import { eventReviewSummaries } from '../lib/event-reviews'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { getPartnerAds } from '../lib/partnerBookings'
+import { eventAdIndex, getPartnerAds } from '../lib/partnerBookings'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatDistanceKm } from '../lib/activity/display'
 import { supabase } from '../lib/supabase'
 import EventsFilterClient from '../components/EventsFilterClient'
 import EventCalendarScope from '../components/EventCalendarScope'
-import { isUpcomingOrToday } from '../lib/event-calendar-date'
-import { getCalendarPhotos } from '../lib/event-calendar-photos'
+import { readEventCatalog } from '../lib/event-query-pages'
+import { calendarToday } from '../lib/event-calendar-date'
+import { loadEventCardDetails } from './card-details'
 
 export const dynamic = 'force-dynamic'
 
 type EventDistanceRow = {
-  id: number
   label: string | null
   distance_km: number | null
 }
@@ -32,16 +31,14 @@ type EventRow = {
 }
 
 async function getEvents() {
-  const { data, error } = await supabase
+  const today = calendarToday()
+  return readEventCatalog<EventRow>((after, limit) => supabase
     .from('events_master')
-    .select('id, slug, title, city, country, country_code, event_date, brand, event_distances(id, label, distance_km)')
-    .order('event_date', { ascending: true })
-
-  if (error) {
-    throw new Error(error.message)
-  }
-
-  return (data as EventRow[]) ?? []
+    .select('id, slug, title, city, country, country_code, event_date, brand, event_distances(label, distance_km)')
+    .gte('event_date', today)
+    .gt('id', after)
+    .order('id')
+    .limit(limit))
 }
 
 function getBrand(event: EventRow, fallback: string) {
@@ -84,16 +81,12 @@ export default async function EventsPage() {
   const [t, locale] = await Promise.all([getTranslations('eventList'), getLocale()])
   const [events, partnerAds] = await Promise.all([getEvents(), getPartnerAds('events')])
 
-  const upcoming = events.filter(event => isUpcomingOrToday(event.event_date))
-  const [ratings, photos] = await Promise.all([
-    eventReviewSummaries(upcoming.map(event => event.id)),
-    getCalendarPhotos(upcoming.map(event => event.slug)),
-  ])
-  const upcomingEvents = upcoming.map(event => ({
-    ...mapEventToCard(event, locale),
-    review: ratings.get(event.id),
-    photo: photos.get(event.slug),
-  }))
+  const upcomingEvents = events.map(event => mapEventToCard(event, locale))
+  const ads = eventAdIndex(partnerAds)
+  const firstMonth = upcomingEvents[0]?.date.slice(0, 7)
+  const featured = upcomingEvents.filter(event => ads.has(event.id)).slice(0, 24)
+  const firstCards = upcomingEvents.filter(event => !ads.has(event.id) && event.date.slice(0, 7) === firstMonth).slice(0, 24)
+  const initialDetails = await loadEventCardDetails([...featured, ...firstCards])
 
   return (
     <main className="min-h-screen bg-[#141312] text-stone-100">
@@ -167,7 +160,7 @@ export default async function EventsPage() {
 
           {upcomingEvents.length > 0 ? (
             <EventCalendarScope>
-              <EventsFilterClient events={upcomingEvents} partnerAds={partnerAds} />
+              <EventsFilterClient events={upcomingEvents} partnerAds={partnerAds} initialDetails={initialDetails} />
             </EventCalendarScope>
           ) : (
             <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-4 text-sm text-stone-400">

@@ -10,6 +10,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
+import { readEventPages } from '../../lib/event-query-pages'
 import { supabase } from '../../lib/supabase'
 import { removeCalendarEvent } from '../../lib/personal-event-calendar'
 import RecordSubmissionForm from '../../components/RecordSubmissionForm'
@@ -89,10 +90,6 @@ const [loading, setLoading] = useState(true)
 const [hikerId, setHikerId] = useState<number | null>(null)
 const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
 
-const [eventDistances, setEventDistances] = useState<
-  Record<number, { id: number; label: string | null; distance_km: number | null }[]>
->({})
-
     useEffect(() => {
     async function loadCalendarEvents() {
         const {
@@ -116,35 +113,28 @@ const [eventDistances, setEventDistances] = useState<
         setHikerId(Number(hikerData.id))
         }
 
-        const { data, error } = await supabase
-        .from('user_event_calendar')
-        .select(`
-            id,
-            event_master_id,
-            status,
-            event:events_master (
-            id,
-            slug,
-            title,
-            city,
-            country,
-            country_code,
-            event_date,
-            brand
-        )   
-            
-        `)
-        .eq('user_id', session.user.id)
-
-        if (error) {
-        console.error('Kalender konnte nicht geladen werden:', error)
-        setLoading(false)
-        return
+        let data: CalendarEvent[]
+        try {
+            data = await readEventPages<CalendarEvent>((from, to) => supabase
+                .from('user_event_calendar')
+                .select(`
+                    id, event_master_id, status,
+                    event:events_master (
+                        id, slug, title, city, country, country_code, event_date, brand,
+                        event_distances(id, label, distance_km)
+                    )
+                `)
+                .eq('user_id', session.user.id)
+                .order('id')
+                .range(from, to)
+                .returns<CalendarEvent[]>())
+        } catch (error) {
+            console.error('Kalender konnte nicht geladen werden:', error)
+            setLoading(false)
+            return
         }
 
-        console.log('Geladene Kalenderevents:', data)
-
-        const sortedData = ((data ?? []) as unknown as CalendarEvent[]).sort(
+        const sortedData = data.sort(
             (a, b) => {
                 const dateA = a.event?.event_date
                 ? new Date(a.event.event_date).getTime()
@@ -159,44 +149,7 @@ const [eventDistances, setEventDistances] = useState<
             )
 
 
-        const eventIds = (data ?? []).map((item) => Number(item.event_master_id))
-
-        if (eventIds.length > 0) {
-        const { data: distancesData, error: distancesError } = await supabase
-            .from('event_distances')
-            .select('id, event_id, label, distance_km')
-            .in('event_id', eventIds)
-            .order('distance_km', { ascending: true })
-
-        if (distancesError) {
-            console.error('Distanzen konnten nicht geladen werden:', distancesError)
-        } else {
-            const groupedDistances: Record<
-            number,
-            { id: number; label: string | null; distance_km: number | null }[]
-            > = {}
-
-            ;(distancesData ?? []).forEach((distance) => {
-            const eventId = Number(distance.event_id)
-
-            if (!groupedDistances[eventId]) {
-                groupedDistances[eventId] = []
-            }
-
-            groupedDistances[eventId].push({
-                id: Number(distance.id),
-                label: distance.label,
-                distance_km:
-                distance.distance_km !== null
-                    ? Number(distance.distance_km)
-                    : null,
-            })
-            })
-
-            setEventDistances(groupedDistances)
-        }
-        }
-                setCalendarEvents(sortedData as unknown as CalendarEvent[])
+                setCalendarEvents(sortedData)
                 setLoading(false)
                 const slugs = [...new Set(sortedData.filter(isVisibleCalendarEvent).flatMap(({ event }) =>
                     event?.slug ? [event.slug] : []
@@ -303,7 +256,8 @@ const [eventDistances, setEventDistances] = useState<
                             {visibleCalendarEvents.map((item) => {
                                 const event = item.event
 
-                                const distances = eventDistances[item.event_master_id]?.map(distance =>
+                                const distances = event?.event_distances?.slice().sort((a, b) =>
+                                    (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity)).map(distance =>
                                     distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`
                                 )
 
@@ -406,8 +360,8 @@ const [eventDistances, setEventDistances] = useState<
                                                     city: event?.city ?? '',
                                                     organizer: event?.brand ?? '',
                                                     distanceKm:
-                                                    eventDistances[item.event_master_id]?.length === 1
-                                                        ? eventDistances[item.event_master_id][0].distance_km
+                                                    event?.event_distances?.length === 1
+                                                        ? event?.event_distances[0].distance_km
                                                         : null,
                                                 }}
                                                 onSuccess={() => setSubmissionEventId(null)}

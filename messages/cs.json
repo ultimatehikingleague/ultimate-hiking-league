@@ -447,6 +447,7 @@
     "unknownHiker": "Neznámý turista"
   },
   "eventCalendar": {
+    "loadMoreEvents": "Načíst další akce",
     "illustrativePhoto": "Obecný sezónní snímek. Nezobrazuje místo konání akce.",
     "photoCredits": "Informace o fotografii",
     "closePhotoCredits": "Zavřít",

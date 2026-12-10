@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import EventCard, { type EventCardItem } from './EventCard'
+import EventCardBatches from './EventCardBatches'
+import type { loadEventCardDetails } from '../events/card-details'
 import { countryToFlag } from '../lib/event-country'
 
 export type PastEventCard = EventCardItem & {
@@ -12,8 +14,10 @@ export type PastEventCard = EventCardItem & {
 
 export default function PastEventLeaderboardFilters({
   pastEvents,
+  initialDetails,
 }: {
   pastEvents: PastEventCard[]
+  initialDetails: Awaited<ReturnType<typeof loadEventCardDetails>>
 }) {
   const t = useTranslations('ui')
   const [selectedMonth, setSelectedMonth] = useState<string>('all')
@@ -135,11 +139,10 @@ export default function PastEventLeaderboardFilters({
       </div>
 
       {filteredEvents.length > 0 ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          {filteredEvents.map((event) => (
+        <EventCardBatches key={JSON.stringify([selectedMonth, selectedCountry])}
+          events={filteredEvents} initialDetails={initialDetails} eager renderCard={event => (
             <EventCard key={event.id} event={event} actionLabel={t("viewEventRanking")} stretchedLink />
-          ))}
-        </div>
+          )} />
       ) : (
         <div className="rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-4 text-sm text-stone-400">{t("noFilteredEvents")}</div>
       )}

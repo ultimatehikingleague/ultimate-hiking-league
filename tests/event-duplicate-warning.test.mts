@@ -90,3 +90,34 @@ test('CSV previews existing and in-file candidates; insert requires acknowledgem
   authorized = false
   await assert.rejects(insertCalendarEvent('token', calendarEvent), /Keine Admin-Berechtigung/)
 })
+
+test('CSV duplicate preview includes a match after the 10,000th existing event', async t => {
+  const size = 10_001
+  let pages = 0
+  t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
+    const url = new URL(input)
+    if (url.pathname === '/auth/v1/user') return Response.json({ id: 'test-admin' })
+    if (url.pathname.endsWith('/admin_users')) return Response.json({ user_id: 'test-admin' })
+    assert.equal(url.pathname, '/rest/v1/events_master')
+
+    const first = Number(url.searchParams.get('offset'))
+    const count = Number(url.searchParams.get('limit'))
+    assert.ok(count > 0 && count <= 1000)
+    pages += 1
+    return Response.json(Array.from({ length: Math.min(count, size - first) }, (_, offset) => {
+      const id = first + offset + 1
+      return {
+        ...existing,
+        id,
+        event_date: id === size ? existing.event_date : '2026-01-01',
+        event_distances: [{ distance_km: 20 }],
+      }
+    }))
+  })
+
+  const [preview] = await previewCalendarDuplicates('token', [{
+    ...calendarEvent, distances: [20], rowNumber: 2,
+  }])
+  assert.deepEqual(preview.matches.map(match => match.key), [String(size)])
+  assert.ok(pages > 10)
+})

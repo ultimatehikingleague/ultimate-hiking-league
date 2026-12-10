@@ -447,6 +447,7 @@
     "unknownHiker": "Excursionista desconocido"
   },
   "eventCalendar": {
+    "loadMoreEvents": "Cargar más eventos",
     "illustrativePhoto": "Imagen estacional ilustrativa. No muestra el lugar del evento.",
     "photoCredits": "Créditos de la foto",
     "closePhotoCredits": "Cerrar",

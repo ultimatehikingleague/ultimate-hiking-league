@@ -447,6 +447,7 @@
     "unknownHiker": "Onbekende wandelaar"
   },
   "eventCalendar": {
+    "loadMoreEvents": "Meer evenementen laden",
     "illustrativePhoto": "Algemeen seizoensbeeld. Het toont de locatie van het evenement niet.",
     "photoCredits": "Fotocredits",
     "closePhotoCredits": "Sluiten",
