@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import ProfileBrandBar from '../components/ProfileBrandBar'
 import GarminMonitoring from './GarminMonitoring'
+import MemberMessages from './MemberMessages'
 import EventReviewsTile from './EventReviewsTile'
 import { EventDuplicateMatches } from './EventDuplicateMatches'
 import type { EventMatch } from './event-duplicate-matching'
@@ -681,21 +682,6 @@ function createSubmissionDraft(
   }
 }
 
-async function countRecordsForHikers(hikerIds: number[]) {
-  if (hikerIds.length === 0) return 0
-
-  const { count, error } = await supabase
-    .from('records')
-    .select('id', { count: 'exact', head: true })
-    .in('hiker_id', hikerIds)
-
-  if (error) {
-    throw new Error(`Fehler beim Zählen der Merge-Records: ${error.message}`)
-  }
-
-  return count ?? 0
-}
-
 export default function AdminPage() {
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -869,143 +855,26 @@ export default function AdminPage() {
     }))
   }
 
- async function handleApproveClaim(claim: ClaimRequest) {
-  setActionLoadingKey(`claim-approve-${claim.id}`)
-  setPageMessage('')
-
-  try {
-    const note = window.prompt(
-      'Optionaler Admin-Vermerk für die Genehmigung:',
-      claim.admin_note ?? ''
-    )
-
-    const targetHikerId = claim.hiker_id
-
-    // 1. Zielprofil claimen
-    const { error: targetClaimError } = await supabase
-      .from('hikers')
-      .update({
-        claimed_profile: true,
-        claimed_by_user_id: claim.user_id,
-      })
-      .eq('id', targetHikerId)
-
-    if (targetClaimError) {
-      setPageMessage(
-        `Fehler beim Aktualisieren des Zielprofils: ${targetClaimError.message}`
-      )
-      return
-    }
-
-    // 2. Prüfen, ob derselbe User bereits ein anderes Profil hat
-    const { data: duplicateHikers, error: duplicateHikersError } = await supabase
-      .from('hikers')
-      .select('id')
-      .eq('claimed_by_user_id', claim.user_id)
-      .neq('id', targetHikerId)
-
-    if (duplicateHikersError) {
-      setPageMessage(
-        `Fehler beim Laden möglicher Dubletten: ${duplicateHikersError.message}`
-      )
-      return
-    }
-
-    const duplicateIds = (duplicateHikers ?? []).map((row) => row.id)
-    const movedRecordCount = duplicateIds.length > 0 ? await countRecordsForHikers(duplicateIds) : 0
-
-    // 3. Falls Dubletten existieren: Records auf Zielprofil umhängen
-    if (duplicateIds.length > 0) {
-      const { error: moveRecordsError } = await supabase
-        .from('records')
-        .update({ hiker_id: targetHikerId })
-        .in('hiker_id', duplicateIds)
-
-      if (moveRecordsError) {
-        setPageMessage(
-          `Fehler beim Übertragen der Records: ${moveRecordsError.message}`
-        )
+  async function handleApproveClaim(claim: ClaimRequest) {
+    setActionLoadingKey(`claim-approve-${claim.id}`)
+    setPageMessage('')
+    try {
+      const note = window.prompt('Optionaler Admin-Vermerk für die Genehmigung:', claim.admin_note ?? '')
+      const { data: mergedCount, error } = await supabase.rpc('uhl_approve_profile_claim', { p_id: claim.id, p_note: note })
+      if (error) {
+        setPageMessage(`Fehler beim Genehmigen der Profilanfrage: ${error.message}`)
         return
       }
-
-      // 4. Dublettenprofile löschen
-      const { error: deleteDuplicateError } = await supabase
-        .from('hikers')
-        .delete()
-        .in('id', duplicateIds)
-
-      if (deleteDuplicateError) {
-        setPageMessage(
-          `Fehler beim Löschen der Dublettenprofile: ${deleteDuplicateError.message}`
-        )
-        return
-      }
+      setClaims(previous => previous.map(item => item.id === claim.id ? {
+        ...item, status: 'approved', reviewed_at: new Date().toISOString(), admin_note: note?.trim() || null,
+      } : item))
+      setPageMessage(mergedCount > 0
+        ? `Claim wurde genehmigt. ${mergedCount} Dublettenprofil(e) wurden mit dem Zielprofil zusammengeführt.`
+        : 'Claim wurde genehmigt.')
+    } finally {
+      setActionLoadingKey(null)
     }
-
-    // 5. Claim-Anfrage als genehmigt markieren
-    const { error: claimError } = await supabase
-      .from('claim_requests')
-      .update({
-        status: 'approved',
-        reviewed_at: new Date().toISOString(),
-        admin_note: note?.trim() ? note.trim() : null,
-      })
-      .eq('id', claim.id)
-
-    if (claimError) {
-      setPageMessage(
-        `Fehler beim Aktualisieren der Claim-Anfrage: ${claimError.message}`
-      )
-      return
-    }
-
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
-
-    const { error: mergeLogError } = await supabase
-      .from('hiker_merge_log')
-      .insert({
-        claim_request_id: claim.id,
-        admin_user_id: session?.user?.id ?? null,
-        user_id: claim.user_id,
-        target_hiker_id: targetHikerId,
-        merged_hiker_ids: duplicateIds,
-        moved_record_count: movedRecordCount,
-      })
-
-    if (mergeLogError) {
-      setPageMessage(
-        `Claim wurde genehmigt, aber Merge-Log konnte nicht gespeichert werden: ${mergeLogError.message}`
-      )
-      return
-    }
-
-    setClaims((prev) =>
-      prev.map((item) =>
-        item.id === claim.id
-          ? {
-              ...item,
-              status: 'approved',
-              reviewed_at: new Date().toISOString(),
-              admin_note: note?.trim() ? note.trim() : null,
-            }
-          : item
-      )
-    )
-
-    setPageMessage(
-      duplicateIds.length > 0
-        ? `Claim wurde genehmigt. ${duplicateIds.length} Dublettenprofil(e) wurden mit dem Zielprofil zusammengeführt.`
-        : 'Claim wurde genehmigt.'
-    )
-  } catch (error: any) {
-    setPageMessage(`Fehler: ${error?.message ?? 'Unbekannt'}`)
-  } finally {
-    setActionLoadingKey(null)
   }
-}
-  
 
   async function handleRejectClaim(claim: ClaimRequest) {
     setActionLoadingKey(`claim-reject-${claim.id}`)
@@ -1017,7 +886,7 @@ export default function AdminPage() {
         claim.admin_note ?? ''
       )
 
-      const { error: claimError } = await supabase
+      const { data: updated, error: claimError } = await supabase
         .from('claim_requests')
         .update({
           status: 'rejected',
@@ -1025,11 +894,19 @@ export default function AdminPage() {
           admin_note: note?.trim() ? note.trim() : null,
         })
         .eq('id', claim.id)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle()
 
       if (claimError) {
         setPageMessage(
           `Fehler beim Aktualisieren der Claim-Anfrage: ${claimError.message}`
         )
+        return
+      }
+
+      if (!updated) {
+        setPageMessage('Diese Profilanfrage ist nicht mehr offen.')
         return
       }
 
@@ -1964,6 +1841,7 @@ export default function AdminPage() {
         </Link>
 
         <GarminMonitoring />
+        <MemberMessages />
 
         <section className="mt-8 rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.03] p-6 shadow-2xl shadow-black/20 backdrop-blur-sm md:p-8">
           <div>

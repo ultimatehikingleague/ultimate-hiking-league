@@ -1,3 +1,4 @@
+import MemberNotifications from './components/MemberNotifications'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import { cookies, headers } from 'next/headers'
@@ -74,6 +75,7 @@ export default async function RootLayout({
                 <main className="flex-1">{children}</main>
                 <CookieConsentBanner />
                 <SiteFooter />
+                <MemberNotifications />
               </div>
             </LanguagePreference>
           ) : (
@@ -83,6 +85,7 @@ export default async function RootLayout({
                 <CookieConsentBanner />
                 <GoogleAnalyticsLoader />
                 <SiteFooter />
+                <MemberNotifications />
               </div>
             </LanguagePreference>
           )}
