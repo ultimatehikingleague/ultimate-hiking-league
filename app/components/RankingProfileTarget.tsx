@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 import { useLocale } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useOwnRankingProfile } from '../lib/own-ranking-profile'
-import styles from './HomeRankingPreview.module.css'
 
 const ownPlacement = {
   de: 'Deine Platzierung', en: 'Your position', fr: 'Votre classement',
@@ -28,7 +27,7 @@ export default function RankingProfileTarget({ id, value, linked = true, classNa
     className, 'data-rank-row': rank, 'data-rank-value': value,
     'data-division-leader': compact || undefined, 'data-own-ranking': own || undefined,
   }
-  const content = <>{children}{own && <span className={styles.ownPlacement}>{ownPlacement[locale as keyof typeof ownPlacement] ?? ownPlacement.en}</span>}</>
+  const content = <>{children}{own && <span className="sr-only">{ownPlacement[locale as keyof typeof ownPlacement] ?? ownPlacement.en}</span>}</>
   return linked && id !== null
     ? <Link href={`/${id}`} {...attrs}>{content}</Link>
     : <div {...attrs}>{content}</div>
