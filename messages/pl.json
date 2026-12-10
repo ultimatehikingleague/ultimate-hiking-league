@@ -447,6 +447,7 @@
     "unknownHiker": "Nieznany wędrowiec"
   },
   "eventCalendar": {
+    "loadMoreEvents": "Wczytaj więcej wydarzeń",
     "illustrativePhoto": "Ogólne zdjęcie sezonowe. Nie przedstawia miejsca wydarzenia.",
     "photoCredits": "Informacje o zdjęciu",
     "closePhotoCredits": "Zamknij",

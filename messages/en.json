@@ -447,6 +447,7 @@
     "unknownHiker": "Unknown hiker"
   },
   "eventCalendar": {
+    "loadMoreEvents": "Load more events",
     "illustrativePhoto": "General seasonal image. It does not show the event location.",
     "photoCredits": "Photo credit",
     "closePhotoCredits": "Close",

@@ -7,18 +7,15 @@ import { CalendarDays } from 'lucide-react'
 import { eventAdIndex, type PartnerAd } from '../lib/partnerBookings'
 import EventCalendarAction, { useEventCalendar } from './EventCalendarAction'
 import EventCard, { type EventCardItem } from './EventCard'
+import EventCardBatches from './EventCardBatches'
+import type { loadEventCardDetails } from '../events/card-details'
 import { countryToFlag } from '../lib/event-country'
-
-type CountryOption = {
-  code: string
-  label: string
-  count: number
-}
 
 type MonthGroup = {
   key: string
   label: string
   events: EventCardItem[]
+  count: number
 }
 
 function countryNameFromCode(countryCode: string | null, locale = 'de') {
@@ -44,9 +41,11 @@ function getMonthLabel(date: string, locale: string, missing: string) {
 export default function EventsFilterClient({
   events,
   partnerAds = [],
+  initialDetails,
 }: {
   events: EventCardItem[]
   partnerAds?: PartnerAd[]
+  initialDetails: Awaited<ReturnType<typeof loadEventCardDetails>>
 }) {
   const t = useTranslations('eventCalendar')
   const locale = useLocale()
@@ -54,24 +53,10 @@ export default function EventsFilterClient({
   const [searchQuery, setSearchQuery] = useState('')
   const { userId } = useEventCalendar()
 
-  const countries = useMemo<CountryOption[]>(() => {
-    const groupedCountries = new Map<string, number>()
-
-    events.forEach((event) => {
-      const code = event.countryCode?.trim().toUpperCase()
-      if (!code || code.length !== 2) return
-
-      const current = groupedCountries.get(code) ?? 0
-      groupedCountries.set(code, current + 1)
-    })
-
-    return Array.from(groupedCountries.entries())
-      .map(([code, count]) => ({
-        code,
-        label: countryNameFromCode(code),
-        count,
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'de'))
+  const countries = useMemo(() => {
+    const codes = new Set(events.map(event => event.countryCode?.trim().toUpperCase())
+      .filter(code => code?.length === 2))
+    return [...codes].sort((a, b) => countryNameFromCode(a).localeCompare(countryNameFromCode(b), 'de'))
   }, [events])
 
   const filteredEvents = useMemo(() => {
@@ -79,7 +64,7 @@ export default function EventsFilterClient({
 
     return events.filter((event) => {
       const matchesCountry =
-        !selectedCountry || event.countryCode?.toUpperCase() === selectedCountry
+        !selectedCountry || event.countryCode?.trim().toUpperCase() === selectedCountry
 
       const matchesSearch =
         !normalizedQuery ||
@@ -93,13 +78,12 @@ export default function EventsFilterClient({
   }, [events, selectedCountry, searchQuery])
 
   const adsByEvent = useMemo(() => eventAdIndex(partnerAds), [partnerAds])
-  const featuredEvents = filteredEvents.filter(event => adsByEvent.has(event.id))
+  const featuredEvents = useMemo(() => filteredEvents.filter(event => adsByEvent.has(event.id)), [filteredEvents, adsByEvent])
 
   const groupedEvents = useMemo<MonthGroup[]>(() => {
     const groups = new Map<string, MonthGroup>()
 
     filteredEvents.forEach((event) => {
-      if (adsByEvent.has(event.id)) return
       const key = getMonthKey(event.date)
       const label = getMonthLabel(event.date, locale, t('noDate'))
 
@@ -108,10 +92,13 @@ export default function EventsFilterClient({
           key,
           label,
           events: [],
+          count: 0,
         })
       }
 
-      groups.get(key)?.events.push(event)
+      const group = groups.get(key)!
+      group.count += 1
+      if (!adsByEvent.has(event.id)) group.events.push(event)
     })
 
     return Array.from(groups.values()).sort((a, b) =>
@@ -163,17 +150,17 @@ export default function EventsFilterClient({
 
             {countries.map((country) => (
               <button
-                key={country.code}
+                key={country}
                 type="button"
-                onClick={() => setSelectedCountry(country.code)}
+                onClick={() => setSelectedCountry(country)}
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
-                  selectedCountry === country.code
+                  selectedCountry === country
                     ? 'border-stone-100 bg-stone-100 text-stone-950'
                     : 'border-white/10 bg-white/[0.04] text-stone-200 hover:border-white/20 hover:bg-white/[0.06]'
                 }`}
               >
-                <span className="text-base">{countryToFlag(country.code)}</span>
-                <span>{countryNameFromCode(country.code, locale)}</span>
+                <span className="text-base">{countryToFlag(country)}</span>
+                <span>{countryNameFromCode(country, locale)}</span>
               </button>
             ))}
           </div>
@@ -188,12 +175,12 @@ export default function EventsFilterClient({
       </div>
 
       {featuredEvents.length > 0 && (
-        <div className="mb-8 grid gap-4 xl:grid-cols-2">
-          {featuredEvents.map(event => (
+        <div className="mb-8">
+          <EventCardBatches events={featuredEvents} initialDetails={initialDetails} eager renderCard={event => (
             <EventCard key={event.id} event={event} ads={adsByEvent.get(event.id)}>
               <EventCalendarAction eventId={event.id} allowRemove={false} />
             </EventCard>
-          ))}
+          )} />
         </div>
       )}
 
@@ -227,17 +214,17 @@ export default function EventsFilterClient({
                     {group.label}
                   </h3>
                   <span className="text-xs uppercase tracking-[0.2em] text-stone-500">
-                    {t('eventCount', { count: group.events.length })}
+                    {t('eventCount', { count: group.count })}
                   </span>
                 </div>
 
-                <div className="grid gap-4 xl:grid-cols-2">
-                  {group.events.map((event) => (
+                {group.events.length > 0 && <EventCardBatches key={JSON.stringify([selectedCountry, searchQuery])}
+                  events={group.events} initialDetails={initialDetails} eager={group === groupedEvents[0]}
+                  renderCard={event => (
                     <EventCard key={event.id} event={event}>
                       <EventCalendarAction eventId={event.id} allowRemove={false} />
                     </EventCard>
-                  ))}
-                </div>
+                  )} />}
               </section>
             ))}
           </div>

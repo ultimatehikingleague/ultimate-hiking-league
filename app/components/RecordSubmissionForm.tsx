@@ -1,5 +1,7 @@
 'use client'
 
+import { readEventPages } from '../lib/event-query-pages'
+
 import ReviewFields, { emptyReviewDraft, reviewOptIn } from './reviews/ReviewFields'
 import { useLocale, useTranslations } from 'next-intl'
 import type { UiFeedback } from '../../i18n/feedback'
@@ -117,11 +119,18 @@ export default function RecordSubmissionForm({
   useEffect(() => {
     if (garminKind !== 'official_event' || !activityDate) return
     let active = true
-    void supabase.from('events_master').select('id,title,city,country,brand,event_distances(distance_km,label)')
-      .eq('event_date', activityDate).order('title').order('id').then(({ data, error }) => {
+    void readEventPages<(typeof calendarEvents)[number]>((from, to) => supabase
+      .from('events_master').select('id,title,city,country,brand,event_distances(distance_km,label)')
+      .eq('event_date', activityDate).order('title').order('id').range(from, to))
+      .then(data => {
         if (!active) return
-        setCalendarEvents(data ?? [])
-        setCalendarError(Boolean(error))
+        setCalendarEvents(data)
+        setCalendarError(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setCalendarEvents([])
+        setCalendarError(true)
       })
     return () => { active = false }
   }, [garminKind, activityDate])

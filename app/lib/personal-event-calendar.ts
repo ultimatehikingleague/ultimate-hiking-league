@@ -1,9 +1,17 @@
+import { readEventPages } from './event-query-pages'
 import { supabase } from './supabase'
 
 export const personalCalendarChanged = 'uhl:event-calendar-changed'
 
-export function loadSavedCalendarEvents(userId: string) {
-  return supabase.from('user_event_calendar').select('event_master_id').eq('user_id', userId)
+export async function loadSavedCalendarEvents(userId: string) {
+  try {
+    const data = await readEventPages<{ event_master_id: number }>((from, to) => supabase
+      .from('user_event_calendar').select('event_master_id').eq('user_id', userId)
+      .order('event_master_id').range(from, to))
+    return { data, error: null }
+  } catch (error) {
+    return { data: null, error }
+  }
 }
 
 export async function addCalendarEvent(userId: string, eventId: number) {
