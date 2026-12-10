@@ -16,6 +16,8 @@ import SeasonRefresh from '../components/SeasonRefresh'
 import ProfileBrandBar from '../components/ProfileBrandBar'
 import ClaimProfilePanel from '../components/ClaimProfilePanel'
 import { countryToFlag } from '../lib/country'
+import { Building2, Footprints, Gauge, Medal, Mountain, Route, ShieldCheck, TrendingUp, Trophy } from 'lucide-react'
+import { ProfileRecordMetric, ProfileStatCard, profileOverviewClass, profileStyles } from '../components/ProfilePresentation'
 
 
 function getDivisionBadgeClass(division: string | null) {
@@ -275,15 +277,15 @@ const elevationPerKm =
   const partnerAds = await getPartnerAds('profile')
 
   return (
-    <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
+    <main className={profileStyles.page}>
       <ReviewRefresh />
       <SeasonRefresh year={year} />
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         <ProfileBrandBar />
 
         <Link
           href="/leaderboard/overall"
-          className="mb-6 inline-block text-sm text-stone-400 transition hover:text-white"
+          className="text-sm text-stone-400 transition hover:text-white"
         >
           {t('back')}
         </Link>
@@ -299,153 +301,27 @@ const elevationPerKm =
           </div>
         ) : null}
 
-        <section className="mb-8 rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.03] p-6 shadow-2xl shadow-black/20 backdrop-blur-sm md:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-start">
-            <div className="flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/10 bg-black/15 text-4xl shadow-xl shadow-black/10">
-              {hikerData.profile_image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={hikerData.profile_image}
-                  alt={hikerData.display_name ?? 'Hiker'}
-                  className="h-28 w-28 rounded-[2rem] object-cover"
-                />
-              ) : (
-                '🥾'
-              )}
-            </div>
-
-            <div className="flex-1">
-              <div className="mb-3">
-                <div className="text-sm font-semibold uppercase tracking-[0.24em] text-stone-400">
-                  {t('profile')}
-                </div>
-
-                <h1 className="mt-2 text-4xl font-bold tracking-tight text-white md:text-5xl">
-                  {hikerData.display_name ?? t('unknown')}
-                </h1>
+        <section className={`mb-8 ${profileOverviewClass(hikerData.division)}`}>
+          <div className={profileStyles.overviewHeader}>
+            <div className={profileStyles.identity}>
+              <div className={profileStyles.avatar}>
+                {hikerData.profile_image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={hikerData.profile_image}
+                    alt={hikerData.display_name ?? 'Hiker'}
+                    className="h-full w-full object-cover"
+                  />
+                ) : '🥾'}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/15 px-3 py-1.5 text-sm text-stone-200">
-                  <span className="text-base">
-                    {countryToFlag(hikerData.country)}
-                  </span>
-                  <span>{hikerData.country ?? '—'}</span>
-                </div>
-
-                <div
-                  className={`inline-flex rounded-full px-3 py-1.5 text-sm ${getDivisionBadgeClass(
-                    hikerData.division
-                  )}`}
-                >
-                  {hikerData.division ?? t('unranked')}
-                </div>
-
-                {hikerData.claimed_profile ? (
-                  <div className="inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/12 px-3 py-1.5 text-sm text-emerald-200">
-                    {t('verifiedBadge')}
-                  </div>
-                ) : null}
-
-                {ranks.skyscraper ? (
-                  <div className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/12 px-3 py-1.5 text-sm text-sky-200">
-                    {t('skyscraperAchieved')}
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {ui('seasonDistance', { year })}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {seasonStats.error ? ui('rankingUnavailable') : `${formatRankingDistance(seasonKm, locale)} km`}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {ui('allTimeDistance')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {formatRankingDistance(hikerData.total_km ?? 0, locale)} km
-                  </div>
-                </div>
-
-              </div>
-
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {useSeason ? ui('seasonRank', { year }) : ui('allTimeRank')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {ranks.overall ? `#${ranks.overall}` : '—'}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {useSeason ? ui('divisionSeasonRank', { year }) : t('divisionRank')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {ranks.division ? `#${ranks.division}` : '—'}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {t('averageSpeed')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {formatSpeed(hikerData.avg_speed)}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {t('averageEventSpeed')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {eventAvgSpeed !== null
-                      ? `${eventAvgSpeed.toFixed(2)} km/h`
-                      : '-'}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {t('elevation')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {Math.round(totalElevation).toLocaleString('de-DE')} hm
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    {t('elevationPerKm')}
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {elevationPerKm !== null
-                      ? `${elevationPerKm.toFixed(1)} hm/km`
-                      : '-'}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                  <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                    Skyscraper
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-white">
-                    {ranks.skyscraper ? `#${ranks.skyscraper}` : ranks.skyscraperUnavailable ? ui('rankingUnavailable') : t('pending')}
-                  </div>
-                </div>
+              <div className="min-w-0 flex-1">
+                <div className={profileStyles.eyebrow}>{t('profile')}</div>
+                <h1 className={profileStyles.name}>{hikerData.display_name ?? t('unknown')}</h1>
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0 lg:shrink-0">
               {!hikerData.claimed_profile ? (
                 <ClaimProfilePanel
                   hikerId={hikerData.id}
@@ -460,6 +336,68 @@ const elevationPerKm =
                 </div>
               )}
             </div>
+          </div>
+
+          <div className={profileStyles.badges}>
+            <div className={profileStyles.country}>
+              <span>{countryToFlag(hikerData.country)}</span>
+              <span>{hikerData.country ?? '—'}</span>
+            </div>
+            <div className={`inline-flex rounded-full px-2.5 py-1 text-[11px] capitalize sm:text-xs ${getDivisionBadgeClass(hikerData.division)}`}>
+              {hikerData.division ?? t('unranked')}
+            </div>
+            {hikerData.claimed_profile ? (
+              <div className={profileStyles.verified}>
+                <ShieldCheck aria-hidden="true" className="h-3 w-3 shrink-0" />
+                {t('verifiedBadge')}
+              </div>
+            ) : null}
+            {ranks.skyscraper ? (
+              <div className={profileStyles.skyscraper}>
+                <Building2 aria-hidden="true" className="h-3 w-3 shrink-0" />
+                {t('skyscraperAchieved')}
+              </div>
+            ) : null}
+          </div>
+
+          <div className={`${profileStyles.stats} xl:grid-cols-5`}>
+            <ProfileStatCard
+              label={ui('seasonDistance', { year })}
+              value={seasonStats.error ? ui('rankingUnavailable') : `${formatRankingDistance(seasonKm, locale)} km`}
+              division={hikerData.division}
+              icon={Footprints}
+              prominent
+            />
+            <ProfileStatCard
+              label={ui('allTimeDistance')}
+              value={`${formatRankingDistance(hikerData.total_km ?? 0, locale)} km`}
+              division={hikerData.division}
+              icon={Route}
+              prominent
+            />
+            <ProfileStatCard label={ui('division')} value={hikerData.division?.toUpperCase() ?? t('unranked')} division={hikerData.division} icon={Medal} />
+            <ProfileStatCard
+              label={useSeason ? ui('divisionSeasonRank', { year }) : t('divisionRank')}
+              value={ranks.division ? `#${ranks.division}` : '—'}
+              division={hikerData.division}
+              icon={Trophy}
+            />
+            <ProfileStatCard
+              label={useSeason ? ui('seasonRank', { year }) : ui('allTimeRank')}
+              value={ranks.overall ? `#${ranks.overall}` : '—'}
+              division={hikerData.division}
+              icon={Trophy}
+            />
+            <ProfileStatCard label={t('averageSpeed')} value={formatSpeed(hikerData.avg_speed)} division={hikerData.division} icon={Gauge} />
+            <ProfileStatCard label={t('averageEventSpeed')} value={eventAvgSpeed !== null ? `${eventAvgSpeed.toFixed(2)} km/h` : '-'} division={hikerData.division} icon={Gauge} />
+            <ProfileStatCard label={t('elevation')} value={`${Math.round(totalElevation).toLocaleString('de-DE')} hm`} division={hikerData.division} icon={Mountain} />
+            <ProfileStatCard label={t('elevationPerKm')} value={elevationPerKm !== null ? `${elevationPerKm.toFixed(1)} hm/km` : '-'} division={hikerData.division} icon={TrendingUp} />
+            <ProfileStatCard
+              label="Skyscraper"
+              value={ranks.skyscraper ? `#${ranks.skyscraper}` : ranks.skyscraperUnavailable ? ui('rankingUnavailable') : t('pending')}
+              division={hikerData.division}
+              icon={Building2}
+            />
           </div>
         </section>
 
@@ -484,7 +422,7 @@ const elevationPerKm =
               {t('noEntries')}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {visibleRecords.map((record) => {
                 const event = eventsMap.get(record.event_master_id)
                 const review = reviewSummaries.get(record.event_master_id)
@@ -492,15 +430,15 @@ const elevationPerKm =
                 return (
                   <div
                     key={record.id}
-                    className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-5 shadow-xl shadow-black/10"
+                    className={profileStyles.record}
                   >
-                    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div className={profileStyles.recordHeader}>
                       <div className="min-w-0 flex-1">
-                        <div className="mb-1 text-sm text-stone-500">
+                        <div className="text-sm text-stone-500">
                           {formatDate(event?.event_date ?? record.activity_date)}
                         </div>
 
-                        <div className="text-lg font-semibold text-white">
+                        <div className={profileStyles.recordTitle}>
                           {getEventDisplayName(event, record, ui('privateEntry'))}
                         </div>
 
@@ -508,7 +446,7 @@ const elevationPerKm =
                           <div className="mt-1 text-sm text-stone-300">{garminAttribution(record)}</div>
                         )}
 
-                        <div className="mt-1 text-sm text-stone-400">
+                        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-400 [overflow-wrap:anywhere]">
                           {event ? (
                             <>
                               <span className="inline-flex items-center gap-1">
@@ -538,85 +476,49 @@ const elevationPerKm =
 
                         {event?.slug && review && <ProfileEventReviewLink
                           summary={{ score: review.score, review_count: review.review_count }} slug={event.slug} recordId={record.id} locale={locale} />}
-                        <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                          
-
-                          {record.record_status && (
-                            <span
-                              className={`rounded-full px-2 py-1 ${getRecordStatusClass(
-                                record.record_status
-                              )}`}
-                            >
-                              {record.garmin_verified && record.record_status === 'verified_admin_submission'
-                                ? t('recordVerified')
-                                : record.record_status}
-                            </span>
-                          )}
-
-                          {record.is_corrected && (
-                            <span className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-orange-200">
-                              {t('corrected')}
-                            </span>
-                          )}
-                        </div>
                       </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        {record.record_status && (
+                          <span
+                            className={`rounded-full px-2 py-1 ${getRecordStatusClass(
+                              record.record_status
+                            )}`}
+                          >
+                            {record.garmin_verified && record.record_status === 'verified_admin_submission'
+                              ? t('recordVerified')
+                              : record.record_status}
+                          </span>
+                        )}
 
-                      <div className="grid min-w-[220px] grid-cols-2 gap-3 md:w-[420px]">
-                        <div className="rounded-2xl border border-white/8 bg-black/10 p-3">
-                          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                            {t('distance')}
-                          </div>
-                          <div className="font-semibold text-white">
-                            {formatDistanceKm(record.distance_km) ?? '—'} km
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/8 bg-black/10 p-3">
-                          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                            {t('time')}
-                          </div>
-                          <div className="font-semibold text-white">
-                            {formatElapsedTime(record.time_text, record.time_hours) ?? '—'}
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/8 bg-black/10 p-3">
-                          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                            {t('speed')}
-                          </div>
-                          <div className="font-semibold text-white">
-                            {formatSpeed(record.avg_speed)}
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/8 bg-black/10 p-3">
-                          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                            {t('dailyForm')}
-                          </div>
-                          <div>
-                            <span
-                              className={`rounded-full px-2 py-1 text-xs font-medium ${getDivisionBadgeClass(
-                                record.division
-                              )}`}
-                            >
-                              {record.division ?? '—'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/8 bg-black/10 p-3 col-span-2">
-                          <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                            {t('elevation')}
-                          </div>
-                          <div className="font-semibold text-white">
-                            {typeof record.elevation_gain === 'number'
-                              ? `${formatElevationMeters(record.elevation_gain)} hm`
-                              : '—'}
-                          </div>
-                        </div>
+                        {record.is_corrected && (
+                          <span className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-orange-200">
+                            {t('corrected')}
+                          </span>
+                        )}
                       </div>
                     </div>
-                    
+
+                    <div className={`${profileStyles.recordMetrics} grid-cols-2 [overflow-wrap:anywhere]`}>
+                      <ProfileRecordMetric label={t('distance')}>
+                        {formatDistanceKm(record.distance_km) ?? '—'} km
+                      </ProfileRecordMetric>
+                      <ProfileRecordMetric label={t('time')}>
+                        {formatElapsedTime(record.time_text, record.time_hours) ?? '—'}
+                      </ProfileRecordMetric>
+                      <ProfileRecordMetric label={t('speed')}>
+                        {formatSpeed(record.avg_speed)}
+                      </ProfileRecordMetric>
+                      <ProfileRecordMetric label={t('elevation')}>
+                        {typeof record.elevation_gain === 'number'
+                          ? `${formatElevationMeters(record.elevation_gain)} hm`
+                          : '—'}
+                      </ProfileRecordMetric>
+                      <ProfileRecordMetric label={t('dailyForm')}>
+                        <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${getDivisionBadgeClass(record.division)}`}>
+                          {record.division ?? '—'}
+                        </span>
+                      </ProfileRecordMetric>
+                    </div>
 
                    {record.custom_description && (
                      <p className="mt-3 whitespace-pre-wrap break-words text-sm text-stone-300">{record.custom_description}</p>
