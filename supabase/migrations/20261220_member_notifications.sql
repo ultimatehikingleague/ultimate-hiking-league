@@ -120,8 +120,8 @@ begin
   if not found or request.status::text <> 'pending' or request.user_id is null then
     raise exception 'No pending profile claim' using errcode = '22023';
   end if;
-  update public.hikers set claimed_profile = true, claimed_by_user_id = request.user_id
-    where id = request.hiker_id and (claimed_profile is not true or claimed_by_user_id = request.user_id);
+  perform 1 from public.hikers where id = request.hiker_id
+    and (claimed_profile is not true or claimed_by_user_id = request.user_id) for update;
   if not found then raise exception 'Target profile missing or already claimed' using errcode = '22023'; end if;
 
   select coalesce(array_agg(id), '{}'::bigint[]) into duplicates from (
@@ -146,6 +146,10 @@ begin
     update public.challenge_participants set hiker_id = request.hiker_id where hiker_id = any(duplicates);
     delete from public.hikers where id = any(duplicates);
   end if;
+  -- The unique owner index allows assigning the target only after all old
+  -- associations are removed. A failure still rolls back the entire claim.
+  update public.hikers set claimed_profile = true, claimed_by_user_id = request.user_id where id = request.hiker_id;
+
   insert into public.hiker_merge_log(claim_request_id, admin_user_id, user_id, target_hiker_id,
     merged_hiker_ids, moved_record_count)
     values(p_id, actor, request.user_id, request.hiker_id, duplicates, moved);
