@@ -1,83 +1,13 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
-import Link from '@/i18n/prototype/LocalizedLink'
-import type { ReviewSummary } from '../lib/event-reviews'
-import { ReviewBadge } from './reviews/ReviewDisplay'
+import EventCard, { type EventCardItem } from './EventCard'
+import { countryToFlag } from '../lib/event-country'
 
-type PastEventCard = {
-  id: number
-  slug: string
-  title: string
-  city: string
-  country: string
-  countryCode: string
-  brand: string
-  date: string
-  distances: string
+export type PastEventCard = EventCardItem & {
   monthKey: string
   monthLabel: string
-  review?: ReviewSummary
-}
-
-function countryToFlag(countryCode?: string | null) {
-  if (!countryCode) return ''
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
-}
-
-function PastEventLeaderboardCard({ event }: { event: PastEventCard }) {
-  const t = useTranslations('ui')
-  const locale = useLocale()
-  return (
-    <Link
-      href={`/events/${event.slug}`}
-      className="group block w-full max-w-full overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 shadow-xl shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.06] md:p-6"
-    >
-      <div className="flex flex-col gap-4">
-        <div className="flex min-w-0 items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="shrink-0 text-xl">
-                {countryToFlag(event.countryCode)}
-              </span>
-              <h3 className="min-w-0 truncate text-2xl font-bold text-white">
-                {event.city}
-              </h3>
-            </div>
-
-            <p className="mt-1 text-sm text-stone-400">{event.country}</p>
-          </div>
-
-          <span className="inline-flex max-w-[150px] shrink truncate rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs uppercase tracking-wide text-stone-200 sm:max-w-[220px]">
-            {event.brand}
-          </span>
-        </div>
-
-        {event.review && <ReviewBadge {...event.review} locale={locale} />}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-3">
-            <div className="text-xs uppercase tracking-[0.18em] text-stone-500">{t("date")}</div>
-            <div className="mt-1 font-semibold text-white">{event.date}</div>
-          </div>
-
-          <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-3">
-            <div className="text-xs uppercase tracking-[0.18em] text-stone-500">{t("distances")}</div>
-            <div className="mt-1 break-words font-semibold text-white">
-              {event.distances}
-            </div>
-          </div>
-        </div>
-
-        <div className="text-sm font-medium text-stone-300 transition group-hover:text-white">{t("viewEventRanking")}</div>
-      </div>
-    </Link>
-  )
 }
 
 export default function PastEventLeaderboardFilters({
@@ -140,7 +70,7 @@ export default function PastEventLeaderboardFilters({
       <div className="mb-4">
         <div className="mb-2 text-xs uppercase tracking-[0.18em] text-stone-500">{t("months")}</div>
 
-        <div className="-mx-1 overflow-x-auto pb-2">
+        <div className="-mx-1 overflow-x-auto pb-2 [scrollbar-color:#514e49_transparent] [scrollbar-width:thin]">
           <div className="flex min-w-max gap-2 px-1">
             <button
               type="button"
@@ -173,7 +103,7 @@ export default function PastEventLeaderboardFilters({
       <div className="mb-6">
         <div className="mb-2 text-xs uppercase tracking-[0.18em] text-stone-500">{t("countries")}</div>
 
-        <div className="-mx-1 overflow-x-auto pb-2">
+        <div className="-mx-1 overflow-x-auto pb-2 [scrollbar-color:#514e49_transparent] [scrollbar-width:thin]">
           <div className="flex min-w-max gap-2 px-1">
             <button
               type="button"
@@ -207,7 +137,7 @@ export default function PastEventLeaderboardFilters({
       {filteredEvents.length > 0 ? (
         <div className="grid gap-4 xl:grid-cols-2">
           {filteredEvents.map((event) => (
-            <PastEventLeaderboardCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} actionLabel={t("viewEventRanking")} stretchedLink />
           ))}
         </div>
       ) : (
