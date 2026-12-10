@@ -1,3 +1,4 @@
+import EventCalendarMessages from '../events/scoped-layout'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { LiveBrandPlacement } from '../components/PartnerPlacements'
@@ -5,8 +6,9 @@ import Link from '@/i18n/prototype/LocalizedLink'
 import { formatRankingDistance } from '../../i18n/display'
 import BrandHeader from '../components/BrandHeader'
 import { supabase } from '../lib/supabase'
-import { eventReviewSummaries, type ReviewSummary } from '../lib/event-reviews'
-import PastEventLeaderboardFilters from '../components/PastEventLeaderboardFilters'
+import { eventReviewSummaries } from '../lib/event-reviews'
+import { getCalendarPhotos } from '../lib/event-calendar-photos'
+import PastEventLeaderboardFilters, { type PastEventCard } from '../components/PastEventLeaderboardFilters'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,21 +28,6 @@ type EventRow = {
   event_date: string | null
   brand: string | null
   event_distances: EventDistanceRow[] | null
-}
-
-type PastEventCard = {
-  id: number
-  slug: string
-  title: string
-  city: string
-  country: string
-  countryCode: string
-  brand: string
-  date: string
-  distances: string
-  monthKey: string
-  monthLabel: string
-  review?: ReviewSummary
 }
 
 const rankingCards = [
@@ -84,15 +71,6 @@ function isPastEvent(eventDate?: string | null) {
   return date < getTodayStart()
 }
 
-function countryToFlag(countryCode?: string | null) {
-  if (!countryCode) return ''
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
-}
-
 function getBrand(event: EventRow) {
   if (event.brand) return event.brand
 
@@ -116,22 +94,24 @@ async function getPastEvents(locale: string, unknownLabel: string) {
   }
 
   const past = ((data as EventRow[]) ?? []).filter(event => isPastEvent(event.event_date))
-  const reviews = await eventReviewSummaries(past.map(event => event.id))
+  const [reviews, photos] = await Promise.all([
+    eventReviewSummaries(past.map(event => event.id)),
+    getCalendarPhotos(past.map(event => event.slug)),
+  ])
   const rows: PastEventCard[] = past.map((event) => {
       const eventDate = event.event_date ? new Date(event.event_date) : null
 
       return {
         id: event.id,
         review: reviews.get(event.id),
+        photo: photos.get(event.slug),
         slug: event.slug,
         title: event.title ?? event.city ?? 'Event',
         city: event.city ?? '—',
         country: event.country ?? '—',
         countryCode: event.country_code ?? '',
         brand: getBrand(event),
-        date: eventDate
-          ? eventDate.toLocaleDateString(locale)
-          : '—',
+        date: event.event_date ?? '',
         monthKey: eventDate
           ? `${eventDate.getFullYear()}-${String(eventDate.getMonth() + 1).padStart(2, '0')}`
           : 'unknown',
@@ -147,8 +127,7 @@ async function getPastEvents(locale: string, unknownLabel: string) {
                 .slice()
                 .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
                 .map((d) => d.label ?? `${formatRankingDistance(d.distance_km, locale) ?? '—'} km`)
-                .join(' / ')
-            : '—',
+            : ['—'],
       }
     })
 
@@ -243,7 +222,9 @@ export default async function LeaderboardHubPage() {
           </div>
 
           {pastEvents.length > 0 ? (
-            <PastEventLeaderboardFilters pastEvents={pastEvents} />
+            <EventCalendarMessages>
+              <PastEventLeaderboardFilters pastEvents={pastEvents} />
+            </EventCalendarMessages>
           ) : (
             <div className="rounded-2xl border border-white/8 bg-white/[0.04] px-4 py-4 text-sm text-stone-400">{t("noPastRankings")}</div>
           )}

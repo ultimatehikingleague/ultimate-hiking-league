@@ -1,3 +1,8 @@
+import EventCalendarMessages from '../scoped-layout'
+import { countryToFlag } from '../../lib/event-country'
+import EventPhotoBackdrop from '../../components/EventPhotoBackdrop'
+import EventPhotoCredits from '../../components/EventPhotoCredits'
+import { getCalendarPhotos } from '../../lib/event-calendar-photos'
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import EventCalendarAction from '../../components/EventCalendarAction'
 import EventCalendarScope from '../../components/EventCalendarScope'
@@ -52,15 +57,6 @@ type HikerRow = {
   id: number
   display_name: string | null
   country: string | null
-}
-
-function countryToFlag(countryCode?: string | null) {
-  if (!countryCode) return ''
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
 }
 
 function formatDate(dateString: string, locale: string) {
@@ -178,7 +174,10 @@ export default async function EventDetailPage({
     )
   }
 
-  const [records, partnerAds] = await Promise.all([getEventRecords(event.id), getPartnerAds('events')])
+  const [records, partnerAds, photos] = await Promise.all([
+    getEventRecords(event.id), getPartnerAds('events'), getCalendarPhotos([event.slug]),
+  ])
+  const photo = photos.get(event.slug)
   const eventAds = eventAdIndex(partnerAds).get(event.id)
   const hikerIds = records
     .map((record) => record.hiker_id)
@@ -237,18 +236,10 @@ export default async function EventDetailPage({
   return (
     <main className="min-h-screen bg-[#141312] text-stone-100">
       <ReviewRefresh />
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src="/mountain-hero.jpg"
-            alt={event.title}
-            className="h-full w-full object-cover object-[58%_20%]"
-          />
-        </div>
-
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,10,14,0.30)_0%,rgba(10,12,16,0.55)_30%,rgba(12,12,12,0.78)_68%,#141312_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-b from-transparent to-[#141312]" />
-
+      <section className="relative isolate overflow-hidden">
+        {photo ? <EventPhotoBackdrop photo={photo} hero /> : (
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[#202321] to-[#141312]" />
+        )}
         <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
           
           <div className="flex flex-wrap gap-4">
@@ -283,7 +274,7 @@ export default async function EventDetailPage({
             </div>
 
             <div className="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-center">
-              <h1 className="min-w-0 text-4xl font-bold tracking-tight text-white md:text-6xl">{event.title}</h1>
+              <h1 className="min-w-0 text-4xl font-bold tracking-tight text-white text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19] md:text-6xl">{event.title}</h1>
               {reviewSummary && <ReviewOverviewLink>
                 {reviewSummary.review_count ? <ReviewBadge {...reviewSummary} locale={locale} stacked /> : reviewCopy(locale).reviews}
               </ReviewOverviewLink>}
@@ -296,6 +287,9 @@ export default async function EventDetailPage({
 
             
           </div>
+          {photo && (
+            <EventCalendarMessages><EventPhotoCredits photo={photo} /></EventCalendarMessages>
+          )}
         </div>
       </section>
 

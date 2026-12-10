@@ -3,30 +3,11 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
-import Image from 'next/image'
-import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react'
-import { EventSponsors } from './PartnerPlacements'
+import { CalendarDays } from 'lucide-react'
 import { eventAdIndex, type PartnerAd } from '../lib/partnerBookings'
 import EventCalendarAction, { useEventCalendar } from './EventCalendarAction'
-import type { ReviewSummary } from '../lib/event-reviews'
-import { ReviewBadge } from './reviews/ReviewDisplay'
-import type { CalendarPhoto } from '../lib/event-calendar-preview-photos'
-import EventPhotoCredits from './EventPhotoCredits'
-
-type EventItem = {
-  id: number
-  slug: string
-  title: string
-  city: string
-  country: string
-  countryCode: string
-  date: string
-  distances: string[]
-  brand: string
-  special?: string
-  review?: ReviewSummary
-  photo?: CalendarPhoto
-}
+import EventCard, { type EventCardItem } from './EventCard'
+import { countryToFlag } from '../lib/event-country'
 
 type CountryOption = {
   code: string
@@ -37,16 +18,7 @@ type CountryOption = {
 type MonthGroup = {
   key: string
   label: string
-  events: EventItem[]
-}
-
-function countryToFlag(countryCode: string | null) {
-  if (!countryCode) return ''
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
+  events: EventCardItem[]
 }
 
 function countryNameFromCode(countryCode: string | null, locale = 'de') {
@@ -69,97 +41,11 @@ function getMonthLabel(date: string, locale: string, missing: string) {
   }).format(new Date(date)) : missing
 }
 
-function EventCard({
-  event,
-  ads,
-}: {
-  event: EventItem
-  ads?: PartnerAd[]
-}) {
-  const t = useTranslations('eventCalendar')
-  const locale = useLocale()
-  const photo = event.photo
-  const date = event.date ? new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeZone: 'UTC',
-  }).format(new Date(event.date)) : '—'
-
-  return (
-    <article className={'relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 sm:p-6 ' +
-      (photo ? 'pb-12 sm:pb-12 ' : '') +
-      (ads?.[0]?.package_code === 'D' ? 'border-amber-200/50 bg-[#372e1d]' : ads ? 'border-emerald-200/35 bg-[#213125]' : 'border-white/10 bg-[#181a19]')}>
-      {photo && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full sm:w-[78%]">
-          <Image
-            src={photo.file}
-            alt=""
-            fill
-            unoptimized
-            loading="lazy"
-            sizes="(min-width: 1280px) 460px, (min-width: 640px) 75vw, 100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#181a19_0%,#181a19ed_24%,#181a19ba_47%,#181a197a_68%,#181a1926_91%,#181a190c_100%),linear-gradient(0deg,#181a19c7_0%,#181a1966_19%,transparent_55%)]" />
-        </div>
-      )}
-
-      {ads && <div className="mb-4"><EventSponsors ads={ads} /></div>}
-      <div className="text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-amber-100">
-          <time dateTime={event.date || undefined}>
-            <span className="sr-only">{t('date')}{' '}</span>{date}
-          </time>
-          {event.special && <span className="text-xs font-medium text-amber-100/85">{event.special}</span>}
-        </div>
-
-        <h3 className="mt-2 text-pretty break-words text-[1.7rem] leading-[1.12] font-bold tracking-tight text-white sm:text-[1.9rem]">
-          {event.title}
-        </h3>
-
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-200">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin aria-hidden="true" className="size-4 shrink-0 text-amber-100/90" />
-            <span className="font-semibold">{event.city}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true">{countryToFlag(event.countryCode)}</span>
-            {event.country}
-          </span>
-        </div>
-        {event.brand && <p className="mt-1 break-words text-sm text-stone-300">{event.brand}</p>}
-      </div>
-
-      {event.review?.review_count ? <div className="mt-3"><ReviewBadge {...event.review} locale={locale} /></div> : null}
-      <ul aria-label={t('distances')} className="mt-4 mb-5 flex flex-wrap gap-1.5">
-        {event.distances.map((distance, index) => (
-          <li key={index} className="max-w-full break-words rounded-md bg-black/35 px-2.5 py-1 text-sm font-semibold text-white ring-1 ring-white/15 ring-inset">
-            {distance}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-auto flex flex-wrap items-start gap-2">
-        <Link
-          href={`/events/${event.slug}`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          {t('openEvent')}
-          <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-        </Link>
-
-        <EventCalendarAction eventId={event.id} allowRemove={false} />
-      </div>
-
-      {photo && <EventPhotoCredits photo={photo} />}
-    </article>
-  )
-}
-
 export default function EventsFilterClient({
   events,
   partnerAds = [],
 }: {
-  events: EventItem[]
+  events: EventCardItem[]
   partnerAds?: PartnerAd[]
 }) {
   const t = useTranslations('eventCalendar')
@@ -304,7 +190,9 @@ export default function EventsFilterClient({
       {featuredEvents.length > 0 && (
         <div className="mb-8 grid gap-4 xl:grid-cols-2">
           {featuredEvents.map(event => (
-            <EventCard key={event.id} event={event} ads={adsByEvent.get(event.id)} />
+            <EventCard key={event.id} event={event} ads={adsByEvent.get(event.id)}>
+              <EventCalendarAction eventId={event.id} allowRemove={false} />
+            </EventCard>
           ))}
         </div>
       )}
@@ -345,10 +233,9 @@ export default function EventsFilterClient({
 
                 <div className="grid gap-4 xl:grid-cols-2">
                   {group.events.map((event) => (
-                    <EventCard
-                      key={event.id}
-                      event={event}
-                    />
+                    <EventCard key={event.id} event={event}>
+                      <EventCalendarAction eventId={event.id} allowRemove={false} />
+                    </EventCard>
                   ))}
                 </div>
               </section>

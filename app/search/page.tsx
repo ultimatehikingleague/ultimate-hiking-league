@@ -1,3 +1,4 @@
+import EventCalendarMessages from '../events/scoped-layout'
 import { getTranslations } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatDistanceKm } from '../lib/activity/display'
@@ -5,6 +6,9 @@ import { supabase } from '../lib/supabase'
 import EventCalendarAction from '../components/EventCalendarAction'
 import EventCalendarScope from '../components/EventCalendarScope'
 import { isUpcomingOrToday } from '../lib/event-calendar-date'
+import EventCard from '../components/EventCard'
+import { countryToFlag } from '../lib/event-country'
+import { getCalendarPhotos } from '../lib/event-calendar-photos'
 
 type SearchPageProps = {
   searchParams: Promise<{
@@ -38,24 +42,8 @@ type EventResult = {
   event_distances?: EventDistanceResult[]
 }
 
-function countryToFlag(countryCode: string | null) {
-  if (!countryCode) return ''
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
-}
-
-function formatDate(dateText: string | null) {
-  if (!dateText) return '—'
-  return new Date(dateText).toLocaleDateString('de-DE')
-}
-
 function formatDistances(distances: EventDistanceResult[] | undefined) {
-  if (!distances || distances.length === 0) return '—'
-
-  return distances
+  const labels = (distances ?? [])
     .slice()
     .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
     .map((distance) => {
@@ -69,8 +57,8 @@ function formatDistances(distances: EventDistanceResult[] | undefined) {
 
       return null
     })
-    .filter(Boolean)
-    .join(' / ')
+    .filter((label): label is string => label !== null)
+  return labels.length ? labels : ['—']
 }
 
 export default async function SearchPage({
@@ -90,23 +78,31 @@ export default async function SearchPage({
         .limit(30)
     : Promise.resolve({ data: [] as HikerResult[] })
 
-  const eventPromise = query
-    ? supabase
-        .from('events_master')
-        .select(
-          'id, slug, title, city, country, country_code, event_date, brand, event_distances(id, distance_km, label)'
-        )
-        .or(
-          `title.ilike.%${query}%,city.ilike.%${query}%,country.ilike.%${query}%,brand.ilike.%${query}%`
-        )
-        .order('event_date', { ascending: true })
-        .limit(30)
-    : Promise.resolve({ data: [] as EventResult[] })
+  const distanceKm = /^\d{1,4}(?:[.,]\d{1,2})?$/.test(query) ? Number(query.replace(',', '.')) : null
+  const eventFields = 'id, slug, title, city, country, country_code, event_date, brand, event_distances(id, distance_km, label)'
+  const eventQuery = supabase.from('events_master')
+  let eventPromise
+  if (distanceKm !== null) {
+    // Match the parent event through a separate embed so its full distance list stays visible.
+    eventPromise = eventQuery
+      .select(`${eventFields}, matching_distance:event_distances!inner()`)
+      .eq('matching_distance.distance_km', distanceKm)
+      .order('event_date', { ascending: true })
+  } else if (query) {
+    eventPromise = eventQuery
+      .select(eventFields)
+      .or(`title.ilike.%${query}%,city.ilike.%${query}%,country.ilike.%${query}%,brand.ilike.%${query}%`)
+      .order('event_date', { ascending: true })
+      .limit(30)
+  } else {
+    eventPromise = Promise.resolve({ data: [] as EventResult[] })
+  }
 
   const [{ data: hikers }, { data: events }] = await Promise.all([
     hikerPromise,
     eventPromise,
   ])
+  const photos = await getCalendarPhotos((events ?? []).map(event => event.slug))
 
   return (
     <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
@@ -200,46 +196,28 @@ export default async function SearchPage({
                 </div>
 
                 {(events ?? []).length > 0 ? (
-                  <EventCalendarScope>
-                    <div className="space-y-3">
-                      {(events ?? []).map((event) => (
-                        <article key={event.id} className="relative grid gap-3 rounded-2xl border border-white/10 bg-black/10 p-4 transition hover:border-white/20 hover:bg-white/[0.05]">
-                          <Link
-                            href={`/events/${event.slug}`}
-                            className="block outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-stone-200"
-                          >
-                            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                              <div className="min-w-0">
-                                <div className="truncate font-semibold text-white">
-                                  {event.city ?? t('unknownLocation')}
-                                  {event.brand ? ` · ${event.brand}` : ''}
-                                </div>
-
-                                <div className="mt-1 text-sm text-stone-400">
-                                  {event.title ?? t('untitledEvent')}
-                                </div>
-
-                                <div className="mt-1 text-sm text-stone-400">
-                                  {countryToFlag(event.country_code)}{' '}
-                                  {event.country ?? '—'}
-                                </div>
-                              </div>
-
-                              <div className="text-left md:text-right">
-                                <div className="text-sm text-stone-300">
-                                  {formatDate(event.event_date)}
-                                </div>
-                                <div className="text-xs text-stone-500">
-                                  {formatDistances(event.event_distances)}
-                                </div>
-                              </div>
-                            </div>
-                          </Link>
-                          {isUpcomingOrToday(event.event_date) && <EventCalendarAction eventId={event.id} />}
-                        </article>
-                      ))}
-                    </div>
-                  </EventCalendarScope>
+                  <EventCalendarMessages>
+                    <EventCalendarScope>
+                      <div className="grid gap-4 lg:grid-cols-2">
+                        {(events ?? []).map(event => (
+                          <EventCard key={event.id} stretchedLink event={{
+                            id: event.id,
+                            slug: event.slug,
+                            title: event.title?.trim() || t('untitledEvent'),
+                            city: event.city ?? t('unknownLocation'),
+                            country: event.country ?? '—',
+                            countryCode: event.country_code ?? '',
+                            date: event.event_date ?? '',
+                            distances: formatDistances(event.event_distances),
+                            brand: event.brand ?? '',
+                            photo: photos.get(event.slug),
+                          }}>
+                            {isUpcomingOrToday(event.event_date) && <EventCalendarAction eventId={event.id} />}
+                          </EventCard>
+                        ))}
+                      </div>
+                    </EventCalendarScope>
+                  </EventCalendarMessages>
                 ) : (
                   <div className="rounded-2xl border border-white/10 bg-black/10 p-4 text-sm text-stone-400">
                     {t('noEvents')}
