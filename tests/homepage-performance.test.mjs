@@ -17,7 +17,8 @@ const jsx = (type, props) => ({ type: typeof type === 'function' ? type.name : t
 
 for (const year of [2026, 2027]) test('home rankings and no recent-activity query in ' + year, async () => {
   const tables = []
-  const q = {select: () => q, eq: () => q, gte: () => q, order: () => q, limit: () => q,
+  const limits = []
+  const q = { returns: () => q, select: () => q, eq: () => q, gte: () => q, order: () => q, limit: count => { limits.push(count); return q },
     single: async () => ({ data: null }), then: resolve => resolve({ data: [] })}
   const clients = {
     'react/jsx-runtime': { jsx, jsxs: jsx },
@@ -29,16 +30,27 @@ for (const year of [2026, 2027]) test('home rankings and no recent-activity quer
       fetchActiveHikers: async () => hikers, fetchSeasonRows: async () => season, rankDistance,
       fetchSkyscraperRanking: async () => [{ ...hikers[1], value: 1900 }], rankingResult: (_, value) => value,
     },
+    './lib/weekly-ranking': { weeklyMovement: () => undefined },
+    './lib/event-calendar-photos': { getCalendarPhotos: async () => new Map() },
+    './components/HomeRankingPreview': { __esModule: true, default: function HomeRankingPreview() {} },
     './lib/partnerBookings': { getPartnerAds: async () => [] },
     './lib/event-reviews': { latestEventReviews: async () => [] },
   }
   const fallback = new Proxy({__esModule:true,default:'Component'}, {get:(o,k)=>k in o?o[k]:String(k)})
   const exports = {}
   new Function('require', 'exports', compiled)(name => clients[name] ?? fallback, exports)
-  const tree = JSON.stringify(await exports.default())
-  assert.match(tree, /allTimeRanking/)
-  assert.match(tree, /\/skyscraper/)
-  assert.equal(tree.includes('topSeason'), year >= 2027)
-  assert.doesNotMatch(tree, /latestActivities|allTimeReserved/)
+  const tree = await exports.default()
+  const findRanking = node => Array.isArray(node)
+    ? node.map(findRanking).find(Boolean)
+    : node?.type === 'HomeRankingPreview' ? node.props : node?.props && findRanking(node.props.children)
+  const ranking = findRanking(tree)
+  assert.equal(ranking.variant, 'championship')
+  assert.equal(ranking.compactDivisionLeaders, true)
+  assert.equal(ranking.rankings.all[0].display_name, 'Lifetime')
+  assert.equal(ranking.rankings.gold[0].display_name, year === 2026 ? 'Lifetime' : 'Season')
+  assert.equal(ranking.rankings.skyscraper[0].display_name, 'Season')
+  assert.equal(ranking.seasonal?.year, year >= 2027 ? year : undefined)
+  assert.ok(limits.includes(6))
+  assert.doesNotMatch(JSON.stringify(tree), /latestActivities|allTimeReserved/)
   assert.deepEqual(tables.sort(), ['challenges', 'events_master', 'site_stats'])
 })

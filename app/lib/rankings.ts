@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { SEASON_RANKINGS_START } from './season'
+import { weeklyMovement, type WeeklyMovement, type WeeklyReference } from './weekly-ranking'
 
 const PAGE_SIZE = 1000
 export const SKYSCRAPER_THRESHOLD = 1500
@@ -10,12 +11,14 @@ type RankedHiker = {
   id: number
   display_name: string | null
   country: string | null
+  profile_image?: string | null
   division: string | null
   total_km: number
   rank: number
-}
+  movement?: WeeklyMovement
+} & WeeklyReference
 
-type Hiker = Omit<RankedHiker, 'rank' | 'total_km'> & { total_km: number | null }
+type Hiker = Omit<RankedHiker, 'rank' | 'total_km' | 'movement'> & { total_km: number | null }
 type SeasonRow = { hiker_id: number; season_km: number | null; season_elevation_gain: number | null }
 
 async function readPages<Row>(
@@ -31,13 +34,23 @@ async function readPages<Row>(
   }
 }
 
-export function fetchActiveHikers(division?: Division) {
-  return readPages<Hiker>((from, to) => {
-    const query = supabase.from('hikers')
-      .select('id, display_name, country, division, total_km')
-      .eq('profile_status', 'active')
+export function fetchActiveHikers(division?: Division, { profileImages = false, weekly = false } = {}) {
+  const fields = profileImages
+    ? 'id, display_name, country, division, total_km, profile_image'
+    : 'id, display_name, country, division, total_km'
+
+  const existing = (from: number, to: number) => {
+    const query = supabase.from('hikers').select(fields).eq('profile_status', 'active')
     if (division) query.eq('division', division)
-    return query.order('id').range(from, to)
+    return query.order('id').range(from, to).returns<Hiker[]>()
+  }
+  if (!weekly) return readPages<Hiker>(existing)
+
+  return readPages<Hiker>(async (from, to) => {
+    const result = await supabase.rpc('uhl_ranked_hikers', { p_division: division }, { get: true })
+      .select(`${fields}, weekly_start, weekly_reference, weekly_initialized_at`).order('id').range(from, to).returns<Hiker[]>()
+    // Keep rankings available before the additive migration is installed.
+    return result.error?.code === 'PGRST202' ? existing(from, to) : result
   })
 }
 
@@ -65,12 +78,17 @@ export function rankDistance(
     .map((hiker, index) => ({ ...hiker, rank: index + 1 }))
 }
 
-export async function fetchDistanceRanking(year?: number, division?: Division) {
+export async function fetchDistanceRanking(year?: number, division?: Division, { weekly = false, profileImages = false } = {}) {
   const [hikers, seasonRows] = await Promise.all([
-    fetchActiveHikers(division),
+    fetchActiveHikers(division, { weekly, profileImages }),
     year === undefined ? undefined : fetchSeasonRows(year),
   ])
-  return rankDistance(hikers, seasonRows, year !== undefined && division !== undefined)
+  return rankDistance(hikers, seasonRows, year !== undefined && division !== undefined).map(hiker => ({
+    ...hiker,
+    movement: division
+      ? weeklyMovement(hiker, 'division', hiker.rank, year)
+      : year === undefined ? weeklyMovement(hiker, 'all', hiker.rank) : undefined,
+  }))
 }
 
 export async function fetchSkyscraperRanking(
@@ -84,7 +102,11 @@ export async function fetchSkyscraperRanking(
     .map(hiker => ({ ...hiker, totalElevation: elevationByHiker.get(hiker.id) ?? 0 }))
     .filter(hiker => hiker.totalElevation >= SKYSCRAPER_THRESHOLD)
     .sort((a, b) => b.totalElevation - a.totalElevation || a.id - b.id)
-    .map((hiker, index) => ({ ...hiker, rank: index + 1 }))
+    .map((hiker, index) => ({
+      ...hiker,
+      rank: index + 1,
+      movement: weeklyMovement(hiker, 'skyscraper', index + 1, year),
+    }))
 }
 
 export async function rankingResult<Row>(label: string, request: Promise<Row>) {

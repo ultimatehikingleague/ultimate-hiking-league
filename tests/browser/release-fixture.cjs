@@ -37,6 +37,11 @@ function response(url, headers = new Headers()) {
     }
   }
 
+  if (name === 'uhl_ranked_hikers') {
+    const division = url.searchParams.get('p_division')
+    return { body: hikers.filter(hiker => hiker.profile_status === 'active' && (!division || hiker.division === division)) }
+  }
+
   if (name === 'milestone_shop_is_live') return { body: false }
   if (name === 'garmin_admin_monitoring') return { body: {
     active:9,registered:9,retained_deregistered:0,private_published:1,event_published:0,

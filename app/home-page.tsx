@@ -7,6 +7,12 @@ import { clientScope } from '../i18n/client-scope'
 import Image from 'next/image'
 import { supabase } from './lib/supabase'
 import Nav from './components/Nav'
+import HomeRankingPreview, { type HomePreview } from './components/HomeRankingPreview'
+import previewStyles from './components/HomeRankingPreview.module.css'
+import EventCard from './components/EventCard'
+import { weeklyMovement } from './lib/weekly-ranking'
+import { getCalendarPhotos } from './lib/event-calendar-photos'
+import { formatDistanceKm } from './lib/activity/display'
 import HomeRegistrationCta from './components/HomeRegistrationCta'
 import SeasonRefresh from './components/SeasonRefresh'
 import HomeMilestoneShop from './components/HomeMilestoneShop'
@@ -20,6 +26,7 @@ import { latestEventReviews } from './lib/event-reviews'
 import { CalendarDays, Trophy, CircleCheck } from 'lucide-react'
 
 const HomeMilestoneMessages = clientScope('homeMilestoneShop')
+const HomeCalendarMessages = clientScope('eventCalendar')
 
 type HomeEventItem = {
   id: number
@@ -28,23 +35,30 @@ type HomeEventItem = {
   country: string | null
   event_date: string | null
   is_featured?: boolean | null
+  city?: string | null
+  country_code?: string | null
+  brand?: string | null
+  event_distances?: { label: string | null; distance_km: number | null }[] | null
 }
 
-async function fetchUpcomingHomeEvents(): Promise<HomeEventItem[]> {
+async function fetchUpcomingHomeEvents(preview: HomePreview | null): Promise<HomeEventItem[]> {
   const today = new Date().toISOString().slice(0, 10)
 
   const { data, error } = await supabase
     .from('events_master')
-    .select('id, slug, title, country, event_date, is_featured')
+    .select(preview
+      ? 'id, slug, title, country, event_date, is_featured, city, country_code, brand, event_distances(label, distance_km)'
+      : 'id, slug, title, country, event_date, is_featured')
     .gte('event_date', today)
     .order('event_date', { ascending: true })
-    .limit(5)
+    .limit(preview === 'championship' ? 6 : 5)
+    .returns<HomeEventItem[]>()
 
   if (error || !data) {
     return []
   }
 
-  return data as HomeEventItem[]
+  return data
 }
 
 export const dynamic = 'force-dynamic'
@@ -165,7 +179,13 @@ function RankingColumn({
   )
 }
 
-export default async function Home() {
+type HomeProps = { searchParams?: Promise<{ homePreview?: string | string[]; divisionLeaders?: string | string[] }> }
+
+export default async function Home({ searchParams }: HomeProps = {}) {
+  const localOptions = process.env.NODE_ENV === 'development' ? await searchParams : undefined
+  const request = localOptions?.homePreview
+  const preview: HomePreview | null = request === 'dashboard' ? 'dashboard' : 'championship'
+  const dashboardHero = preview === 'dashboard'
   const year = getSeasonYear()
   const useSeason = year >= SEASON_RANKINGS_START
   const [t, locale] = await Promise.all([getTranslations('ui'), getLocale()])
@@ -206,13 +226,13 @@ export default async function Home() {
     ? 0
     : parseFloat(String(siteStatsRow?.value_numeric ?? '0'))
 
-  const activeHikers = fetchActiveHikers()
+  const activeHikers = fetchActiveHikers(undefined, { profileImages: !!preview, weekly: preview === 'championship' })
   const seasonRows = fetchSeasonRows(year)
   const [hikers, season, skyscraper, homeEvents, partnerAds, reviews] = await Promise.all([
     rankingResult('Active hikers', activeHikers),
     useSeason ? rankingResult('Season', seasonRows) : undefined,
     rankingResult('Skyscraper', fetchSkyscraperRanking(year, activeHikers, seasonRows)),
-    fetchUpcomingHomeEvents(),
+    fetchUpcomingHomeEvents(preview),
     getPartnerAds('home'),
     latestEventReviews(),
   ])
@@ -220,7 +240,10 @@ export default async function Home() {
   const distanceRows = (ranking: ReturnType<typeof rankDistance>) =>
     ranking.map(hiker => ({ ...hiker, value: hiker.total_km }))
   const divisionRows = (division: string) => hikers && season !== null
-    ? distanceRows(rankDistance(hikers.filter(hiker => hiker.division === division), season, useSeason))
+    ? distanceRows(rankDistance(hikers.filter(hiker => hiker.division === division), season, useSeason)).map(hiker => ({
+      ...hiker,
+      movement: weeklyMovement(hiker, 'division', hiker.rank, useSeason ? year : undefined),
+    }))
     : null
 
   const allTimeCard = (
@@ -230,11 +253,12 @@ export default async function Home() {
       hikers={hikers && distanceRows(rankDistance(hikers))}
     />
   )
+  const previewPhotos = preview ? await getCalendarPhotos(homeEvents.map(event => event.slug)) : null
   const middleAds = partnerAds.filter(ad => ad.booking_type === 'brand_partner' && ad.package_code === 'A')
   const topAds = partnerAds.filter(ad => ad.booking_type !== 'brand_partner' || ad.package_code !== 'A')
 
   return (
-    <main className="min-h-screen bg-[#141312] text-stone-100">
+    <main className="min-h-screen bg-[#141312] text-stone-100" data-home-concept={preview ?? undefined}>
       <ReviewRefresh />
       <SeasonRefresh year={year} />
       <section className="relative overflow-hidden">
@@ -258,9 +282,9 @@ export default async function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_30%)]" />
         <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-b from-transparent to-[#141312]" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-6 pt-10 pb-16 md:px-10 md:pt-14 md:pb-20">
+        <div className={`relative z-10 mx-auto max-w-7xl px-6 pt-10 pb-16 md:px-10 md:pt-14 md:pb-20 ${dashboardHero ? previewStyles.heroInner : ""}`}>
           <header>
-            <div className="mb-0 flex justify-center">
+            <div className={`mb-0 flex justify-center ${dashboardHero ? previewStyles.heroLogo : ""}`}>
               <img
                 src="/ultimate-logo-transparent-weiss.png"
                 alt="Ultimate Hiking League"
@@ -268,7 +292,7 @@ export default async function Home() {
               />
             </div>
 
-            <div className="mx-auto max-w-5xl text-center">
+            <div className={`mx-auto max-w-5xl text-center ${dashboardHero ? previewStyles.heroTitle : ""}`}>
               <div lang="en" translate="no" className="notranslate mb-0 text-sm font-semibold uppercase tracking-[0.30em] text-stone-200 md:text-base">
                 Ultimate European Hiking League
               </div>
@@ -281,12 +305,12 @@ export default async function Home() {
               <HomeRegistrationCta />
             </div>
 
-            <div className="mx-auto mt-8 max-w-7xl">
-              <Nav compactOnMobile={topAds.length > 0} />
+            <div className={`mx-auto mt-8 max-w-7xl ${dashboardHero ? previewStyles.heroNav : ""}`}>
+              <Nav compactOnMobile={dashboardHero || topAds.length > 0} />
               <HomePartnerPlacements ads={topAds} />
             </div>
 
-            <div className="mx-auto mt-7 grid w-fit max-w-full grid-cols-2 items-start justify-items-stretch gap-0 text-center sm:gap-5">
+            <div className={`mx-auto mt-7 grid w-fit max-w-full grid-cols-2 items-start justify-items-stretch gap-0 text-center sm:gap-5 ${dashboardHero ? previewStyles.shops : ""}`}>
               <Link
                 href="/shop"
                 aria-label={t("openStore")}
@@ -403,6 +427,57 @@ export default async function Home() {
                 </section>
 
         {middleAds.length > 0 && <div className="mb-8"><BrandPlacement ads={middleAds} /></div>}
+        {preview ? (
+          <HomeRankingPreview
+            variant={preview}
+            compactDivisionLeaders={preview === 'championship' && localOptions?.divisionLeaders !== 'classic'}
+            rankings={{
+              all: hikers && distanceRows(rankDistance(hikers)).map(hiker => ({
+                ...hiker, movement: weeklyMovement(hiker, 'all', hiker.rank),
+              })),
+              platinum: divisionRows('platinum'),
+              gold: divisionRows('gold'),
+              silver: divisionRows('silver'),
+              skyscraper: skyscraper?.map(hiker => ({ ...hiker, value: hiker.totalElevation })) ?? null,
+            }}
+            seasonal={useSeason ? {
+              year,
+              hikers: hikers && season ? distanceRows(rankDistance(hikers, season)) : null,
+            } : undefined}
+            events={(
+              <div className={previewStyles.events}>
+                <div className={previewStyles.eventHeading}>
+                  <h2>{t('upcomingEvents')}</h2>
+                  <Link href="/events">{t('allEvents')} <span aria-hidden="true">↗</span></Link>
+                </div>
+                {homeEvents.length ? (
+                  <HomeCalendarMessages>
+                    <div className={previewStyles.eventGrid}>
+                      {homeEvents.map(event => (
+                        <EventCard key={event.id} stretchedLink event={{
+                          id: event.id,
+                          slug: event.slug,
+                          title: event.title?.trim() || event.city || t('untitledEvent'),
+                          city: event.city ?? '—',
+                          country: event.country ?? '—',
+                          countryCode: event.country_code ?? '',
+                          date: event.event_date ?? '',
+                          brand: event.brand ?? '',
+                          special: event.is_featured ? t('featured') : undefined,
+                          distances: (event.event_distances ?? []).slice()
+                            .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
+                            .map(distance => distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`),
+                          photo: previewPhotos?.get(event.slug),
+                        }} />
+                      ))}
+                    </div>
+                  </HomeCalendarMessages>
+                ) : <p className="text-sm text-stone-400">{t('noUpcomingEvents')}</p>}
+                <LatestEventReviews rows={reviews} locale={locale} />
+              </div>
+            )}
+          />
+        ) : <>
         <section className="mb-12 rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-6 shadow-2xl shadow-black/20 backdrop-blur-sm">
           <div className="mb-6 flex items-center justify-between">
             <div>
@@ -508,6 +583,7 @@ export default async function Home() {
             <LatestEventReviews rows={reviews} locale={locale} />
           </div>
         </section>
+        </>}
       </div>
     </main>
   )

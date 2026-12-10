@@ -3,6 +3,8 @@ import Link from '@/i18n/prototype/LocalizedLink'
 import { notFound } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
 import { CalendarDays, Trophy, CircleCheck } from 'lucide-react'
+import { RankingHeader, RankingLeader, RankingRow } from '../../components/ChampionshipRanking'
+import rankingStyles from '../../components/HomeRankingPreview.module.css'
 import BrandHeader from '../../components/BrandHeader'
 import ChristmasChallengeJoin from '../../components/ChristmasChallengeJoinButton'
 
@@ -11,26 +13,6 @@ type PageProps = {
   params: Promise<{
     slug: string
   }>
-}
-
-function countryToFlag(countryCode: string | null) {
-  if (!countryCode) return '—'
-
-  const code = countryCode.trim().toUpperCase()
-
-  if (code.length !== 2) return '—'
-
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
-}
-
-function getRankDisplay(rank: number) {
-  if (rank === 1) return '🥇'
-  if (rank === 2) return '🥈'
-  if (rank === 3) return '🥉'
-
-  return `#${rank}`
 }
 
 export default async function ChallengePage({ params }: PageProps) {
@@ -61,7 +43,7 @@ export default async function ChallengePage({ params }: PageProps) {
     participantIds.length > 0
       ? await supabase
           .from('hikers')
-          .select('id, display_name, country, profile_status')
+          .select('id, display_name, country, profile_status, profile_image')
           .in('id', participantIds)
           .eq('profile_status', 'active')
       : { data: [] }
@@ -271,90 +253,28 @@ const challengeRanking = (participantHikers ?? [])
 
       <section className="bg-[#141312] px-6 py-10 md:px-10 md:py-12">
         <div className="mx-auto max-w-6xl">
-          <section>
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-bold text-white">
-                  {t('leaderboard')}
-                </h2>
-
-                <p className="mt-1 text-sm text-stone-400">
-                  {t('rankingIntro')}
-                </p>
+          <section className={`${rankingStyles.ranking} ${rankingStyles.spotlight} ${rankingStyles.embeddedRanking}`}>
+            <RankingHeader title={t('leaderboard')} as="h2">
+              <p className={rankingStyles.fullDescription}>{t('rankingIntro')}</p>
+            </RankingHeader>
+            <p className={rankingStyles.embeddedLabel}>{challengeRanking.length} {t('participants')}</p>
+            {challengeRanking.length ? (
+              <div className={rankingStyles.rankingBody}>
+                <RankingLeader hiker={{ ...challengeRanking[0], value: challengeRanking[0].challenge_km }}
+                  compact={false} score={challengeRanking[0].challenge_km.toLocaleString(locale, {
+                    minimumFractionDigits: 2, maximumFractionDigits: 2,
+                  })} unit="km" scoreDetail="Christmas Challenge" />
+                <ol className={rankingStyles.rows} start={2}>
+                  {challengeRanking.slice(1).map((participant, index) => (
+                    <RankingRow key={participant.id}
+                      hiker={{ ...participant, value: participant.challenge_km, display_name: participant.display_name ?? t('unknown') }}
+                      rank={index + 2} score={participant.challenge_km.toLocaleString(locale, {
+                        minimumFractionDigits: 2, maximumFractionDigits: 2,
+                      })} unit="km" scoreDetail="Christmas Challenge" detail={participant.country ?? '—'} />
+                  ))}
+                </ol>
               </div>
-            </div>
-
-            <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <Trophy
-                    size={15}
-                    strokeWidth={1.8}
-                    className="text-amber-200"
-                    />
-
-                    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-stone-400">
-                    {t('rankings')}
-                    </span>
-                </div>
-
-                <div className="text-xs uppercase tracking-[0.18em] text-stone-400">
-                    {challengeRanking.length}{' '}
-                    {challengeRanking.length === 1 ? t('participants') : t('participants')}
-                </div>
-                </div>
-
-            <div className="space-y-3">
-              {challengeRanking.length === 0 ? (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-stone-400">
-                  {t('none')}
-                </div>
-              ) : (
-                challengeRanking.map((participant, index) => {
-                  const rank = index + 1
-
-                  return (
-                    <div
-                      key={participant.id}
-                      className="flex items-center justify-between rounded-2xl border border-white/15 bg-black/30 px-5 py-4 shadow-lg shadow-black/20 backdrop-blur-md transition hover:border-white/25 hover:bg-black/40"
-                    >
-                      <div className="flex min-w-0 items-center gap-4">
-                        <div className="w-12 text-center text-xl font-bold text-white">
-                          {getRankDisplay(rank)}
-                        </div>
-
-                        <div className="min-w-0">
-                          <Link
-                            href={`/${participant.id}`}
-                            className="truncate font-semibold text-white transition hover:text-stone-300"
-                          >
-                            {participant.display_name ?? t('unknown')}
-                          </Link>
-
-                          <div className="mt-1 text-sm text-stone-400">
-                            {countryToFlag(participant.country)}{' '}
-                            {participant.country ?? '—'}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-white">
-                          {participant.challenge_km.toLocaleString('de-DE', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{' '}
-                          km
-                        </div>
-
-                        <div className="text-xs text-stone-400">
-                          Christmas Challenge
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-                       </div>
+            ) : <p className={rankingStyles.fullEmpty}>{t('none')}</p>}
           </section>
 
           <section className="mt-12 border-t border-white/10 pt-10">
