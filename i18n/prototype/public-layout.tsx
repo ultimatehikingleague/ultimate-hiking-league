@@ -1,3 +1,4 @@
+import MemberNotifications from '../../app/components/MemberNotifications'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
@@ -23,6 +24,7 @@ export async function PrototypeLayout({ children, locale }: { children: ReactNod
             <CookieConsentBanner />
             <GoogleAnalyticsLoader />
             <SiteFooter />
+            <MemberNotifications />
           </div>
         </NextIntlClientProvider>
       </body>
