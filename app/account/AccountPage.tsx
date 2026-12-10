@@ -1,5 +1,6 @@
 'use client'
 
+import { invalidateOwnRankingProfile, rememberOwnRankingProfile } from '../lib/own-ranking-profile'
 import ProfileEventReviewLink from '../components/reviews/ProfileEventReviewLink'
 import { useReviewRefresh } from '../lib/review-refresh'
 import { eventReviewSummaries, type EventReviewSummary, type ReviewSummary } from '../lib/event-reviews'
@@ -358,6 +359,8 @@ export default function AccountPage() {
           .eq('claimed_by_user_id', session.user.id)
           .limit(1)
 
+        if (!hikerError) rememberOwnRankingProfile(session.user.id, hikerRows?.[0]?.id ?? null)
+
         if (hikerError || !hikerRows || hikerRows.length === 0) {
           setLoading(false)
           return
@@ -709,6 +712,7 @@ export default function AccountPage() {
         return
       }
 
+      invalidateOwnRankingProfile(session.user.id)
       window.location.reload()
     } catch (error: any) {
       setCreateError({ key: 'profileCouldNotBeCreated', detail: error?.message })

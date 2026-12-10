@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useLocale } from 'next-intl'
+import { invalidateOwnRankingProfile } from '../lib/own-ranking-profile'
 import { supabase } from '../lib/supabase'
 import { notificationLabels, type DecisionKind } from '../lib/notificationLabels'
 
@@ -98,7 +99,12 @@ export default function MemberNotifications() {
         const next = data as Message
         const seen = await supabase.rpc('uhl_notification_shown', { p_id: next.id, p_lease: lease })
         if (!valid() || seen.error || !seen.data) return
-        if (active?.id !== next.id) setCloseFailed(false)
+        if (active?.id !== next.id) {
+          setCloseFailed(false)
+          if (owner && (next.kind === 'claim_approved' || next.kind === 'claim_merged')) {
+            invalidateOwnRankingProfile(owner, next.id)
+          }
+        }
         active = next
         setMessage(next)
         setCanResume(false)

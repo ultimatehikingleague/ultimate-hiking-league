@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useEffect, useState } from 'react'
+import { loadOwnRankingProfile } from '../lib/own-ranking-profile'
 import { supabase } from '../lib/supabase'
 
 type Props = {
@@ -35,24 +36,20 @@ export default function ChristmasChallengeJoinButton({
 
       setIsLoggedIn(true)
 
-      const { data: hiker } = await supabase
-        .from('hikers')
-        .select('id')
-        .eq('claimed_by_user_id', session.user.id)
-        .maybeSingle()
+      const id = await loadOwnRankingProfile(session.user.id)
 
-      if (!hiker) {
+      if (id === null) {
         setLoading(false)
         return
       }
 
-      setHikerId(hiker.id)
+      setHikerId(id)
 
       const { data: participation } = await supabase
         .from('challenge_participants')
         .select('id')
         .eq('challenge_id', challengeId)
-        .eq('hiker_id', hiker.id)
+        .eq('hiker_id', id)
         .maybeSingle()
 
       setHasJoined(Boolean(participation))

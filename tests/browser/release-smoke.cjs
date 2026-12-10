@@ -37,7 +37,7 @@ const languages=['de','en','fr','nl','pl','it','es','cs']
         assert.equal(await page.locator('html').getAttribute('lang'),lang)
         assert.equal(await heading(ui.latestActivities).count(),0)
         assert.equal(await heading(ui.topSeason.replace('{year}','2027')).count(),Number(year===2027))
-        assert.equal(await sky.getByRole('link',{name:new RegExp('^'+ui.more+' · ')}).getAttribute('href'),'/'+lang+'/skyscraper')
+        assert.equal(await sky.locator('header a').getAttribute('href'),'/'+lang+'/skyscraper')
         await narrow()
         await page.setViewportSize({width:1440,height:950})
         assert.equal(await page.locator('[data-home-preview="championship"]').count(),1)

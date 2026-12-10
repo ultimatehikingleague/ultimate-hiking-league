@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from '@/i18n/prototype/LocalizedLink'
+import RankingProfileTarget from './RankingProfileTarget'
 import WeeklyRankingMovement from './WeeklyRankingMovement'
 import type { WeeklyMovement } from '../lib/weekly-ranking'
 import { countryToFlag } from '../lib/event-country'
@@ -39,18 +39,13 @@ function Avatar({ hiker }: { hiker: RankedProfile }) {
   )
 }
 
-function ProfileTarget({ hiker, linked = true, className, rank, compact, children }: {
-  hiker: RankedProfile
-  linked?: boolean
-  className: string
-  rank?: number
-  compact?: boolean
-  children: ReactNode
-}) {
-  const attrs = { className, 'data-rank-row': rank, 'data-rank-value': hiker.value, 'data-division-leader': compact || undefined }
-  return linked && hiker.id !== null
-    ? <Link href={`/${hiker.id}`} {...attrs}>{children}</Link>
-    : <div {...attrs}>{children}</div>
+function RankPosition({ rank, movement, leader = false }: { rank?: number; movement?: WeeklyMovement; leader?: boolean }) {
+  return (
+    <span className={leader ? styles.leaderPosition : styles.position}>
+      <span>{rank != null ? String(rank).padStart(2, '0') : ''}</span>
+      <WeeklyRankingMovement movement={movement} />
+    </span>
+  )
 }
 
 export function RankingLeader({
@@ -71,21 +66,16 @@ export function RankingLeader({
   scoreDetail?: ReactNode
 }) {
   return (
-    <ProfileTarget hiker={hiker} className={`${styles.leader}${compact ? ` ${styles.compactLeader}` : ''}`} rank={rank} compact={compact}>
+    <RankingProfileTarget id={hiker.id} value={hiker.value} className={`${styles.leader}${compact ? ` ${styles.compactLeader}` : ''}`} rank={rank} compact={compact}>
       <span className={styles.watermark} aria-hidden="true">{String(rank).padStart(2, '0')}</span>
-      <span className="sr-only">{rank}</span>
+      <RankPosition rank={rank} movement={hiker.movement} leader />
       <Avatar hiker={hiker} />
       <span className={styles.leaderName}>{countryToFlag(hiker.country)} {hiker.display_name}{detail && <span className={styles.leaderDetail}>{detail}</span>}</span>
       <span className={styles.leaderScore}>
         <span data-score-number>{score}</span>{unit && <>{' '}<small>{unit}</small></>}
       </span>
       {scoreDetail && <span className={styles.scoreDetail}>{scoreDetail}</span>}
-      {(compact || hiker.movement) && (
-        <span className={compact ? styles.compactMovement : 'mt-2'}>
-          <WeeklyRankingMovement movement={hiker.movement} />
-        </span>
-      )}
-    </ProfileTarget>
+    </RankingProfileTarget>
   )
 }
 
@@ -116,8 +106,8 @@ export function RankingRow({ hiker, rank, score, unit, detail, scoreDetail, link
 }) {
   return (
     <li>
-      <ProfileTarget hiker={hiker} linked={linked} className={styles.row} rank={rank}>
-        <span className={styles.position}>{rank != null ? String(rank).padStart(2, '0') : ''}</span>
+      <RankingProfileTarget id={hiker.id} value={hiker.value} linked={linked} className={styles.row} rank={rank}>
+        <RankPosition rank={rank} movement={hiker.movement} />
         <Avatar hiker={hiker} />
         <span className={styles.name}>
           <span className={styles.flag}>{countryToFlag(hiker.country)}</span>
@@ -127,9 +117,8 @@ export function RankingRow({ hiker, rank, score, unit, detail, scoreDetail, link
         <span className={styles.score}>
           <span data-score-number>{score}</span>{unit && <>{' '}<small>{unit}</small></>}
           {scoreDetail && <span className={styles.scoreDetail}>{scoreDetail}</span>}
-          {hiker.movement && <span className="mt-1 block"><WeeklyRankingMovement movement={hiker.movement} /></span>}
         </span>
-      </ProfileTarget>
+      </RankingProfileTarget>
     </li>
   )
 }

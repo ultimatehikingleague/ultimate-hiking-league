@@ -11,7 +11,7 @@ import { LiveBrandPlacement } from './PartnerPlacements'
 import BrandHeader from './BrandHeader'
 import BackToHomeButton from './BackToHomeButton'
 import LeaderboardSubnav from './LeaderboardSubnav'
-import WeeklyRankingMovement, { WeeklyRankingPeriod } from './WeeklyRankingMovement'
+import { WeeklyRankingPeriod } from './WeeklyRankingMovement'
 import { identities, RankingHeader, RankingLeader, RankingRow, type RankedProfile, type RankingIdentity } from './ChampionshipRanking'
 import styles from './HomeRankingPreview.module.css'
 

@@ -3,9 +3,15 @@ import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatRankingDistance } from '@/i18n/display'
 import { ArrowUpRight } from 'lucide-react'
-import { WeeklyRankingPeriod } from './WeeklyRankingMovement'
 import { identities, RankingHeader, RankingLeader, RankingRow, type RankedProfile, type RankingIdentity } from './ChampionshipRanking'
+import { WeeklyRankingPeriod } from './WeeklyRankingMovement'
 import styles from './HomeRankingPreview.module.css'
+
+const fullRankingLabels = {
+  de: 'Vollständiges Ranking', en: 'Full ranking', fr: 'Classement complet',
+  nl: 'Volledig klassement', it: 'Classifica completa', es: 'Clasificación completa',
+  pl: 'Pełny ranking', cs: 'Úplný žebříček',
+} as const
 
 export type HomePreview = 'dashboard' | 'championship'
 
@@ -26,6 +32,7 @@ function Ranking({
 }) {
   const t = useTranslations('ui')
   const locale = useLocale()
+  const fullRanking = fullRankingLabels[locale as keyof typeof fullRankingLabels] ?? fullRankingLabels.en
   const { name, href, style } = identities[identity]
   const heading = title ?? name
   const altitude = identity === 'skyscraper'
@@ -37,8 +44,8 @@ function Ranking({
     <section className={`${styles.ranking} ${style} ${spotlight ? styles.spotlight : ''}`}
       aria-label={heading} data-home-ranking={title ? undefined : identity}>
       <RankingHeader title={heading} fixed={!title}>
-        <Link href={link ?? href} className={styles.more} aria-label={`${t('more')} · ${heading}`}>
-          <span>{t('more')}</span><ArrowUpRight size={14} aria-hidden="true" />
+        <Link href={link ?? href} className={styles.more} aria-label={`${fullRanking} · ${heading}`}>
+          <span>{fullRanking}</span><ArrowUpRight size={14} aria-hidden="true" />
         </Link>
       </RankingHeader>
       {podium?.length ? (
@@ -84,7 +91,6 @@ export default function HomeRankingPreview({
       data-home-preview={variant}>
       <div className={styles.sectionHeading}>
         <h2>{t('topRankings')}</h2>
-        <p>{t('homeRankingsDescription')}</p>
         <WeeklyRankingPeriod start={Object.values(rankings).find(rows => rows?.[0]?.movement)?.[0]?.movement?.start} />
       </div>
       {variant === 'dashboard' ? (
