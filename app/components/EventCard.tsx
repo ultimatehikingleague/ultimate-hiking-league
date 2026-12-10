@@ -34,12 +34,18 @@ export default function EventCard({
   actionLabel,
   stretchedLink = false,
   children,
+  aside,
+  actions,
+  heading: Heading = 'h3',
 }: {
   event: EventCardItem
   ads?: PartnerAd[]
   actionLabel?: string
   stretchedLink?: boolean
   children?: ReactNode
+  aside?: ReactNode
+  actions?: ReactNode
+  heading?: 'h2' | 'h3'
 }) {
   const t = useTranslations('eventCalendar')
   const locale = useLocale()
@@ -49,6 +55,33 @@ export default function EventCard({
     timeZone: 'UTC',
   }).format(new Date(event.date)) : '—'
 
+  const header = (
+    <div className="text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-amber-100">
+        <time dateTime={event.date || undefined}>
+          <span className="sr-only">{t('date')}{' '}</span>{date}
+        </time>
+        {event.special && <span className="text-xs font-medium text-amber-100/85">{event.special}</span>}
+      </div>
+
+      <Heading className="mt-2 text-pretty break-words text-[1.7rem] leading-[1.12] font-bold tracking-tight text-white sm:text-[1.9rem]">
+        {event.title}
+      </Heading>
+
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-200">
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin aria-hidden="true" className="size-4 shrink-0 text-amber-100/90" />
+          <span className="font-semibold">{event.city}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true">{countryToFlag(event.countryCode)}</span>
+          {event.country}
+        </span>
+      </div>
+      {event.brand && <p className="mt-1 break-words text-sm text-stone-300">{event.brand}</p>}
+    </div>
+  )
+
   return (
     <article className={'relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 sm:p-6 ' +
       (photo ? 'pb-12 sm:pb-12 ' : '') +
@@ -56,30 +89,13 @@ export default function EventCard({
       {photo && <EventPhotoBackdrop photo={photo} />}
 
       {ads && <div className="mb-4"><EventSponsors ads={ads} /></div>}
-      <div className="text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19]">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-amber-100">
-          <time dateTime={event.date || undefined}>
-            <span className="sr-only">{t('date')}{' '}</span>{date}
-          </time>
-          {event.special && <span className="text-xs font-medium text-amber-100/85">{event.special}</span>}
-        </div>
 
-        <h3 className="mt-2 text-pretty break-words text-[1.7rem] leading-[1.12] font-bold tracking-tight text-white sm:text-[1.9rem]">
-          {event.title}
-        </h3>
-
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-stone-200">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin aria-hidden="true" className="size-4 shrink-0 text-amber-100/90" />
-            <span className="font-semibold">{event.city}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true">{countryToFlag(event.countryCode)}</span>
-            {event.country}
-          </span>
+      {aside ? (
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6">
+          {header}
+          {aside}
         </div>
-        {event.brand && <p className="mt-1 break-words text-sm text-stone-300">{event.brand}</p>}
-      </div>
+      ) : header}
 
       {event.review?.review_count ? <div className="mt-3"><ReviewBadge {...event.review} locale={locale} /></div> : null}
       <ul aria-label={t('distances')} className="mt-4 mb-5 flex flex-wrap gap-1.5">
@@ -90,21 +106,22 @@ export default function EventCard({
         ))}
       </ul>
 
-      <div className="mt-auto flex flex-wrap items-start gap-2">
-        <Link
-          href={`/events/${event.slug}`}
-          className={'inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' +
-            (stretchedLink ? ' after:absolute after:inset-0 after:rounded-3xl' : '')}
-        >
-          {actionLabel ?? t('openEvent')}
-          {!actionLabel && <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />}
-        </Link>
+      {actions ?? (
+        <div className="mt-auto flex flex-wrap items-start gap-2">
+          <Link
+            href={`/events/${event.slug}`}
+            className={'inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' +
+              (stretchedLink ? ' after:absolute after:inset-0 after:rounded-3xl' : '')}
+          >
+            {actionLabel ?? t('openEvent')}
+            {!actionLabel && <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />}
+          </Link>
 
-        {children}
-      </div>
+          {children}
+        </div>
+      )}
 
       {photo && <EventPhotoCredits photo={photo} />}
     </article>
   )
 }
-

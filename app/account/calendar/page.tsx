@@ -1,21 +1,21 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { formatDistanceKm } from '../../lib/activity/display'
 import { useEffect, useState } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
 import {
-  CalendarDays,
   Clock3,
   ExternalLink,
-  MapPin,
   Plus,
   Trash2,
-  Users,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { removeCalendarEvent } from '../../lib/personal-event-calendar'
 import RecordSubmissionForm from '../../components/RecordSubmissionForm'
+import EventCard from '../../components/EventCard'
+import { getCalendarPhotos } from '../../lib/event-calendar-photos'
+import type { CalendarPhoto } from '../../lib/event-calendar-preview-photos'
 
 
 type CalendarEvent = {
@@ -39,17 +39,6 @@ type CalendarEvent = {
   } | null
 }
 
-function countryToFlag(countryCode: string | null) {
-  if (!countryCode) return ''
-
-  const code = countryCode.trim().toUpperCase()
-  if (code.length !== 2) return ''
-
-  return String.fromCodePoint(
-    ...[...code].map((char) => 127397 + char.charCodeAt(0))
-  )
-}
-
 function getEventCountdown(eventDate: string | null, t: ReturnType<typeof useTranslations<'accountCalendar'>>) {
   if (!eventDate) return '—'
 
@@ -70,12 +59,32 @@ function getEventCountdown(eventDate: string | null, t: ReturnType<typeof useTra
   return t('daysAgo', { count: Math.abs(days) })
 }
 
+function isVisibleCalendarEvent(item: CalendarEvent) {
+  const eventDate = item.event?.event_date
+
+  if (!eventDate) return true
+
+  const eventDay = new Date(eventDate)
+
+  eventDay.setHours(0, 0, 0, 0)
+
+  const today = new Date()
+
+  today.setHours(0, 0, 0, 0)
+
+  const hideAfter = new Date(eventDay)
+
+  hideAfter.setDate(hideAfter.getDate() + 7)
+
+  return today <= hideAfter
+}
+
 export default function PersonalCalendarPage() {
   const t = useTranslations('accountCalendar')
-  const locale = useLocale()
 
 
 const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([])
+const [photos, setPhotos] = useState(new Map<string, CalendarPhoto>())
 const [loading, setLoading] = useState(true)
 const [hikerId, setHikerId] = useState<number | null>(null)
 const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
@@ -189,6 +198,12 @@ const [eventDistances, setEventDistances] = useState<
         }
                 setCalendarEvents(sortedData as unknown as CalendarEvent[])
                 setLoading(false)
+                const slugs = [...new Set(sortedData.filter(isVisibleCalendarEvent).flatMap(({ event }) =>
+                    event?.slug ? [event.slug] : []
+                ))]
+                void getCalendarPhotos(slugs).then(setPhotos).catch(() => {
+                    // A missing image leaves the existing dark card available.
+                })
             }
 
     loadCalendarEvents()
@@ -229,27 +244,7 @@ const [eventDistances, setEventDistances] = useState<
                 )
             )
             }
-            const visibleCalendarEvents = calendarEvents.filter((item) => {
-
-            const eventDate = item.event?.event_date
-
-            if (!eventDate) return true
-
-            const eventDay = new Date(eventDate)
-
-            eventDay.setHours(0, 0, 0, 0)
-
-            const today = new Date()
-
-            today.setHours(0, 0, 0, 0)
-
-            const hideAfter = new Date(eventDay)
-
-            hideAfter.setDate(hideAfter.getDate() + 7)
-
-            return today <= hideAfter
-
-        })
+            const visibleCalendarEvents = calendarEvents.filter(isVisibleCalendarEvent)
     
                 return (
                     <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
@@ -308,272 +303,120 @@ const [eventDistances, setEventDistances] = useState<
                             {visibleCalendarEvents.map((item) => {
                                 const event = item.event
 
-                                const distances =
-                                    eventDistances[item.event_master_id]
-                                        ?.map(
-                                        (distance) =>
-                                            distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`
-                                        )
-                                        .join(' / ') ?? '—'
-
-                                        
-                                return (
-                <div
-                    key={item.id}
-                    className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.08] via-white/[0.035] to-black/30 p-6 shadow-2xl shadow-black/30 md:p-8"
-                >
-                    <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-400/[0.05] blur-3xl" />
-                    <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-white/[0.025] blur-3xl" />
-
-                    <div className="relative">
-                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                        <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-3xl">
-                            {countryToFlag(event?.country_code ?? null)}
-                            </span>
-
-                            <h2 className="text-2xl font-bold text-white md:text-3xl">
-                            {event?.city ?? ((locale === 'pl' || locale === 'it' || locale === 'es' || locale === 'cs') ? t('event') : 'Event')}
-                            </h2>
-
-                            <span
-                                className="rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-white"
-                                style={{
-                                    backgroundColor:
-                                        item.status === 'registered'
-                                            ? 'rgb(16 185 129)'
-                                            : 'rgb(37 99 235)',
-                                    borderColor:
-                                        item.status === 'registered'
-                                            ? 'rgb(52 211 153)'
-                                            : 'rgb(96 165 250)',
-                                }}
-                            >
-                                {item.status === 'registered' ? t('registered') : t('planned')}
-                            </span>
-                        </div>
-
-                        <div className="mt-2 text-sm text-stone-400">
-                            {event?.country ?? '—'}
-                        </div>
-                        </div>
-
-                        
-                    </div>
-
-                    <div className="mt-7 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                            <CalendarDays className="h-5 w-5 text-stone-200" />
-                            </div>
-
-                            <div className="min-w-0">
-                            <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                                {t('event')}
-                            </div>
-
-                            <div className="mt-1 text-lg font-semibold text-white">
-                                {event?.title ?? '—'}
-                            </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                            <Users className="h-5 w-5 text-stone-200" />
-                            </div>
-
-                            <div className="min-w-0">
-                            <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                                {t('organiser')}
-                            </div>
-
-                            <div className="mt-1 text-lg font-semibold text-white">
-                                {event?.brand ?? '—'}
-                            </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                            <CalendarDays className="h-5 w-5 text-stone-200" />
-                            </div>
-
-                            <div>
-                            <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                                {t('date')}
-                            </div>
-
-                            <div className="mt-1 text-lg font-semibold text-white">
-                                {event?.event_date
-                                ? new Date(event.event_date).toLocaleDateString((locale === 'pl' || locale === 'it' || locale === 'es' || locale === 'cs') ? locale : 'de-DE')
-                                : '—'}
-                            </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                                <MapPin className="h-5 w-5 text-stone-200" />
-                            </div>
-
-                            <div>
-                                <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                                    {t('distances')}
-                                </div>
-
-                                <div className="mt-1 text-lg font-semibold text-white">
-                                    {distances}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                                <Clock3 className="h-5 w-5 text-stone-200" />
-                            </div>
-
-                            <div>
-                                <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                                    {t('timeRemaining')}
-                                </div>
-
-                                <div className="mt-1 text-lg font-semibold text-white">
-                                    {getEventCountdown(event?.event_date ?? null, t)}
-                                </div>
-
-                                <div className="text-xs text-stone-500">
-                                    {t('untilTheEvent')}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 px-5 py-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06]">
-                                <Users className="h-5 w-5 text-stone-200" />
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                                <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                                    {t('yourStatus')}
-                                </div>
-
-                                <div
-                                    className="mt-2 inline-flex border border-white/10 bg-black/30 p-1"
-                                    style={{
-                                        borderRadius: '12px',
-                                        overflow: 'hidden',
-                                    }}
-                                >
-                                    <button
-                                        type="button"
-                                        onClick={() => updateEventStatus(item.id, 'planned')}
-                                        className="rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.97]"
-                                        style={{
-                                            backgroundColor:
-                                                item.status === 'planned'
-                                                    ? 'rgb(37 99 235)'
-                                                    : 'transparent',
-                                            color:
-                                                item.status === 'planned'
-                                                    ? 'white'
-                                                    : 'rgb(120 113 108)',
-                                        }}
-                                    >
-                                        {t('planned')}
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => updateEventStatus(item.id, 'registered')}
-                                        className="rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.97]"
-                                        style={{
-                                            backgroundColor:
-                                                item.status === 'registered'
-                                                    ? 'rgb(16 185 129)'
-                                                    : 'transparent',
-                                            color:
-                                                item.status === 'registered'
-                                                    ? 'white'
-                                                    : 'rgb(120 113 108)',
-                                        }}
-                                    >
-                                        {t('registered')}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        </div>
-
-                    <div className="mt-6 flex flex-wrap gap-3 border-t border-white/10 pt-5">
-                        {event?.slug ? (
-                        <Link
-                            href={`/events/${event.slug}`}
-                            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-5 py-3 text-sm font-semibold text-stone-100 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.13] hover:shadow-lg hover:shadow-black/20 active:translate-y-0 active:scale-[0.98]"
-                        >
-                            <ExternalLink className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                            {t('viewEvent')}
-                        </Link>
-                        ) : null}
-
-                        {hikerId ? (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                setSubmissionEventId(
-                                    submissionEventId === item.event_master_id
-                                    ? null
-                                    : item.event_master_id
+                                const distances = eventDistances[item.event_master_id]?.map(distance =>
+                                    distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`
                                 )
-                                }}
-                                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-5 py-3 text-sm font-semibold text-stone-100 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.13] hover:shadow-lg hover:shadow-black/20 active:translate-y-0 active:scale-[0.98]"
-                            >
-                                <Plus className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
-                                {submissionEventId === item.event_master_id
-                                ? t('closeForm')
-                                : t('addAHike')}
-                            </button>
-                            ) : null}
 
-                        <button
-                            type="button"
-                            onClick={() => removeEventFromCalendar(item.id)}
-                            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:translate-y-0 active:scale-[0.98]"
-                            style={{
-                                backgroundColor: 'rgb(220 38 38)',
-                                border: '1px solid rgb(248 113 113)',
-                            }}
-                        >
-                            <Trash2 className="h-4 w-4 text-white transition-transform duration-200 group-hover:scale-110" />
-                            {t('removeFromMyCalendar')}
-                        </button>
-                    </div>
-                    {submissionEventId === item.event_master_id && hikerId ? (
-                        <div className="mt-6">
-                            <RecordSubmissionForm
-                            hikerId={hikerId}
-                            preselectedEvent={{
-                                eventMasterId: item.event_master_id,
-                                title: event?.title ?? '',
-                                date: event?.event_date ?? '',
-                                country: event?.country ?? '',
-                                city: event?.city ?? '',
-                                organizer: event?.brand ?? '',
-                                distanceKm:
-                                eventDistances[item.event_master_id]?.length === 1
-                                    ? eventDistances[item.event_master_id][0].distance_km
-                                    : null,
-                            }}
-                            onSuccess={() => setSubmissionEventId(null)}
-                            onCancel={() => setSubmissionEventId(null)}
-                            />
-                        </div>
-                        ) : null}
-                    </div>
-                </div>
-                )
+                                return (
+                                    <div key={item.id}>
+                                        <EventCard
+                                            heading="h2"
+                                            event={{
+                                                id: item.event_master_id,
+                                                slug: event?.slug ?? '',
+                                                title: event?.title ?? '—',
+                                                city: event?.city ?? '—',
+                                                country: event?.country ?? '—',
+                                                countryCode: event?.country_code ?? '',
+                                                brand: event?.brand ?? '—',
+                                                date: event?.event_date ?? '',
+                                                distances: distances?.length ? distances : ['—'],
+                                                photo: event?.slug ? photos.get(event.slug) : undefined,
+                                            }}
+                                            aside={
+                                                <div className="flex flex-col items-start gap-3 sm:items-end">
+                                                    <div className="flex max-w-full items-center gap-3 rounded-xl border border-amber-100/25 bg-[#181a19]/95 px-3 py-2.5 text-amber-100">
+                                                        <Clock3 aria-hidden="true" className="size-5 shrink-0" />
+                                                        <p className="text-base font-bold">{getEventCountdown(event?.event_date ?? null, t)}</p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="mb-1.5 text-sm font-medium text-stone-200 sm:text-right">{t('yourStatus')}</p>
+                                                        <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-white/15 bg-[#181a19]/95 p-1">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => updateEventStatus(item.id, 'planned')}
+                                                                aria-pressed={item.status === 'planned'}
+                                                                className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${item.status === 'planned' ? 'bg-blue-700 text-white' : 'text-stone-200 hover:bg-white/10'}`}
+                                                            >
+                                                                {t('planned')}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => updateEventStatus(item.id, 'registered')}
+                                                                aria-pressed={item.status === 'registered'}
+                                                                className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${item.status === 'registered' ? 'bg-emerald-700 text-white' : 'text-stone-200 hover:bg-white/10'}`}
+                                                            >
+                                                                {t('registered')}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            actions={
+                                                <div className="mt-auto grid justify-items-start gap-2 sm:flex sm:flex-wrap sm:items-center">
+                                                    {event?.slug ? (
+                                                    <Link
+                                                        href={`/events/${event.slug}`}
+                                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                                    >
+                                                        <ExternalLink className="size-4 shrink-0" />
+                                                        {t('viewEvent')}
+                                                    </Link>
+                                                    ) : null}
+
+                                                    {hikerId ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                            setSubmissionEventId(
+                                                                submissionEventId === item.event_master_id
+                                                                ? null
+                                                                : item.event_master_id
+                                                            )
+                                                            }}
+                                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-[#181a19]/90 px-4 py-2 text-sm font-semibold text-stone-100 hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                                        >
+                                                            <Plus className="size-4 shrink-0" />
+                                                            {submissionEventId === item.event_master_id
+                                                            ? t('closeForm')
+                                                            : t('addAHike')}
+                                                        </button>
+                                                        ) : null}
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => removeEventFromCalendar(item.id)}
+                                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#181a19]/80 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-950/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-200"
+                                                    >
+                                                        <Trash2 className="size-4 shrink-0" />
+                                                        {t('removeFromMyCalendar')}
+                                                    </button>
+                                                </div>
+                                            }
+                                        />
+                                        {submissionEventId === item.event_master_id && hikerId ? (
+                                            <div className="mt-4">
+                                                <RecordSubmissionForm
+                                                hikerId={hikerId}
+                                                preselectedEvent={{
+                                                    eventMasterId: item.event_master_id,
+                                                    title: event?.title ?? '',
+                                                    date: event?.event_date ?? '',
+                                                    country: event?.country ?? '',
+                                                    city: event?.city ?? '',
+                                                    organizer: event?.brand ?? '',
+                                                    distanceKm:
+                                                    eventDistances[item.event_master_id]?.length === 1
+                                                        ? eventDistances[item.event_master_id][0].distance_km
+                                                        : null,
+                                                }}
+                                                onSuccess={() => setSubmissionEventId(null)}
+                                                onCancel={() => setSubmissionEventId(null)}
+                                                />
+                                            </div>
+                                            ) : null}
+                                    </div>
+                                )
             })}
             </div>
         ) : (
