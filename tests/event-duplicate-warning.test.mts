@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { findEventMatches, type EventCandidate } from '../app/admin/event-duplicate-matching'
+import { calendarMinimumDistanceError } from '../app/admin/calendar-event-distance'
 import { insertCalendarEvent, previewCalendarDuplicates } from '../app/admin/event-actions'
 
 const calendarEvent = {
@@ -62,12 +63,13 @@ test('CSV previews existing and in-file candidates; insert requires acknowledgem
     const url = new URL(input)
     if (url.pathname === '/auth/v1/user') return Response.json({ id: 'test-admin' })
     if (url.pathname.endsWith('/admin_users')) return Response.json(authorized ? { user_id: 'test-admin' } : null)
-    assert.equal(url.pathname, '/rest/v1/events_master')
-    if (init?.method === 'POST') {
-      const row = JSON.parse(String(init.body))
+    if (url.pathname === '/rest/v1/rpc/uhl_create_calendar_event') {
+      const row = JSON.parse(String(init?.body))
       created.push(row)
-      return Response.json({ id: 700, ...row })
+      return Response.json({ id: 700, slug: row.p_event.slug })
     }
+    assert.equal(url.pathname, '/rest/v1/events_master')
+    assert.notEqual(init?.method, 'POST')
     if (url.searchParams.has('slug')) {
       return Response.json(url.searchParams.get('slug') === `eq.${calendarEvent.slug}` ? { id: 12 } : null)
     }
@@ -84,9 +86,16 @@ test('CSV previews existing and in-file candidates; insert requires acknowledgem
   hasNewMatch = true
   assert.deepEqual((await insertCalendarEvent('token', calendarEvent, [10, 30], ['12'])).matches?.map(match => match.key), ['12', '13'])
   assert.equal(created.length, 0)
-  const result = await insertCalendarEvent('token', calendarEvent, [10, 30], ['12', '13'])
+  assert.equal((await insertCalendarEvent('token', calendarEvent, [1, 3])).error, calendarMinimumDistanceError)
+  assert.equal(created.length, 0)
+  const result = await insertCalendarEvent('token', calendarEvent, [1, 3, 10], ['12', '13'])
   assert.equal(result.data?.slug, `${calendarEvent.slug}-2`)
   assert.equal(created.length, 1)
+  assert.deepEqual(created[0], {
+    p_event: { ...calendarEvent, slug: `${calendarEvent.slug}-2` },
+    p_distances: [1, 3, 10],
+    p_labels: ['1 km', '3 km', '10 km'],
+  })
   authorized = false
   await assert.rejects(insertCalendarEvent('token', calendarEvent), /Keine Admin-Berechtigung/)
 })

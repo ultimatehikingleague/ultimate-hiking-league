@@ -3,6 +3,7 @@
 import { calendarEventAlias } from '../lib/calendar-event-redirect'
 import { findEventMatches, type EventCandidate, type ExistingCandidate } from './event-duplicate-matching'
 import { createSupabaseForAccessToken, supabase } from '../lib/supabase'
+import { calendarMinimumDistanceError, meetsCalendarMinimumDistance } from './calendar-event-distance'
 import { normalizeEventOfficialUrl } from './event-official-url'
 
 type EventInsert = {
@@ -72,12 +73,18 @@ export async function insertCalendarEvent(
   event: EventInsert,
   distances: number[] = [],
   reviewed: string[] = [],
+  source: 'manual' | 'csv' = 'manual',
 ) {
   const { url, error, warning } = normalizeEventOfficialUrl(event.official_url)
   if (error) return { data: null, error, warning }
   if (!accessToken) return { data: null, error: 'Bitte erneut anmelden.', warning }
 
   const client = await adminClient(accessToken)
+  if (!Array.isArray(distances) || !meetsCalendarMinimumDistance(distances)
+    || distances.some(distance => !Number.isFinite(distance) || distance <= 0)) {
+    return { data: null, error: calendarMinimumDistanceError, warning }
+  }
+
   const candidate = { ...event, official_url: url, distances }
   const matches = findEventMatches(candidate, await eventCandidates(client, event.event_date))
   if (matches.some(match => !reviewed.includes(match.key))) {
@@ -92,23 +99,23 @@ export async function insertCalendarEvent(
     if (!occupied && !calendarEventAlias(slug)) break
     slug = `${event.slug}-${suffix}`
   }
-  const { data, error: insertError } = await client
-    .from('events_master')
-    .insert({
-      slug,
-      title: event.title,
-      city: event.city,
-      country: event.country,
-      country_code: event.country_code,
-      event_date: event.event_date,
-      brand: event.brand,
-      description: event.description,
-      official_url: url,
-      status: event.status,
-      is_featured: event.is_featured,
-    })
-    .select('id, slug, title, city, country, country_code, event_date')
-    .single()
+  const distanceLabels = distances.map(distance => {
+    const label = source === 'csv' && !Number.isInteger(distance)
+      ? distance.toFixed(1).replace(/\.0$/, '')
+      : String(distance)
+    return `${label} km`
+  })
+  const { data, error: insertError } = await client.rpc('uhl_create_calendar_event', {
+    p_event: { ...event, slug, official_url: url },
+    p_distances: distances,
+    p_labels: distanceLabels,
+  }).single<{ id: number; slug: string }>()
 
-  return { data, error: insertError?.message ?? null, warning }
+  return {
+    data,
+    error: insertError?.details === calendarMinimumDistanceError
+      ? calendarMinimumDistanceError
+      : insertError?.message ?? null,
+    warning,
+  }
 }

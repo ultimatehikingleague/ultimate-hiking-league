@@ -12,6 +12,7 @@ import { eligibility } from '../lib/activity/normalize'
 
 
 import Link from 'next/link'
+import { useLocale } from 'next-intl'
 import Papa from 'papaparse'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -21,6 +22,7 @@ import MemberMessages from './MemberMessages'
 import EventReviewsTile from './EventReviewsTile'
 import { EventDuplicateMatches } from './EventDuplicateMatches'
 import type { EventMatch } from './event-duplicate-matching'
+import { calendarMinimumDistanceError, calendarMinimumDistanceMessage, meetsCalendarMinimumDistance } from './calendar-event-distance'
 import { insertCalendarEvent, previewCalendarDuplicates, previewEventOfficialUrls } from './event-actions'
 
 type AdminUserRow = {
@@ -381,13 +383,7 @@ function parseDistanceList(input: string) {
     .map((part) => part.trim().replace(',', '.'))
     .filter(Boolean)
     .map((part) => Number(part))
-    .filter((value) => !Number.isNaN(value) && value > 0)
-}
-
-function formatDistanceLabel(distance: number) {
-  return Number.isInteger(distance)
-    ? String(distance)
-    : distance.toFixed(1).replace(/\.0$/, '')
+    .filter((value) => Number.isFinite(value) && value > 0)
 }
 
 function isSameDate(a: string | null | undefined, b: string | null | undefined) {
@@ -681,6 +677,7 @@ function createSubmissionDraft(
 }
 
 export default function AdminPage() {
+  const minimumDistanceMessage = calendarMinimumDistanceMessage(useLocale())
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
   const [claims, setClaims] = useState<ClaimRequest[]>([])
@@ -1434,6 +1431,10 @@ export default function AdminPage() {
         return
       }
       const distances = eventDistances.split(',').map(d => Number(d.trim())).filter(d => Number.isFinite(d) && d > 0)
+      if (!meetsCalendarMinimumDistance(distances)) {
+        setEventCreateMessage(minimumDistanceMessage)
+        return
+      }
       const { data: createdEvent, error: eventError, warning, matches } = await insertCalendarEvent(
         session.access_token,
         {
@@ -1457,19 +1458,14 @@ export default function AdminPage() {
       }
 
       if (eventError || !createdEvent) {
-        setEventCreateMessage(`Fehler: ${eventError ?? 'Event konnte nicht erstellt werden.'}`)
+        setEventCreateMessage(eventError === calendarMinimumDistanceError
+          ? minimumDistanceMessage
+          : `Fehler: ${eventError ?? 'Event konnte nicht erstellt werden.'}`)
         return
       }
 
       const eventId = createdEvent.id
 
-      for (const dist of distances) {
-        await supabase.from('event_distances').insert({
-          event_id: eventId,
-          distance_km: dist,
-          label: `${dist} km`,
-        })
-      }
       setManualDuplicateReview(undefined)
 
       let imageWarning = ''
@@ -1558,6 +1554,8 @@ export default function AdminPage() {
         const distances = parseDistanceList(distancesRaw)
         if (distancesRaw && distances.length === 0) {
           errors.push('Distanzen konnten nicht gelesen werden')
+        } else if (distances.length && !meetsCalendarMinimumDistance(distances)) {
+          errors.push(minimumDistanceMessage)
         }
 
         if (officialUrl.error) {
@@ -1656,6 +1654,7 @@ export default function AdminPage() {
 
       const result: EventCsvImportResult = { created: 0, skipped: 0, failed: 0 }
       const completed = new Set<number>()
+      const belowMinimum = new Set<number>()
       const createdByRow = new Map<string, string>()
       const updatedReview = { ...csvDuplicateReview }
 
@@ -1684,6 +1683,7 @@ export default function AdminPage() {
           },
           row.distances,
           reviewed.map(match => createdByRow.get(match.key) ?? match.key),
+          'csv',
         )
 
         if (matches) {
@@ -1693,27 +1693,13 @@ export default function AdminPage() {
         }
 
         if (createEventError || !createdEvent) {
+          if (createEventError === calendarMinimumDistanceError) belowMinimum.add(row.rowNumber)
           result.failed += 1
           continue
         }
 
         createdByRow.set(`CSV-Zeile ${row.rowNumber}`, String(createdEvent.id))
         completed.add(row.rowNumber)
-        const distancePayload = row.distances.map((distance) => ({
-          event_id: createdEvent.id,
-          distance_km: distance,
-          label: `${formatDistanceLabel(distance)} km`,
-        }))
-
-        const { error: distanceInsertError } = await supabase
-          .from('event_distances')
-          .insert(distancePayload)
-
-        if (distanceInsertError) {
-          result.failed += 1
-          continue
-        }
-
         result.created += 1
       }
 
@@ -1723,7 +1709,9 @@ export default function AdminPage() {
 
       setCsvDuplicateReview(updatedReview)
       setCsvApproved({})
-      setEventCsvRows(rows => rows.filter(row => !completed.has(row.rowNumber)))
+      setEventCsvRows(rows => rows.filter(row => !completed.has(row.rowNumber)).map(row => (
+        belowMinimum.has(row.rowNumber) ? { ...row, errors: [...row.errors, minimumDistanceMessage] } : row
+      )))
       if (completed.size === eventCsvRows.length) {
         setEventCsvFileName('')
 
