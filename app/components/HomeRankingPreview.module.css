@@ -83,11 +83,11 @@
 .emblem {
   position: absolute;
   z-index: -1;
-  inset: 7px 8px auto auto;
-  width: 97px;
-  height: 80px;
+  inset: 7px 8px 0 auto;
+  width: var(--ranking-emblem-width, 97px);
+  max-width: 36%;
   opacity: .86;
-  mask: url('/ultimate-logo-transparent-weiss.png') center / contain no-repeat;
+  mask: url('/ultimate-logo-transparent-weiss.png') center bottom / contain no-repeat;
   background: linear-gradient(152deg,var(--light) 8%,var(--metal) 39%,var(--deep) 57%,var(--light) 74%,var(--metal));
 }
 .all .emblem, .skyscraper .emblem { opacity: .45; }
@@ -175,12 +175,13 @@
 .score small, .leaderScore small { display: inline-block; white-space: nowrap; }
 .score small { color: #c1bbb6; font-size: .63rem; font-weight: 600; letter-spacing: 0; }
 .spotlight .rankingHead {
+  --ranking-emblem-width: 177px;
   min-height: 178px;
   padding: 22px clamp(20px,4vw,42px);
 }
 .spotlight .more { align-self: flex-start; }
 .spotlight .rankingHead h3 { max-width: none; font-size: clamp(2.35rem,6.1vw,5.25rem); }
-.spotlight .emblem { width: 225px; height: 156px; right: 4%; }
+.spotlight .emblem { right: 4%; }
 .spotlight .rankingBody { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 .spotlight .rows { padding: 0 22px 10px; }
 .spotlight .row { grid-template-columns: minmax(3.7rem, 11%) 34px minmax(0,1fr) minmax(0, max-content); gap: 12px; }
@@ -221,8 +222,7 @@
   .rankingHead { min-height: 128px; }
   .rankingHead h3 { font-size: 1.84rem; }
   .leader { min-height: 212px; }
-  .spotlight .rankingHead { min-height: 131px; }
-  .spotlight .emblem { width: 110px; height: 94px; }
+  .spotlight .rankingHead { --ranking-emblem-width: 107px; min-height: 131px; }
   .spotlight .rows { padding-inline: 10px; }
   .spotlight .row { gap: 8px; }
 }
@@ -341,7 +341,6 @@
 .embeddedRanking .rankingHead { min-height: 122px; }
 .embeddedRanking .rankingHead h3 { font-size: clamp(1.7rem, 4vw, 3.2rem); }
 .embeddedRanking .rankingHead h2 { font-size: clamp(1.8rem, 4vw, 3.8rem); font-weight: 850; letter-spacing: -.06em; line-height: 1; }
-.eventDistanceRanking .emblem { inset-block: 7px; height: auto; }
 .embeddedLabel { color: #d7cec4; font-weight: 650; font-size: .85rem; padding: 13px 15px; border-bottom: 1px solid #ffffff15; }
 .leaderDetail { display: block; color: #d5ccc3; font-size: .72rem; line-height: 1.25; letter-spacing: 0; }
 .fullCanvas { background: #141312; }

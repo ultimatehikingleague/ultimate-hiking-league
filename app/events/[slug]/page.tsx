@@ -416,7 +416,7 @@ export default async function EventDetailPage({
                 }
               }
               return (
-                <section key={group.distance} className={`${rankingStyles.ranking} ${rankingStyles.spotlight} ${rankingStyles.embeddedRanking} ${rankingStyles.eventDistanceRanking}`}>
+                <section key={group.distance} className={`${rankingStyles.ranking} ${rankingStyles.spotlight} ${rankingStyles.embeddedRanking}`}>
                   <RankingHeader title={group.distance}>
                     <p className={rankingStyles.fullDescription}>{ui('eventRankingLabel')}</p>
                   </RankingHeader>
