@@ -80,15 +80,16 @@ export function RankingLeader({
 }
 
 
-export function RankingHeader({ title, fixed, as: Heading = 'h3', children }: {
+export function RankingHeader({ title, fixed, variant = 'page', as: Heading = 'h3', children }: {
   title: string
   fixed?: boolean
+  variant?: 'home' | 'page'
   as?: 'h1' | 'h2' | 'h3'
   children?: ReactNode
 }) {
   return (
     <header className={styles.rankingHead} data-ranking-head>
-      <div className={styles.emblem} aria-hidden="true" />
+      <div className={`${styles.emblem} ${variant === 'home' ? styles.homeEmblem : styles.pageEmblem}`} aria-hidden="true" />
       <Heading lang={fixed ? "en" : undefined} translate={fixed ? "no" : undefined}>{title}</Heading>
       {children}
     </header>

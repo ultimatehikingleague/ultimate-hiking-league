@@ -43,7 +43,7 @@ function Ranking({
   return (
     <section className={`${styles.ranking} ${style} ${spotlight ? styles.spotlight : ''}`}
       aria-label={heading} data-home-ranking={title ? undefined : identity}>
-      <RankingHeader title={heading} fixed={!title}>
+      <RankingHeader variant="home" title={heading} fixed={!title}>
         <Link href={link ?? href} className={styles.more} aria-label={`${fullRanking} · ${heading}`}>
           <span>{fullRanking}</span><ArrowUpRight size={14} aria-hidden="true" />
         </Link>
