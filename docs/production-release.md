@@ -9,7 +9,7 @@
    ```
 
    Die Prüfung umfasst Unit- und PostgreSQL-Tests, einen frischen Next.js-Produktionsbuild und Browsertests mit synthetischen Daten. Der Nachweis enthält die Prüfsumme jeder getesteten Quelldatei und die ID der erwarteten Live-Basis.
-4. Nur nach Freigabe den getesteten Stand als Vercel-Produktionskandidaten ohne Domainwechsel bauen. Den vollständigen Upload und das resultierende Deployment prüfen.
+4. Nur nach Freigabe den getesteten Stand als Vercel-Produktionskandidaten ohne Domainwechsel bauen. Den freigegebenen Commit ausschließlich mit `node scripts/upload-production-candidate.mjs <Commit-SHA>` hochladen. Das Skript benötigt eine verknüpfte lokale Projektkonfiguration und Vercel CLI ab Version 54.17.2. Es prüft die Dateiliste vor dem Upload. Anschließend den vollständigen Upload und das resultierende Deployment prüfen.
 
    ```sh
    UHL_RELEASE_PROOF=/absoluter/pfad/release-proof.json      node scripts/verify-production-release.mjs LIVE_DEPLOYMENT_ID KANDIDAT_DEPLOYMENT_ID        app/beispiel.tsx
