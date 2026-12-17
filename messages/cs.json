@@ -1318,6 +1318,10 @@
     "openGarminImportInThisBrowser": "Otevřít import z Garminu v tomto prohlížeči"
   },
   "garminDisplay": {
+    "conflictingElapsed": "Časové údaje z Garminu si odporují. Celkový uplynulý čas nelze potvrdit.",
+    "unconfirmedOrigin": "Garmin jednoznačně nepotvrdil původ záznamu aktivity.",
+    "unconfirmedMeasurements": "Garmin zatím nepotvrdil vzdálenost nebo nastoupané metry ve všech potřebných údajích.",
+    "submitManuallyForReview": "Odeslat ručně ke kontrole",
     "signInRequired": "Pro zobrazení aktivit z Garminu se přihlaste ke svému účtu UHL.",
     "loadFailed": "Údaje z Garminu se nepodařilo načíst.",
     "moreFailed": "Další aktivity se nepodařilo načíst. Zkuste to znovu.",

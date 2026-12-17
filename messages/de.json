@@ -1318,6 +1318,10 @@
     "openGarminImportInThisBrowser": "Garmin-Import in diesem Browser öffnen"
   },
   "garminDisplay": {
+    "conflictingElapsed": "Die Garmin-Zeitangaben widersprechen sich. Die Gesamtzeit kann nicht bestätigt werden.",
+    "unconfirmedOrigin": "Garmin hat die Herkunft der Aufzeichnung nicht eindeutig bestätigt.",
+    "unconfirmedMeasurements": "Garmin hat Distanz oder Aufstieg noch nicht in allen benötigten Daten bestätigt.",
+    "submitManuallyForReview": "Manuell zur Prüfung einreichen",
     "signInRequired": "Bitte melde dich im UHL-Profil an, um deine Garmin-Aktivitäten zu sehen.",
     "loadFailed": "Garmin konnte gerade nicht geladen werden.",
     "moreFailed": "Weitere Aktivitäten konnten gerade nicht geladen werden. Versuche es erneut.",

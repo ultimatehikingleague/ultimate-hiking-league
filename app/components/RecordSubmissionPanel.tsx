@@ -7,7 +7,7 @@ import GarminActivityConnect from './GarminActivityConnect'
 import RecordSubmissionForm, { activityGpsImportEnabled } from './RecordSubmissionForm'
 import type { GarminInboxActivity } from '../lib/activity/garmin-metrics'
 
-type Entry = 'closed' | 'choose' | 'manual' | 'import' | 'garmin'
+type Entry = 'closed' | 'choose' | 'manual' | 'import' | 'garmin' | 'garmin-manual'
 
 const button = 'min-h-11 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-left text-sm font-medium text-stone-100 hover:bg-white/10'
 
@@ -75,16 +75,22 @@ export default function RecordSubmissionPanel({ hikerId, onPublished }: { hikerI
                   setEntry('closed')
                 }} />
             : <GarminActivityConnect onSelect={(activity, enabled) => {
+              if (!activity.publishable || !enabled) {
+                setGarminActivity(undefined)
+                setEntry('garmin-manual')
+                return
+              }
               setGarminSubmissionEnabled(enabled)
               setGarminActivity(activity)
             }} />}
         </>
       )}
-      {(entry === 'manual' || entry === 'import') && (
+      {(entry === 'manual' || entry === 'import' || entry === 'garmin-manual') && (
         <RecordSubmissionForm
           key={entry}
           hikerId={hikerId}
-          initialEntryMode={entry}
+          initialEntryMode={entry === 'import' ? 'import' : 'manual'}
+          initialPrivate={entry === 'garmin-manual'}
           onSuccess={() => {
             setSubmitted('review')
             setEntry('closed')

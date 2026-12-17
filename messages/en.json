@@ -1318,6 +1318,10 @@
     "openGarminImportInThisBrowser": "Open Garmin import in this browser"
   },
   "garminDisplay": {
+    "conflictingElapsed": "The times reported by Garmin conflict. The elapsed time cannot be confirmed.",
+    "unconfirmedOrigin": "Garmin has not clearly confirmed how the activity was recorded.",
+    "unconfirmedMeasurements": "Garmin has not yet confirmed the distance or ascent across the required data.",
+    "submitManuallyForReview": "Submit manually for review",
     "signInRequired": "Sign in to your UHL profile to view your Garmin activities.",
     "loadFailed": "Garmin could not be loaded.",
     "moreFailed": "More activities could not be loaded. Try again.",

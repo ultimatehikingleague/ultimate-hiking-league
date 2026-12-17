@@ -7,7 +7,7 @@ export const maxDuration = 60
 const fileLimit = 32 * 1024 * 1024
 const downloadAttemptLimit = 3
 
-type WorkerError = { status?: unknown; statusCode?: unknown; code?: unknown }
+type WorkerError = { status?: unknown; statusCode?: unknown; code?: unknown; providerReason?: string | null }
 
 function missingObject(error: WorkerError | null) {
   return (error?.status === 400 || error?.status === 404)
@@ -43,6 +43,36 @@ async function fileBytes(response: Response) {
   return Buffer.concat(chunks, size)
 }
 
+// Keep only known provider error identifiers. Callback URLs and response text
+// may contain credentials, so neither belongs in runtime logs.
+async function garminDownloadDiagnostic(response: Response) {
+  const reader = response.body?.getReader()
+  if (!reader) return null
+  const allowed = new Set(['invalid_token', 'expired_token', 'insufficient_scope',
+    'invalid_request', 'access_denied', 'invalid_grant', 'not_found'])
+  try {
+    let length = 0
+    const chunks: Uint8Array[] = []
+    for (;;) {
+      const part = await reader.read()
+      if (part.done) break
+      length += part.value.length
+      if (length > 4096) {
+        void reader.cancel().catch(() => {})
+        return null
+      }
+      chunks.push(part.value)
+    }
+    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    const code = value?.error ?? value?.code
+    return typeof code === 'string' && allowed.has(code) ? code : null
+  } catch {
+    return null
+  } finally {
+    reader.releaseLock()
+  }
+}
+
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET
   const actual = Buffer.from(request.headers.get('authorization') ?? '')
@@ -59,6 +89,7 @@ export async function GET(request: Request) {
       phase, jobId, attempt,
       status: typeof error?.status === 'number' ? error.status : null,
       code: typeof code === 'string' && loggedCodes.has(code) ? code : null,
+      ...(error?.providerReason ? { providerReason: error.providerReason } : {}),
     })
   }
 
@@ -132,6 +163,7 @@ export async function GET(request: Request) {
           if (!await exportAllowed(job.owner_id)) continue
           phase = 'garmin-download'
           let status: number | undefined
+          let providerReason: string | null = null
           try {
             const response = await fetch(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15_000) })
             status = response.status
@@ -141,12 +173,13 @@ export async function GET(request: Request) {
               failure = status === 410 ? 'download-gone'
                 : status >= 400 && status < 500 && status !== 408 && status !== 429 ? 'download-rejected'
                   : 'download-failed'
+              providerReason = await garminDownloadDiagnostic(response)
             }
           } catch (error) {
             failure = error instanceof Error && error.message === 'file-too-large' ? 'file-too-large' : 'download-failed'
           }
           if (failure) {
-            logFailure({ status, code: failure })
+            logFailure({ status, code: failure, providerReason })
             // Keep the existing lease for transient failures and process the next job.
             if (failure === 'download-failed' && job.attempts < downloadAttemptLimit) continue
           }

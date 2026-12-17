@@ -13,6 +13,7 @@ function garminPublicationIssue(metrics: ReturnType<typeof mergeGarminMetrics>, 
   }
   if (metrics.distanceKm == null) return 'Garmin hat keine Distanz übermittelt.'
   if (metrics.ascent == null) return 'Garmin hat keinen Aufstieg übermittelt.'
+  if (metrics.timeConflict) return 'Die Garmin-Zeitangaben widersprechen sich. Die Gesamtzeit kann nicht bestätigt werden.'
   if (!metrics.elapsed) return 'Garmin hat keine Gesamtzeit übermittelt.'
   switch (reason) {
     case 'not-hiking': return 'Garmin hat die Aktivität nicht als Wanderung erfasst.'
@@ -28,7 +29,18 @@ function garminPublicationIssue(metrics: ReturnType<typeof mergeGarminMetrics>, 
     case 'start-time-conflict':
     case 'activity-identity-conflict':
     case 'redelivery-conflict': return 'Die Garmin-Zustellungen enthalten widersprüchliche Angaben.'
-    default: return 'Die Garmin-Daten reichen für die automatische Prüfung nicht aus.'
+    case 'device-missing':
+    case 'device-conflict':
+    case 'manual-invalid':
+    case 'isWebUpload-invalid':
+    case 'manual-conflict':
+    case 'isWebUpload-conflict':
+      return 'Garmin hat die Herkunft der Aufzeichnung nicht eindeutig bestätigt.'
+    case 'measurements-missing': return 'Garmin hat Distanz oder Aufstieg noch nicht in allen benötigten Daten bestätigt.'
+    default:
+      if (!reason) return 'Garmin hat die Aktivität noch nicht vollständig bestätigt.'
+      if (metrics.warnings?.length) return 'Die aufgezeichneten Garmin-Streckendaten sind unplausibel.'
+      return 'Die Garmin-Daten reichen für die automatische Prüfung nicht aus.'
   }
 }
 

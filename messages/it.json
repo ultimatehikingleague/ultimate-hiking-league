@@ -1318,6 +1318,10 @@
     "openGarminImportInThisBrowser": "Apri l’importazione da Garmin in questo browser"
   },
   "garminDisplay": {
+    "conflictingElapsed": "I tempi forniti da Garmin sono discordanti. Il tempo trascorso non può essere confermato.",
+    "unconfirmedOrigin": "Garmin non ha confermato con chiarezza come è stata registrata l’attività.",
+    "unconfirmedMeasurements": "Garmin non ha ancora confermato la distanza o il dislivello positivo in tutti i dati richiesti.",
+    "submitManuallyForReview": "Invia manualmente per la verifica",
     "signInRequired": "Accedi al tuo profilo UHL per vedere le tue attività Garmin.",
     "loadFailed": "Al momento non è stato possibile caricare Garmin.",
     "moreFailed": "Non è stato possibile caricare altre attività. Riprova.",

@@ -93,7 +93,7 @@ for (const scenario of ['download', 'standard-404', 'stored', 'gone', 'invalid',
       if (String(input) === callback) {
         assert.equal(init.redirect, 'error')
         downloads++
-        if (scenario === 'garmin-400') return new Response(null, { status: 400 })
+        if (scenario === 'garmin-400') return Response.json({ error: 'invalid_token', message: callback }, { status: 400 })
         if (scenario === 'garmin-retry' || scenario === 'garmin-exhausted') return new Response(null, { status: 503 })
         if (scenario === 'gone') return new Response(null, { status: 410 })
         return new Response(scenario === 'invalid' ? new Uint8Array([0, 1]) : fit)
@@ -159,6 +159,10 @@ for (const scenario of ['download', 'standard-404', 'stored', 'gone', 'invalid',
     assert.equal(summaryFinished, downloadFails)
     assert.equal(downloads, scenario === 'stored' || rejectsStorage || scenario === 'revoked' ? 0 : 1)
     assert.equal(infoRequests, ['stored', 'storage-unavailable', 'network', 'revoked'].includes(scenario) ? 0 : 1)
+    if (scenario === 'garmin-400') {
+      assert.deepEqual(log.mock.calls[0]?.arguments, ['Garmin worker failure',
+        { phase: 'garmin-download', jobId: 1, attempt: 1, status: 400, code: 'download-rejected', providerReason: 'invalid_token' }])
+    }
     if (scenario === 'access-denied') {
       assert.deepEqual(log.mock.calls[0]?.arguments, ['Garmin worker failure',
         { phase: 'storage-info', jobId: 1, attempt: 1, status: 403, code: 'AccessDenied' }])

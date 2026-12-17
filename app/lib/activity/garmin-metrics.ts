@@ -40,6 +40,21 @@ function roundGarminMeasurement(value: number | undefined, places: number) {
   return Number.isFinite(shifted) ? Math.round(shifted) / 10 ** places : undefined
 }
 
+const invalidTimeReasons = new Set(['invalid-activity-time', 'invalid-elapsed-time', 'start-time-conflict', 'start-time-missing', 'activity-identity-conflict', 'redelivery-conflict'])
+
+export function garminTimeIssue(summary: GarminMetrics, file: GarminMetrics, review?: GarminPrivateReview | null) {
+  const details = review?.evidence.activityDetails
+  if (invalidTimeReasons.has(review?.reason ?? '') ||
+      review?.conflicting_feeds.some(feed => feed === 'activityDetails' || feed === 'activities' || feed === 'activityFiles') ||
+      details?.sampleCheck === 'sample-time-inconsistent' ||
+      (file.fitVerified === true && (
+        (summary.startTimeInSeconds != null && file.fitStartTime !== summary.startTimeInSeconds) ||
+        (details?.elapsedSeconds != null && (file.fitElapsedSeconds == null ||
+          Math.abs(file.fitElapsedSeconds - details.elapsedSeconds) > 1)))))
+    return true
+  return false
+}
+
 export function mergeGarminMetrics(
   summary: GarminMetrics, details: GarminMetrics, file: GarminMetrics, review?: GarminPrivateReview | null,
 ) {
@@ -49,13 +64,20 @@ export function mergeGarminMetrics(
   const ascent = roundGarminMeasurement(summary.ascent ?? details.ascent ?? file.ascent, 0)
   const values = { ...summary, ...details, ...file, distanceKm, ascent }
   const verified = verifiedSnapshot(summary, details, file, review)
-  const elapsedSeconds = verified?.elapsedSeconds ?? review?.evidence.activityDetails?.elapsedSeconds ??
-    file.fitElapsedSeconds ?? file.elapsedSeconds ?? details.elapsedSeconds ?? null
+  const candidate = verified?.elapsedSeconds ?? review?.evidence.activityDetails?.elapsedSeconds ??
+    file.fitElapsedSeconds ?? file.elapsedSeconds ?? details.elapsedSeconds
+  const start = summary.startTimeInSeconds ?? details.startTimeInSeconds ?? file.fitStartTime ?? file.startTimeInSeconds
+  const timeConflict = garminTimeIssue(summary, file, review) ||
+    (candidate != null && (!Number.isFinite(candidate) || candidate < 60 ||
+      (start != null && start + candidate > Date.now() / 1000 + 1)))
+  const elapsedSeconds = timeConflict ? null : candidate ?? null
   return {
     ...values,
-    verified,
+    verified: timeConflict ? null : verified,
     manual: [summary, details, file].some(source => source.manual === true),
     isWebUpload: [summary, details, file].some(source => source.isWebUpload === true),
+    elapsedSeconds,
+    timeConflict,
     elapsed: fullMinutes(elapsedSeconds),
     eligibility: eligibility(values.distanceKm ?? null, values.ascent ?? null),
   }

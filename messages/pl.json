@@ -1318,6 +1318,10 @@
     "openGarminImportInThisBrowser": "Otwórz import Garmin w tej przeglądarce"
   },
   "garminDisplay": {
+    "conflictingElapsed": "Dane czasowe z Garmin są sprzeczne. Nie można potwierdzić czasu całkowitego.",
+    "unconfirmedOrigin": "Garmin nie potwierdził jednoznacznie pochodzenia zapisu aktywności.",
+    "unconfirmedMeasurements": "Garmin nie potwierdził jeszcze dystansu lub sumy podejść we wszystkich wymaganych danych.",
+    "submitManuallyForReview": "Zgłoś ręcznie do weryfikacji",
     "signInRequired": "Zaloguj się do swojego profilu UHL, aby zobaczyć aktywności Garmin.",
     "loadFailed": "Nie udało się wczytać danych Garmin.",
     "moreFailed": "Nie udało się wczytać kolejnych aktywności. Spróbuj ponownie.",
