@@ -13,3 +13,9 @@ A valid production release requires the full integrated application. Generate a 
 - Use the established release process for necessary application releases. Bundle related changes, avoid unnecessary preview deployments and build cycles, and stay within the existing resource and plan limits. Do not create paid test environments or activate paid add-ons without explicit approval.
 - Keep testing proportional to the change. Reuse verified results unless the current change, a concrete risk, or the established release process calls for another check. Apply safeguards that address a concrete technical risk.
 - Before a release, secure the active production state. Obtain explicit approval before pushing or deploying. After a successful release, synchronize the regular local VS Code project folder with GitHub `main`.
+
+## Mandatory Vercel upload safeguards
+
+- Upload through `node scripts/upload-production-candidate.mjs <approved-commit>` only. It creates a fresh Git export and checks the complete Vercel dry-run manifest against that export before transmitting source files. A manifest mismatch, private path, or detected secret blocks the upload.
+- Keep local secret files outside the regular project folder. Maintain the versioned `.vercelignore` as a second safeguard.
+- Compare the uploaded manifest against the tested source and the approved scope using the production-release verifier before switching the production domain. Keep the regular VS Code folder as the development checkout and synchronize it with GitHub `main` after the release.
