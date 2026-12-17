@@ -274,7 +274,7 @@ export default function GarminActivityConnect({ onSelect }: { onSelect?: (activi
         const device = activity.device?.trim()
         const attribution = device && !/^Garmin\b/i.test(device) ? `Garmin ${device}` : device || 'Garmin'
         const elapsed = formatElapsedTime(activity.elapsed)
-        const incomplete = activity.distanceKm == null || activity.ascent == null || !activity.elapsed || activity.startTimeInSeconds == null
+        const incomplete = activity.distanceKm == null || activity.ascent == null || activity.startTimeInSeconds == null
         return (
           <article key={activity.id} className="space-y-2 rounded-xl border border-white/10 p-3 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -290,7 +290,7 @@ export default function GarminActivityConnect({ onSelect }: { onSelect?: (activi
             {activity.publicationIssue && <p className="text-stone-300">{locale === 'de' ? activity.publicationIssue : t(garminIssueKeys.get(activity.publicationIssue) ?? 'insufficientData')}</p>}
             {onSelect && (
               <button type="button" className={button} disabled={busy || Boolean(loadError)} onClick={() => onSelect(activity, connection.submissionEnabled === true)}>
-                {t('useActivityDetails')}
+                {t(activity.publishable && connection.submissionEnabled ? 'useActivityDetails' : 'submitManuallyForReview')}
               </button>
             )}
           </article>

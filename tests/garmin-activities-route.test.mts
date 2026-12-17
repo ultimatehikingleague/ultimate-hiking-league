@@ -328,3 +328,19 @@ test('Garmin publication accepts incomplete GPS evidence and qualifies with roun
   assert.equal(metrics({})?.ascent, 0)
   assert.equal(mergeGarminMetrics(base, { elapsedSeconds: 1800 }, fit).elapsed, '02:00')
 })
+
+test('Garmin hides a rejected elapsed time even when fallback fields contain it', async () => {
+  const { mergeGarminMetrics } = await import('../app/lib/activity/garmin-metrics')
+  const startTimeInSeconds = 1797509002
+  const summary = { type: 'HIKING', device: 'Garmin', distanceKm: 10.27, ascent: 214, startTimeInSeconds }
+  const elapsedSeconds = 18854
+  const metrics = mergeGarminMetrics(summary, { elapsedSeconds }, {}, {
+    status: 'rejected', reason: 'invalid-activity-time', conflicting_feeds: [],
+    evidence: { activities: summary, activityDetails: { elapsedSeconds, sampleCheck: 'sample-time-inconsistent' } },
+  })
+  assert.equal(metrics.elapsed, null)
+  assert.equal(metrics.elapsedSeconds, null)
+  assert.equal(metrics.verified, null)
+  assert.equal(metrics.timeConflict, true)
+  assert.equal(metrics.eligibility, 'regular')
+})

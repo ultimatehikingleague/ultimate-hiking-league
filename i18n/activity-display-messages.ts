@@ -1,5 +1,8 @@
 // Display adapters for the existing API text fields. Activity data and responses stay unchanged.
 export const garminIssueKeys = new Map<string, keyof typeof import('../messages/en.json')['garminDisplay']>([
+  ['Die Garmin-Zeitangaben widersprechen sich. Die Gesamtzeit kann nicht bestätigt werden.', 'conflictingElapsed'],
+  ['Garmin hat die Herkunft der Aufzeichnung nicht eindeutig bestätigt.', 'unconfirmedOrigin'],
+  ['Garmin hat Distanz oder Aufstieg noch nicht in allen benötigten Daten bestätigt.', 'unconfirmedMeasurements'],
   [
     "Diese Wanderung erreicht weder 10 km noch 600 positive Höhenmeter.",
     "belowMinimum"

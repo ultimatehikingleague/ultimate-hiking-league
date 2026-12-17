@@ -1318,6 +1318,10 @@
     "openGarminImportInThisBrowser": "Garmin-import openen in deze browser"
   },
   "garminDisplay": {
+    "conflictingElapsed": "De door Garmin gemelde tijden spreken elkaar tegen. De verstreken tijd kan niet worden bevestigd.",
+    "unconfirmedOrigin": "Garmin heeft niet duidelijk bevestigd hoe de activiteit is vastgelegd.",
+    "unconfirmedMeasurements": "Garmin heeft de afstand of stijging nog niet in alle vereiste gegevens bevestigd.",
+    "submitManuallyForReview": "Handmatig indienen ter beoordeling",
     "signInRequired": "Log in bij je UHL-profiel om je Garmin-activiteiten te bekijken.",
     "loadFailed": "De Garmin-gegevens konden niet worden geladen.",
     "moreFailed": "Meer activiteiten konden niet worden geladen. Probeer het opnieuw.",

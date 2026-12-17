@@ -168,3 +168,55 @@ test('Garmin inbox persists private review independently of FIT', { skip: !engin
     await db.close()
   }
 })
+
+test('Garmin only reprocesses a consistent corrected detail delivery before submission', { skip: !engine }, async () => {
+  const { PGlite } = await import(engine!)
+  const db = new PGlite()
+  const owner = '00000000-0000-0000-0000-000000000001'
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role;
+      create table public.garmin_connections (user_id uuid primary key, garmin_user_id text,
+        activity_export_revoked_at timestamptz, deregistered_at timestamptz, disconnect_lease_until timestamptz, connected_at timestamptz default now());
+      insert into public.garmin_connections values ('${owner}', 'provider', null, null, null);
+      create table public.garmin_publications (source_key bytea primary key);
+      create table public.record_submissions (user_id uuid, garmin_source_key text);
+    `)
+    const migration = (name: string) => readFile(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), 'utf8')
+    await db.exec(await migration('20261115_garmin_push_inbox'))
+    await db.exec(await migration('20261123_garmin_private_review'))
+    const walking = await migration('20261201_garmin_private_walking')
+    await db.exec(walking.slice(walking.indexOf('create function'), walking.indexOf('create or replace function public.capture')))
+    await db.exec(await migration('20261220_garmin_corrected_time_redelivery'))
+    const base = { type: 'HIKING', device: 'Garmin', startTimeInSeconds: start,
+      distanceKm: 10.27, ascent: 214, manual: false, isWebUpload: false, identityConflict: false }
+    async function push(id: string, feed: string, fingerprint: string, evidence: object) {
+      await db.query(`insert into public.garmin_push_inbox (owner_id,feed,fingerprint,payload)
+        values ($1,$2,$3,$4) on conflict (owner_id,feed,fingerprint) do nothing`,
+      [owner, feed, id + fingerprint, JSON.stringify({ activityId: id, privateEvidence: evidence })])
+    }
+    const bad = { ...base, elapsedSeconds: 18854, sampleCheck: 'sample-time-inconsistent' }
+    const good = { ...base, elapsedSeconds: 9430, sampleCheck: 'samples-consistent' }
+    const review = async (id: string) => (await db.query('select status,reason,elapsed_hhmm from public.garmin_private_reviews where activity_id=$1', [id])).rows[0]
+    for (const id of ['fix', 'submitted', 'different']) {
+      await push(id, 'activities', 'summary', base)
+      await push(id, 'activityFiles', 'file', base)
+      await push(id, 'activityDetails', 'bad', bad)
+      assert.deepEqual(await review(id), { status: 'rejected', reason: 'sample-time-inconsistent', elapsed_hhmm: '05:14' })
+    }
+    await db.query(`insert into public.garmin_publications
+      values (sha256(convert_to(jsonb_build_array('provider','submitted')::text,'UTF8')))`)
+    await push('submitted', 'activityDetails', 'good', good)
+    assert.equal((await review('submitted') as { status: string }).status, 'rejected')
+    await push('different', 'activityDetails', 'good', { ...good, ascent: 215 })
+    assert.equal((await review('different') as { reason: string }).reason, 'redelivery-conflict')
+    await push('fix', 'activityDetails', 'good', good)
+    await push('fix', 'activityDetails', 'good', good)
+    await push('fix', 'activityDetails', 'bad', bad)
+    assert.deepEqual(await review('fix'), { status: 'consistent', reason: 'feed-checks-passed', elapsed_hhmm: '02:37' })
+  } finally {
+    await db.close()
+  }
+})

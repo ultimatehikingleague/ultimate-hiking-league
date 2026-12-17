@@ -42,6 +42,7 @@ export function activityGpsImportEnabled() {
 
 type RecordSubmissionFormProps = {
   initialEntryMode?: EntryMode
+  initialPrivate?: boolean
   garminActivity?: GarminInboxActivity
   garminSubmissionEnabled?: boolean
   hikerId: number
@@ -64,6 +65,7 @@ export default function RecordSubmissionForm({
   onCancel,
   preselectedEvent,
   initialEntryMode = 'manual',
+  initialPrivate = false,
   garminActivity,
   garminSubmissionEnabled,
 }: RecordSubmissionFormProps) {
@@ -79,7 +81,7 @@ export default function RecordSubmissionForm({
 
   const [garminKind, setGarminKind] = useState<'official_event' | 'private' | undefined>(garminActivity ? 'private' : undefined)
   const [garminEventId, setGarminEventId] = useState<number | null>(null)
-  const [isOfficialEvent, setIsOfficialEvent] = useState(!garminActivity)
+  const [isOfficialEvent, setIsOfficialEvent] = useState(!garminActivity && !initialPrivate)
   const [activityName, setActivityName] = useState(garminActivity?.name ?? '')
   const [description, setDescription] = useState('')
   const [officialDistanceKm, setOfficialDistanceKm] = useState('')
@@ -92,7 +94,7 @@ export default function RecordSubmissionForm({
   const [country, setCountry] = useState('')
   const [location, setLocation] = useState('')
   const [organizer, setOrganizer] = useState('')
-  const [isPublic, setIsPublic] = useState(!garminActivity)
+  const [isPublic, setIsPublic] = useState(!garminActivity && !initialPrivate)
   
   const [reviewEnabled, setReviewEnabled] = useState(false)
   const [reviewDraft, setReviewDraft] = useState(emptyReviewDraft)
