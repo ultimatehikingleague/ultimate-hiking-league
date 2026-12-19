@@ -1,7 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { CalendarDays } from 'lucide-react'
 import { eventAdIndex, type PartnerAd } from '../lib/partnerBookings'
@@ -28,6 +28,15 @@ function countryNameFromCode(countryCode: string | null, locale = 'de') {
 
 function getMonthKey(date: string) {
   return date ? date.slice(0, 7) : 'unknown'
+}
+
+const seasonAccents = ['#7DAFCB', '#8FB58A', '#D4B56E', '#C28B60']
+
+function getMonthAccent(key: string) {
+  const month = Number(key.slice(5, 7))
+  return month >= 1 && month <= 12
+    ? seasonAccents[Math.floor((month % 12) / 3)]
+    : '#A8A29E'
 }
 
 function getMonthLabel(date: string, locale: string, missing: string) {
@@ -207,19 +216,21 @@ export default function EventsFilterClient({
               <section
                 key={group.key}
                 id={`month-${group.key}`}
-                className="scroll-mt-32 pt-6 first:pt-0"
+                aria-labelledby={`month-title-${group.key}`}
+                style={{ '--month-accent': getMonthAccent(group.key) } as CSSProperties}
+                className="scroll-mt-32"
               >
-                <div className="mb-6 flex items-center justify-between">
-                  <h3 className="text-2xl font-bold capitalize text-white">
+                <div className="calendar-month-banner mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl px-5 py-5 sm:mb-6 sm:px-7 sm:py-6">
+                  <h3 id={`month-title-${group.key}`} className="text-2xl font-bold capitalize tracking-tight text-stone-50 sm:text-3xl lg:text-4xl">
                     {group.label}
                   </h3>
-                  <span className="text-xs uppercase tracking-[0.2em] text-stone-500">
+                  <span className="calendar-month-count rounded-full px-3 py-1.5 text-sm font-semibold tabular-nums sm:px-4">
                     {t('eventCount', { count: group.count })}
                   </span>
                 </div>
 
                 {group.events.length > 0 && <EventCardBatches key={JSON.stringify([selectedCountry, searchQuery])}
-                  events={group.events} initialDetails={initialDetails} eager={group === groupedEvents[0]}
+                  events={group.events} monthly initialDetails={initialDetails} eager={group === groupedEvents[0]}
                   renderCard={event => (
                     <EventCard key={event.id} event={event}>
                       <EventCalendarAction eventId={event.id} allowRemove={false} />
