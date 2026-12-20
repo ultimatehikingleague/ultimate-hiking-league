@@ -38,3 +38,38 @@ body {
   background-color: #f3f4f6;
 }
 
+
+.calendar-month-banner {
+  border: 1px solid color-mix(in srgb, var(--month-accent) 28%, #24211e);
+  border-inline-start: 4px solid var(--month-accent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--month-accent) 18%, #151413), #151413 85%);
+}
+
+.calendar-month-count {
+  color: color-mix(in srgb, var(--month-accent) 76%, white);
+  background: color-mix(in srgb, var(--month-accent) 13%, #171614);
+  border: 1px solid color-mix(in srgb, var(--month-accent) 37%, #24211e);
+}
+
+.calendar-month-footer {
+  border: 1px solid color-mix(in srgb, var(--month-accent) 24%, #24211e);
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--month-accent) 13%, #171614), #171614 75%);
+}
+
+.calendar-month-progress,
+.calendar-month-load {
+  background: var(--month-accent);
+}
+
+.calendar-month-load {
+  color: #141312;
+}
+
+.calendar-month-load:hover {
+  background: color-mix(in srgb, var(--month-accent) 80%, white);
+}
+
+.calendar-month-load:focus-visible {
+  outline: 2px solid var(--month-accent);
+  outline-offset: 4px;
+}

@@ -448,6 +448,8 @@
   },
   "eventCalendar": {
     "loadMoreEvents": "Cargar más eventos",
+    "monthProgress": "Se muestran {shown, number} de {total, number} eventos",
+    "loadMoreMonthEvents": "Cargar más",
     "illustrativePhoto": "Imagen estacional ilustrativa. No muestra el lugar del evento.",
     "photoCredits": "Créditos de la foto",
     "closePhotoCredits": "Cerrar",

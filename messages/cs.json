@@ -448,6 +448,8 @@
   },
   "eventCalendar": {
     "loadMoreEvents": "Načíst další akce",
+    "monthProgress": "Zobrazeno {shown, number} z {total, number} akcí",
+    "loadMoreMonthEvents": "Načíst další",
     "illustrativePhoto": "Obecný sezónní snímek. Nezobrazuje místo konání akce.",
     "photoCredits": "Informace o fotografii",
     "closePhotoCredits": "Zavřít",

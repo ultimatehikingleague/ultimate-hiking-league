@@ -448,6 +448,8 @@
   },
   "eventCalendar": {
     "loadMoreEvents": "Meer evenementen laden",
+    "monthProgress": "{shown, number} van {total, number} evenementen weergegeven",
+    "loadMoreMonthEvents": "Meer laden",
     "illustrativePhoto": "Algemeen seizoensbeeld. Het toont de locatie van het evenement niet.",
     "photoCredits": "Fotocredits",
     "closePhotoCredits": "Sluiten",
