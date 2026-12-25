@@ -19,3 +19,9 @@ A valid production release requires the full integrated application. Generate a 
 - Upload through `node scripts/upload-production-candidate.mjs <approved-commit>` only. It creates a fresh Git export and checks the complete Vercel dry-run manifest against that export before transmitting source files. A manifest mismatch, private path, or detected secret blocks the upload.
 - Keep local secret files outside the regular project folder. Maintain the versioned `.vercelignore` as a second safeguard.
 - Compare the uploaded manifest against the tested source and the approved scope using the production-release verifier before switching the production domain. Keep the regular VS Code folder as the development checkout and synchronize it with GitHub `main` after the release.
+
+## Mandatory calendar geography workflow
+
+- Keep the full GeoNames gazetteer, country archives, local indexes and backup files exclusively on the local workstation outside the repository. Never upload them to GitHub, Supabase, Vercel or another production system.
+- For each calendar import follow docs/event-explorer.md. Reconcile the reviewed batch locally with scripts/prepare-event-places.py and a current event_places export. Apply only the reviewed location delta for actual imported events. Preserve all historical mappings and verify uhl_geo.unresolved privately after import.
+- Direct SQL writes may reuse known places only. Paket D must support reviewing unresolved locations and explicitly assigning new places through authorized administrative operations.

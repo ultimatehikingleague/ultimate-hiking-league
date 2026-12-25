@@ -84,7 +84,7 @@
 .wheels {
   position: relative;
   display: grid;
-  grid-template-columns: 22% 50% 28%;
+  grid-template-columns: 29% 47% 24%;
   margin: 12px 0 20px;
   font-size: clamp(18px, 5.6vw, 23px);
   font-variant-numeric: tabular-nums;
@@ -104,6 +104,8 @@
   height: 220px;
   overflow: hidden;
 }
+.column:first-child { container-type: inline-size; }
+.column:first-child .face span { font-size: min(1em, 25cqw); }
 .face span {
   position: absolute;
   inset: 88px 0 auto;

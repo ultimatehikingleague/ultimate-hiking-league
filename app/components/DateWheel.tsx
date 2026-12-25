@@ -90,8 +90,8 @@ function Reel({
           if (next !== index) select(next)
         }}
       >
-        {labels.map((label) => (
-          <div key={label} aria-hidden="true" />
+        {labels.map((_, i) => (
+          <div key={i} aria-hidden="true" />
         ))}
       </div>
     </div>
@@ -111,6 +111,7 @@ export default function DateWheel({
   minimum: string
 }) {
   const locale = useLocale()
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
   const [draft, setDraft] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const [closing, setClosing] = useState(false)
@@ -182,7 +183,11 @@ export default function DateWheel({
             <div className={styles.wheels}>
               <Reel
                 name={fields.of('day')!}
-                labels={Array.from({ length: length(y, m) - firstDay + 1 }, (_, i) => String(i + firstDay))}
+                labels={Array.from({ length: length(y, m) - firstDay + 1 }, (_, i) => {
+                  const day = i + firstDay
+                  const short = weekday.format(Date.UTC(y, m - 1, day)).replace(/\.$/, '')
+                  return `${day} ${short}`
+                })}
                 index={d - firstDay}
                 select={(i) => change(y, m, i + firstDay)}
               />

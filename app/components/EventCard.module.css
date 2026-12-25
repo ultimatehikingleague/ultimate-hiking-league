@@ -24,3 +24,12 @@
 .open:focus-visible::after { outline: 3px solid #ffe1a0; outline-offset: -4px; }
 .explorer :is(button, a:not(.open), summary) { z-index: 2; }
 .explorer :is(button:not(:global(.absolute)), a:not(.open), summary) { position: relative; }
+
+/* Indivisible words can move below the floated badge. Only wrap a token
+   internally when it is wider than the full card content. */
+.word {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

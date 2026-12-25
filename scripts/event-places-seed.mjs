@@ -5,7 +5,9 @@ console.log(
   Object.entries(points)
     .map(([key, [lat, lon]]) => {
       const [country, city] = key.split('|')
-      return `('${country}','${city.replaceAll("'", "''")}',${lat},${lon},'GeoNames cities500 2026-12-25 CC BY 4.0')`
+      // ASCII-only SQL survives clipboard tools that misinterpret UTF-8 bytes.
+      const utf8 = Buffer.from(city, 'utf8').toString('hex')
+      return `('${country}',convert_from(decode('${utf8}','hex'),'UTF8'),${lat},${lon},'GeoNames cities500 2026-12-25 CC BY 4.0')`
     })
     .join(',\n'),
 )
