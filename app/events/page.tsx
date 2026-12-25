@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { unstable_cache } from 'next/cache'
 import { eventReviewSummaries } from '../lib/event-reviews'
 import type { EventCardItem } from '../components/EventCard'
@@ -34,20 +35,34 @@ type EventRow = {
   event_distances: EventDistanceRow[] | null
 }
 
-async function getEvents() {
-  const today = calendarToday()
-  return readEventCatalog<EventRow>((after, limit) =>
-    supabase
-      .from('events_master')
-      .select(
-        'id, slug, title, city, country, country_code, event_date, brand, event_distances(label, distance_km)',
-      )
-      .gte('event_date', today)
-      .gt('id', after)
-      .order('id')
-      .limit(limit),
-  )
-}
+// Cache only public rows. The Berlin date is part of the key, even across midnight.
+const getEvents = unstable_cache(
+  async (today: string) => {
+    return readEventCatalog<EventRow>((after, limit) =>
+      supabase
+        .from('events_master')
+        .select(
+          'id, slug, title, city, country, country_code, event_date, brand, event_distances(label, distance_km)',
+        )
+        .gte('event_date', today)
+        .gt('id', after)
+        .order('id')
+        .limit(limit),
+    )
+  },
+  ['explorer-catalog-v1'],
+  { revalidate: 60 },
+)
+
+const getInfo = unstable_cache(
+  async (ids: number[]) => {
+    const { data, error } = await supabase.rpc('event_explorer_info', { ids })
+    if (error) throw error
+    return data
+  },
+  ['explorer-info-v1'],
+  { revalidate: 60 },
+)
 
 function getBrand(event: EventRow, fallback: string) {
   if (event.brand) return event.brand
@@ -105,9 +120,22 @@ const previewProfiles = unstable_cache(
   { revalidate: 600 },
 )
 
-export default async function EventsPage() {
-  const [t, locale] = await Promise.all([getTranslations('eventList'), getLocale()])
-  const [events, partnerAds] = await Promise.all([getEvents(), getPartnerAds('events')])
+function ExplorerLoading({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      className="mb-5 grid h-[360px] place-items-center rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_top,#10344e,#020a15)] sm:h-[620px]"
+    >
+      <div className="flex items-center gap-3 text-sm text-[#ebcf98]">
+        <span className="size-2 rounded-full bg-[#ffdf9a] shadow-[0_0_13px_#ffc260] motion-safe:animate-pulse" />
+        {label}
+      </div>
+    </div>
+  )
+}
+
+async function Explorer({ locale, empty }: { locale: string; empty: string }) {
+  const [events, partnerAds] = await Promise.all([getEvents(calendarToday()), getPartnerAds('events')])
 
   const upcomingEvents = events.map((event) => mapEventToCard(event, locale))
   type Info = {
@@ -118,7 +146,21 @@ export default async function EventsPage() {
     longitude: number | null
   }
   const info = new Map<number, Info>()
-  const { data, error } = await supabase.rpc('event_explorer_info', { ids: events.map((e) => e.id) })
+  const ads = eventAdIndex(partnerAds)
+  const firstMonth = upcomingEvents[0]?.date.slice(0, 7)
+  const featured = upcomingEvents.filter((event) => ads.has(event.id)).slice(0, 24)
+  const firstCards = upcomingEvents
+    .filter((event) => !ads.has(event.id) && event.date.slice(0, 7) === firstMonth)
+    .slice(0, 24)
+  const [initialDetails, response] = await Promise.all([
+    loadEventCardDetails([...featured, ...firstCards]),
+    getInfo(events.map((e) => e.id)).then(
+      (data) => ({ data, error: null }),
+      (error) => ({ data: null, error }),
+    ),
+  ])
+  const { data, error } = response
+
   if (process.env.NODE_ENV === 'development' && error?.code === 'PGRST202') {
     const byId = new Map(upcomingEvents.map((e) => [e.id, e]))
     const batches = Array.from({ length: Math.ceil(events.length / 450) }, (_, i) =>
@@ -146,14 +188,23 @@ export default async function EventsPage() {
           : (centres as Record<string, number[]>)[event.countryCode + '|' + event.city]
     if (row?.organizer_id) event.organizer = { id: row.organizer_id, name: row.organizer_name }
   }
-  const ads = eventAdIndex(partnerAds)
-  const firstMonth = upcomingEvents[0]?.date.slice(0, 7)
-  const featured = upcomingEvents.filter((event) => ads.has(event.id)).slice(0, 24)
-  const firstCards = upcomingEvents
-    .filter((event) => !ads.has(event.id) && event.date.slice(0, 7) === firstMonth)
-    .slice(0, 24)
-  const initialDetails = await loadEventCardDetails([...featured, ...firstCards])
+  return upcomingEvents.length > 0 ? (
+    <EventCalendarScope>
+      <EventsFilterClient events={upcomingEvents} partnerAds={partnerAds} initialDetails={initialDetails} />
+    </EventCalendarScope>
+  ) : (
+    <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-4 text-sm text-stone-400">
+      {empty}
+    </div>
+  )
+}
 
+export default async function EventsPage() {
+  const [t, locale, calendar] = await Promise.all([
+    getTranslations('eventList'),
+    getLocale(),
+    getTranslations('eventCalendar'),
+  ])
   return (
     <main className="min-h-screen bg-[#141312] text-stone-100">
       <ReviewRefresh />
@@ -223,19 +274,9 @@ export default async function EventsPage() {
             </div>
           </div>
 
-          {upcomingEvents.length > 0 ? (
-            <EventCalendarScope>
-              <EventsFilterClient
-                events={upcomingEvents}
-                partnerAds={partnerAds}
-                initialDetails={initialDetails}
-              />
-            </EventCalendarScope>
-          ) : (
-            <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-4 text-sm text-stone-400">
-              {t('noneListed')}
-            </div>
-          )}
+          <Suspense fallback={<ExplorerLoading label={calendar('loadingCalendar')} />}>
+            <Explorer locale={locale} empty={t('noneListed')} />
+          </Suspense>
         </section>
       </div>
     </main>

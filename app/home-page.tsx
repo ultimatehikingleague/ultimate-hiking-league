@@ -6,6 +6,7 @@ import { formatRankingDistance } from '../i18n/display'
 import { clientScope } from '../i18n/client-scope'
 import Image from 'next/image'
 import { supabase } from './lib/supabase'
+import EventEntry from './components/EventEntry'
 import Nav from './components/Nav'
 import HomeRankingPreview, { type HomePreview } from './components/HomeRankingPreview'
 import previewStyles from './components/HomeRankingPreview.module.css'
@@ -448,7 +449,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
               <div className={previewStyles.events}>
                 <div className={previewStyles.eventHeading}>
                   <h2>{t('upcomingEvents')}</h2>
-                  <Link href="/events">{t('allEvents')} <span aria-hidden="true">↗</span></Link>
+                  <EventEntry>{t('allEvents')} <span aria-hidden="true">↗</span></EventEntry>
                 </div>
                 {homeEvents.length ? (
                   <HomeCalendarMessages>
@@ -574,10 +575,9 @@ export default async function Home({ searchParams }: HomeProps = {}) {
               </div>
 
               <div className="mt-6">
-                <Link
-                  href="/events"
+                <EventEntry
                   className="inline-block rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:-translate-y-0.5 hover:bg-white"
-                >{t("allEvents")}</Link>
+                >{t("allEvents")}</EventEntry>
               </div>
             </div>
             <LatestEventReviews rows={reviews} locale={locale} />

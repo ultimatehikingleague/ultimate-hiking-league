@@ -1,5 +1,5 @@
 import { home, useTabValue } from './explorer-state'
-import { useId, useEffect, useMemo, useRef, useState } from 'react'
+import { type PointerEvent, useId, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import MapLabels, { project } from './MapLabels'
 import MapPreviews, { type PreviewProps } from './MapPreviews'
@@ -97,9 +97,65 @@ export default function ExplorerMap({
   function setPreview(group: Cluster | null) {
     savePreview(group?.items[0].id ?? null)
   }
-  const drag = useRef<{ x: number; y: number; scale: number; start: typeof home; moved: boolean } | null>(
-    null,
-  )
+  const fingers = useRef(new Map<number, { x: number; y: number }>())
+  const moved = useRef(false)
+  const frame = useRef<number | null>(null)
+  const drag = useRef<{
+    start: typeof home
+    center: ReturnType<typeof midpoint>
+    scale: number
+    left: number
+    top: number
+  } | null>(null)
+
+  function midpoint() {
+    const [a, b = a] = fingers.current.values()
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+  }
+
+  // Rebase whenever the number of contacts changes, including pinch → pan.
+  function begin(el: SVGSVGElement, start: typeof home) {
+    const rect = el.getBoundingClientRect()
+    drag.current = {
+      start,
+      center: midpoint(),
+      scale: Math.min(rect.width / width, rect.height / 670),
+      left: rect.left + rect.width / 2,
+      top: rect.top + rect.height / 2,
+    }
+  }
+
+  function applyGesture() {
+    frame.current = null
+    const d = drag.current!
+    const now = midpoint()
+    const z = Math.max(0.5, Math.min(64, (d.start.z * now.distance) / d.center.distance))
+    // Keep the original map point under the moving midpoint, even at zoom limits.
+    const projectAxis = (origin: number, before: number, after: number, middle: number) =>
+      origin + ((before - middle) / d.start.z - (after - middle) / z) / d.scale
+    const next = {
+      x: projectAxis(d.start.x, d.center.x, now.x, d.left),
+      y: projectAxis(d.start.y, d.center.y, now.y, d.top),
+      z,
+    }
+    setView(next)
+    return next
+  }
+
+  function flushGesture() {
+    if (frame.current === null) return view
+    cancelAnimationFrame(frame.current)
+    return applyGesture()
+  }
+
+  function endPointer(e: PointerEvent<SVGSVGElement>) {
+    if (!fingers.current.has(e.pointerId)) return
+    const next = flushGesture()
+    fingers.current.delete(e.pointerId)
+    if (fingers.current.size) begin(e.currentTarget, next)
+    else drag.current = null
+  }
+
   const { x, y, z } = view
   const svg = useRef<SVGSVGElement>(null)
   const [box, setBox] = useState([1000, 620])
@@ -108,7 +164,16 @@ export default function ExplorerMap({
     const el = svg.current!
     const resize = new ResizeObserver(() => setBox([el.clientWidth, el.clientHeight]))
     resize.observe(el)
-    return () => resize.disconnect()
+    // WebKit can also emit proprietary gesture events. Only intercept them on the map.
+    const preventZoom = (event: Event) => event.preventDefault()
+    el.addEventListener('gesturestart', preventZoom, { passive: false })
+    el.addEventListener('gesturechange', preventZoom, { passive: false })
+    return () => {
+      resize.disconnect()
+      el.removeEventListener('gesturestart', preventZoom)
+      el.removeEventListener('gesturechange', preventZoom)
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+    }
   }, [])
   const radius = mobile ? 39 : 21
   const { groups, lights } = useMemo(() => {
@@ -145,23 +210,40 @@ export default function ExplorerMap({
         className="block h-[360px] w-full touch-none cursor-grab active:cursor-grabbing sm:h-[620px]"
         viewBox={`${x - width / 2 / z} ${y - 335 / z} ${width / z} ${670 / z}`}
         onPointerDown={(e) => {
-          drag.current = {
-            x: e.clientX,
-            y: e.clientY,
-            start: view,
-            scale: e.currentTarget.getScreenCTM()?.a || 1,
-            moved: false,
+          if (e.button !== 0) return
+          const next = flushGesture()
+          const points = fingers.current
+          points.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          moved.current = points.size > 1
+          if (moved.current) {
+            for (const id of points.keys()) e.currentTarget.setPointerCapture(id)
+          } else {
+            // Keep simple taps targeted at the original country or marker.
+            ;(e.target as Element).setPointerCapture(e.pointerId)
           }
+          begin(e.currentTarget, next)
         }}
         onPointerMove={(e) => {
           const d = drag.current
-          if (!d || !e.buttons) return
-          const dx = e.clientX - d.x,
-            dy = e.clientY - d.y
-          if (Math.hypot(dx, dy) < 5 && !d.moved) return
-          d.moved = true
-          e.currentTarget.setPointerCapture(e.pointerId)
-          setView({ ...d.start, x: d.start.x - dx / d.scale, y: d.start.y - dy / d.scale })
+          if (!d || !fingers.current.has(e.pointerId)) return
+          fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          if (!moved.current) {
+            if (Math.hypot(e.clientX - d.center.x, e.clientY - d.center.y) < 5) return
+            moved.current = true
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }
+          if (frame.current === null) frame.current = requestAnimationFrame(applyGesture)
+        }}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+        onLostPointerCapture={(e) => {
+          if (e.target === e.currentTarget || !e.currentTarget.hasPointerCapture(e.pointerId)) endPointer(e)
+        }}
+        onClickCapture={(e) => {
+          if (moved.current && e.detail > 0) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
         }}
         onClick={(e) => {
           if (e.target === e.currentTarget) setPreview(null)
@@ -250,7 +332,7 @@ export default function ExplorerMap({
                   : 'cursor-grab'
               }
               onClick={() => {
-                if (available.includes(code) && !drag.current?.moved) {
+                if (available.includes(code)) {
                   choose(selected === code ? '' : code)
                   setPreview(null)
                 }
@@ -278,10 +360,8 @@ export default function ExplorerMap({
               transform={`translate(${point})`}
               r={(mobile ? 4.2 : 3.1) / z}
               onClick={() => {
-                if (!drag.current?.moved) {
-                  setLimit(12)
-                  setPreview(cluster)
-                }
+                setLimit(12)
+                setPreview(cluster)
               }}
               fill={`url(#${id})`}
             />
@@ -297,10 +377,8 @@ export default function ExplorerMap({
             tabIndex={0}
             aria-label={g.items[0].city + ' · ' + g.items.length}
             onClick={() => {
-              if (!drag.current?.moved) {
-                setLimit(12)
-                setPreview(g)
-              }
+              setLimit(12)
+              setPreview(g)
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
