@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { splitLanguagePath } from '../../i18n/public-paths'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import EventEntry from './EventEntry'
 import LanguageSwitcher from './LanguageSwitcher'
 
 type NavItemProps = {
@@ -14,11 +15,13 @@ type NavItemProps = {
   subtitle?: string
   active?: boolean
   fixedTitle?: boolean
+  eventEntry?: boolean
 }
 
-function NavItem({ href, title, subtitle, active, fixedTitle }: NavItemProps) {
+function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry }: NavItemProps) {
+  const Entry = eventEntry ? EventEntry : Link
   return (
-    <Link
+    <Entry
       href={href}
       className={`group min-w-0 rounded-2xl border px-3 py-4 text-center [overflow-wrap:anywhere] transition-all duration-300 ${
         active
@@ -36,7 +39,7 @@ function NavItem({ href, title, subtitle, active, fixedTitle }: NavItemProps) {
       >
         {subtitle}
       </div>}
-    </Link>
+    </Entry>
   )
 }
 
@@ -117,6 +120,7 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
 
       <NavItem
         href="/events"
+        eventEntry={pathname === '/'}
         title={eventsLabel}
         fixedTitle={eventsLabel === 'Events'}
         subtitle={t("calendar")}
