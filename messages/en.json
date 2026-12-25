@@ -447,6 +447,18 @@
     "unknownHiker": "Unknown hiker"
   },
   "eventCalendar": {
+    "findOrganizer": "Search organizers",
+    "favoriteLogin": "Sign in",
+    "saveEvent": "Save event",
+    "saveOrganizer": "Save organizer",
+    "removeFavorite": "Remove from favorites",
+    "filters": "Filters",
+    "reset": "Reset",
+    "from": "From",
+    "to": "To",
+    "favorites": "Favorites",
+    "favoriteError": "Could not load or save favorites.",
+    "period": "Date range",
     "loadMoreEvents": "Load more events",
     "monthProgress": "Showing {shown, number} of {total, number} events",
     "loadMoreMonthEvents": "Load more",

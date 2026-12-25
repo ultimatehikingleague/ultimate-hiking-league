@@ -447,6 +447,18 @@
     "unknownHiker": "Randonneur inconnu"
   },
   "eventCalendar": {
+    "findOrganizer": "Rechercher un organisateur",
+    "favoriteLogin": "Se connecter",
+    "saveEvent": "Ajouter l’événement aux favoris",
+    "saveOrganizer": "Ajouter l’organisateur aux favoris",
+    "removeFavorite": "Retirer des favoris",
+    "filters": "Filtres",
+    "reset": "Réinitialiser",
+    "from": "De",
+    "to": "À",
+    "favorites": "Favoris",
+    "favoriteError": "Impossible de lire ou enregistrer les favoris.",
+    "period": "Période",
     "loadMoreEvents": "Afficher plus d’événements",
     "monthProgress": "{shown, number} événements affichés sur {total, number}",
     "loadMoreMonthEvents": "Afficher plus",

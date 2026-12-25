@@ -447,6 +447,18 @@
     "unknownHiker": "Onbekende wandelaar"
   },
   "eventCalendar": {
+    "findOrganizer": "Organisator zoeken",
+    "favoriteLogin": "Inloggen",
+    "saveEvent": "Evenement bewaren",
+    "saveOrganizer": "Organisator bewaren",
+    "removeFavorite": "Uit favorieten verwijderen",
+    "filters": "Filters",
+    "reset": "Wissen",
+    "from": "Van",
+    "to": "Tot",
+    "favorites": "Favorieten",
+    "favoriteError": "Favorieten laden of opslaan mislukt.",
+    "period": "Periode",
     "loadMoreEvents": "Meer evenementen laden",
     "monthProgress": "{shown, number} van {total, number} evenementen weergegeven",
     "loadMoreMonthEvents": "Meer laden",

@@ -1,3 +1,4 @@
+import BackToEvents from '../../components/BackToEvents'
 import EventCalendarMessages from '../scoped-layout'
 import { RankingHeader, RankingLeader, RankingRow } from '../../components/ChampionshipRanking'
 import rankingStyles from '../../components/HomeRankingPreview.module.css'
@@ -159,12 +160,12 @@ export default async function EventDetailPage({
               {t('backRankings')}
             </Link>
 
-            <Link
+            <BackToEvents
               href="/events"
               className="text-sm text-stone-400 transition hover:text-white"
             >
               {t('backEvents')}
-            </Link>
+            </BackToEvents>
           </div>
 
           <div className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-8">
@@ -261,12 +262,12 @@ export default async function EventDetailPage({
               {t('backRankings')}
             </Link>
 
-            <Link
+            <BackToEvents
               href="/events"
               className="inline-block rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm text-stone-200 transition hover:border-white/20 hover:bg-white/10"
             >
               {t('backEvents')}
-            </Link>
+            </BackToEvents>
           </div>
 
           <div className="mt-10 max-w-4xl">
@@ -387,12 +388,12 @@ export default async function EventDetailPage({
             </div>
 
             <div className="mt-6">
-              <Link
+              <BackToEvents
                 href="/events"
                 className="inline-block rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:-translate-y-0.5 hover:bg-white"
               >
                 {t('backOverview')}
-              </Link>
+              </BackToEvents>
             </div>
           </div>
         </section>

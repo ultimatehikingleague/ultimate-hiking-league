@@ -447,6 +447,18 @@
     "unknownHiker": "Neznámý turista"
   },
   "eventCalendar": {
+    "findOrganizer": "Vyhledat pořadatele",
+    "favoriteLogin": "Přihlásit se",
+    "saveEvent": "Uložit akci",
+    "saveOrganizer": "Uložit pořadatele",
+    "removeFavorite": "Odebrat z oblíbených",
+    "filters": "Filtry",
+    "reset": "Obnovit",
+    "from": "Od",
+    "to": "Do",
+    "favorites": "Oblíbené",
+    "favoriteError": "Chyba načtení nebo uložení oblíbených.",
+    "period": "Období",
     "loadMoreEvents": "Načíst další akce",
     "monthProgress": "Zobrazeno {shown, number} z {total, number} akcí",
     "loadMoreMonthEvents": "Načíst další",
