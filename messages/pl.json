@@ -447,6 +447,18 @@
     "unknownHiker": "Nieznany wędrowiec"
   },
   "eventCalendar": {
+    "findOrganizer": "Szukaj organizatora",
+    "favoriteLogin": "Zaloguj się",
+    "saveEvent": "Dodaj wydarzenie do ulubionych",
+    "saveOrganizer": "Dodaj organizatora do ulubionych",
+    "removeFavorite": "Usuń z ulubionych",
+    "filters": "Filtry",
+    "reset": "Resetuj",
+    "from": "Od",
+    "to": "Do",
+    "favorites": "Ulubione",
+    "favoriteError": "Błąd odczytu lub zapisu ulubionych.",
+    "period": "Zakres dat",
     "loadMoreEvents": "Wczytaj więcej wydarzeń",
     "monthProgress": "Wyświetlono {shown, number} z {total, number} wydarzeń",
     "loadMoreMonthEvents": "Wczytaj więcej",

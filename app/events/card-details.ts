@@ -15,6 +15,7 @@ export async function loadEventCardDetails(events: { id: number; slug: string }[
   return Object.fromEntries(events.map(event => {
     const review = reviews.get(event.id)
     return [event.id, {
+      organizerLabel: review?.organizer_name,
       review: review && { score: review.score, review_count: review.review_count },
       photo: photos.get(event.slug),
     }]

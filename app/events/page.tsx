@@ -1,3 +1,7 @@
+import { unstable_cache } from 'next/cache'
+import { eventReviewSummaries } from '../lib/event-reviews'
+import type { EventCardItem } from '../components/EventCard'
+import centres from './centres.json'
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -32,13 +36,17 @@ type EventRow = {
 
 async function getEvents() {
   const today = calendarToday()
-  return readEventCatalog<EventRow>((after, limit) => supabase
-    .from('events_master')
-    .select('id, slug, title, city, country, country_code, event_date, brand, event_distances(label, distance_km)')
-    .gte('event_date', today)
-    .gt('id', after)
-    .order('id')
-    .limit(limit))
+  return readEventCatalog<EventRow>((after, limit) =>
+    supabase
+      .from('events_master')
+      .select(
+        'id, slug, title, city, country, country_code, event_date, brand, event_distances(label, distance_km)',
+      )
+      .gte('event_date', today)
+      .gt('id', after)
+      .order('id')
+      .limit(limit),
+  )
 }
 
 function getBrand(event: EventRow, fallback: string) {
@@ -53,12 +61,13 @@ function getBrand(event: EventRow, fallback: string) {
   return fallback
 }
 
-function mapEventToCard(event: EventRow, locale: string) {
+function mapEventToCard(event: EventRow, locale: string): EventCardItem {
   const italian = locale === 'it'
   const spanish = locale === 'es'
-  const distances = event.event_distances?.slice()
+  const distances = event.event_distances
+    ?.slice()
     .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
-    .map(d => d.label ?? `${formatDistanceKm(d.distance_km) ?? '—'} km`)
+    .map((d) => d.label ?? `${formatDistanceKm(d.distance_km) ?? '—'} km`)
 
   return {
     id: event.id,
@@ -68,24 +77,81 @@ function mapEventToCard(event: EventRow, locale: string) {
     country: event.country ?? '—',
     countryCode: event.country_code ?? '',
     date: event.event_date ?? '',
+    km: event.event_distances?.flatMap((d) => (d.distance_km == null ? [] : [d.distance_km])),
     distances: distances?.length ? distances : ['—'],
     brand: getBrand(event, italian || spanish ? 'Evento' : 'Event'),
     special:
       event.country_code && event.country_code !== 'DE'
-        ? (italian ? 'Internazionale' : spanish ? 'Internacional' : 'International')
+        ? italian
+          ? 'Internazionale'
+          : spanish
+            ? 'Internacional'
+            : 'International'
         : undefined,
   }
 }
+
+// Local preview before the Explorer migration. Never derive organizer IDs from names.
+const previewProfiles = unstable_cache(
+  async (ids: number[]) => {
+    const rows = await eventReviewSummaries(ids)
+    return [...rows.values()].map(({ event_id, organizer_name, organizer_slug }) => ({
+      event_id,
+      organizer_name,
+      organizer_slug,
+    }))
+  },
+  ['explorer-preview-profiles'],
+  { revalidate: 600 },
+)
 
 export default async function EventsPage() {
   const [t, locale] = await Promise.all([getTranslations('eventList'), getLocale()])
   const [events, partnerAds] = await Promise.all([getEvents(), getPartnerAds('events')])
 
-  const upcomingEvents = events.map(event => mapEventToCard(event, locale))
+  const upcomingEvents = events.map((event) => mapEventToCard(event, locale))
+  type Info = {
+    event_id: number
+    organizer_id: number | null
+    organizer_name: string
+    latitude: number | null
+    longitude: number | null
+  }
+  const info = new Map<number, Info>()
+  const { data, error } = await supabase.rpc('event_explorer_info', { ids: events.map((e) => e.id) })
+  if (process.env.NODE_ENV === 'development' && error?.code === 'PGRST202') {
+    const byId = new Map(upcomingEvents.map((e) => [e.id, e]))
+    const batches = Array.from({ length: Math.ceil(events.length / 450) }, (_, i) =>
+      events.slice(i * 450, i * 450 + 450).map((e) => e.id),
+    )
+    for (let i = 0; i < batches.length; i += 3) {
+      const results = await Promise.all(batches.slice(i, i + 3).map((ids) => previewProfiles(ids)))
+      for (const profile of results.flat()) {
+        const event = byId.get(profile.event_id)
+        if (event) {
+          event.organizerLabel = profile.organizer_name
+          event.organizerSlug = profile.organizer_slug
+        }
+      }
+    }
+  } else if (error) console.warn('Explorer', error.code)
+  for (const row of (data ?? []) as Info[]) info.set(row.event_id, row)
+  for (const event of upcomingEvents) {
+    const row = info.get(event.id)
+    event.point =
+      row && row.latitude != null && row.longitude != null
+        ? [row.latitude, row.longitude]
+        : row
+          ? undefined
+          : (centres as Record<string, number[]>)[event.countryCode + '|' + event.city]
+    if (row?.organizer_id) event.organizer = { id: row.organizer_id, name: row.organizer_name }
+  }
   const ads = eventAdIndex(partnerAds)
   const firstMonth = upcomingEvents[0]?.date.slice(0, 7)
-  const featured = upcomingEvents.filter(event => ads.has(event.id)).slice(0, 24)
-  const firstCards = upcomingEvents.filter(event => !ads.has(event.id) && event.date.slice(0, 7) === firstMonth).slice(0, 24)
+  const featured = upcomingEvents.filter((event) => ads.has(event.id)).slice(0, 24)
+  const firstCards = upcomingEvents
+    .filter((event) => !ads.has(event.id) && event.date.slice(0, 7) === firstMonth)
+    .slice(0, 24)
   const initialDetails = await loadEventCardDetails([...featured, ...firstCards])
 
   return (
@@ -115,17 +181,17 @@ export default async function EventsPage() {
             </div>
 
             <div className="mx-auto max-w-5xl text-center">
-              <div lang="en" translate="no" className="notranslate mb-4 text-sm font-semibold uppercase tracking-[0.30em] text-stone-200 md:text-base">
+              <div
+                lang="en"
+                translate="no"
+                className="notranslate mb-4 text-sm font-semibold uppercase tracking-[0.30em] text-stone-200 md:text-base"
+              >
                 Ultimate European Hiking League
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-white md:text-5xl">
-                {t('title')}
-              </h1>
+              <h1 className="text-3xl font-bold tracking-tight text-white md:text-5xl">{t('title')}</h1>
 
-              <p className="mx-auto mt-5 max-w-3xl text-lg font-medium text-stone-200">
-                {t('intro')}
-              </p>
+              <p className="mx-auto mt-5 max-w-3xl text-lg font-medium text-stone-200">{t('intro')}</p>
             </div>
 
             <div className="mt-6 flex justify-center">
@@ -136,8 +202,6 @@ export default async function EventsPage() {
                 {t('backHome')}
               </Link>
             </div>
-
-            
           </header>
         </div>
       </section>
@@ -147,10 +211,11 @@ export default async function EventsPage() {
         <section className="mb-12">
           <div className="mb-6 flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-white">{t('upcoming')}</h2>
-              <p className="mt-1 text-sm text-stone-400">
-                {t('upcomingOnly')}
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#ebcf98]">
+                UHL Event Explorer
               </p>
+              <h2 className="text-2xl font-bold text-white">{t('upcoming')}</h2>
+              <p className="mt-1 text-sm text-stone-400">{t('upcomingOnly')}</p>
             </div>
 
             <div className="hidden text-xs uppercase tracking-[0.2em] text-stone-500 md:block">
@@ -160,7 +225,11 @@ export default async function EventsPage() {
 
           {upcomingEvents.length > 0 ? (
             <EventCalendarScope>
-              <EventsFilterClient events={upcomingEvents} partnerAds={partnerAds} initialDetails={initialDetails} />
+              <EventsFilterClient
+                events={upcomingEvents}
+                partnerAds={partnerAds}
+                initialDetails={initialDetails}
+              />
             </EventCalendarScope>
           ) : (
             <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-4 text-sm text-stone-400">

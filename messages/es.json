@@ -447,6 +447,18 @@
     "unknownHiker": "Excursionista desconocido"
   },
   "eventCalendar": {
+    "findOrganizer": "Buscar organizador",
+    "favoriteLogin": "Iniciar sesión",
+    "saveEvent": "Guardar evento",
+    "saveOrganizer": "Guardar organizador",
+    "removeFavorite": "Quitar de favoritos",
+    "filters": "Filtros",
+    "reset": "Restablecer",
+    "from": "Desde",
+    "to": "Hasta",
+    "favorites": "Favoritos",
+    "favoriteError": "Error al cargar o guardar favoritos.",
+    "period": "Periodo",
     "loadMoreEvents": "Cargar más eventos",
     "monthProgress": "Se muestran {shown, number} de {total, number} eventos",
     "loadMoreMonthEvents": "Cargar más",

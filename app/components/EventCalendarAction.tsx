@@ -1,6 +1,7 @@
 'use client'
 
-import { CalendarDays } from 'lucide-react'
+import Link from '@/i18n/prototype/LocalizedLink'
+import { CalendarDays, CalendarPlus, CalendarCheck } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { addCalendarEvent, loadSavedCalendarEvents, personalCalendarChanged, removeCalendarEvent } from '../lib/personal-event-calendar'
@@ -108,16 +109,43 @@ export function useEventCalendar() {
   return calendar
 }
 
-export default function EventCalendarAction({ eventId, allowRemove = true }: {
+export default function EventCalendarAction({ eventId, allowRemove = true, explorer }: {
   eventId: number
   allowRemove?: boolean
+  explorer?: { title: string; login: string; className: string }
 }) {
   const { userId, saved, ready, pending, errors, toggle, labels } = useEventCalendar()
-  if (!userId) return null
-
   const isSaved = saved.has(eventId)
   const busy = pending.has(eventId)
   const label = !ready || busy ? labels.loading : isSaved ? labels.saved : labels.add
+  if (explorer) {
+    const Icon = isSaved ? CalendarCheck : CalendarPlus
+    const text = [userId ? label : labels.add, explorer.title, !userId && explorer.login].filter(Boolean).join(' · ')
+    if (!userId) return (
+      <Link href="/login" title={text} aria-label={text} className={explorer.className}>
+        <CalendarPlus aria-hidden size={21} />
+      </Link>
+    )
+    const blocked = !ready || busy || (isSaved && !allowRemove)
+    return (
+      <>
+        <button
+          type="button"
+          className={explorer.className}
+          title={text}
+          aria-label={text}
+          aria-pressed={isSaved}
+          aria-disabled={blocked}
+          aria-busy={busy}
+          onClick={() => { if (!blocked) void toggle(eventId, allowRemove) }}
+        >
+          <Icon aria-hidden size={21} />
+        </button>
+        {errors.has(eventId) && <p role="alert" className="text-sm text-rose-200">{labels.error}</p>}
+      </>
+    )
+  }
+  if (!userId) return null
   return (
     <div className="relative z-10 w-fit max-w-full">
       <button
