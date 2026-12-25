@@ -179,14 +179,55 @@ export default function ExplorerMap({
   const { groups, lights } = useMemo(() => {
     const clusters: Cluster[] = []
     const locations = new Map<string, Cluster>()
-    for (const e of events) {
-      if (!e.point) continue
-      const [a, b] = project(e.point)
-      const group = clusters.find((g) => Math.hypot(g.x - a, g.y - b) * z < radius * 2.35)
-      const cluster = group ?? { x: a, y: b, items: [] as EventCardItem[] }
-      if (!group) clusters.push(cluster)
-      cluster.items.push(e)
-      locations.set(a.toFixed(2) + ' ' + b.toFixed(2), cluster)
+    // Keep the existing spacing. Index nearby anchors so a denser catalog
+    // doesn't require comparing every pair of towns during a pinch.
+    const spacing = (radius * 2.35) / z
+    const cells = new Map<string, Cluster[]>()
+    function nearest(x: number, y: number) {
+      const col = Math.floor(x / spacing)
+      const row = Math.floor(y / spacing)
+      let best: Cluster | undefined
+      let distance = spacing ** 2
+      for (let i = col - 1; i <= col + 1; i++) {
+        for (let j = row - 1; j <= row + 1; j++) {
+          const bucket = cells.get(i + ':' + j)
+          if (!bucket) continue
+          for (const group of bucket) {
+            const d = (group.x - x) ** 2 + (group.y - y) ** 2
+            if (d < distance) {
+              distance = d
+              best = group
+            }
+          }
+        }
+      }
+      return best
+    }
+    const sites = new Map<string, { x: number; y: number }>()
+    for (const event of events) {
+      if (!event.point) continue
+      const key = event.point.join(',')
+      if (sites.has(key)) continue
+      const [x, y] = project(event.point)
+      sites.set(key, { x, y })
+      if (nearest(x, y)) continue
+      const group: Cluster = { x, y, items: [] }
+      clusters.push(group)
+      const cell = Math.floor(x / spacing) + ':' + Math.floor(y / spacing)
+      const bucket = cells.get(cell) ?? []
+      bucket.push(group)
+      cells.set(cell, bucket)
+    }
+    // A later anchor can cover a light assigned to an earlier one. Assign
+    // after all anchors exist so tapping that star always includes the site.
+    const bySite = new Map<string, Cluster>()
+    for (const [key, { x, y }] of sites) {
+      const group = nearest(x, y)!
+      bySite.set(key, group)
+      locations.set(x + ' ' + y, group)
+    }
+    for (const event of events) {
+      if (event.point) bySite.get(event.point.join(','))!.items.push(event)
     }
     return { groups: clusters, lights: [...locations] }
   }, [events, z, radius])

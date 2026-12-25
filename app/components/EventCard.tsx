@@ -69,7 +69,7 @@ export default function EventCard({
   const organizer = event.organizer?.name || event.organizerLabel
   const header = (
     <div className="text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19]">
-      {event.km && <LocationBadge event={event} />}
+      {(event.point || event.km) && <LocationBadge event={event} />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-amber-100">
         <time dateTime={event.date || undefined}>
           <span className="sr-only">{t('date')} </span>
@@ -81,7 +81,9 @@ export default function EventCard({
       <Heading className="mt-2 text-pretty break-words text-[1.7rem] leading-[1.12] font-bold tracking-tight text-white sm:text-[1.9rem]">
         {favorites ? (
           <Link href={`/events/${event.slug}`} className={cardStyles.open}>
-            {event.title}
+            {event.title.split(/(\s+)/).map((part, i) =>
+              /\s/.test(part) ? part : <span className={cardStyles.word} key={i}>{part}</span>,
+            )}
           </Link>
         ) : (
           event.title
