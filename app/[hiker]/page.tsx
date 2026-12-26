@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import HotyProfile from '../leaderboard/hoty/Profile'
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import ProfileEventReviewLink from '../components/reviews/ProfileEventReviewLink'
 import { eventReviewSummaries } from '../lib/event-reviews'
@@ -58,7 +60,7 @@ function formatDate(dateText: string | null) {
 
 
 function getEventDisplayName(
-  event: any,
+  event: { title?: string | null } | null | undefined,
   record: {
     custom_title?: string | null
   },
@@ -78,8 +80,9 @@ function getEventDisplayName(
 export const dynamic = 'force-dynamic'
 
 export default async function HikerPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams?: Promise<{ hoty?: string }>
   params: Promise<{ hiker: string }>
 }) {
   const year = getSeasonYear()
@@ -400,6 +403,10 @@ const elevationPerKm =
             />
           </div>
         </section>
+
+        {hikerData.claimed_profile && hikerData.profile_status === 'active' && (
+          <Suspense fallback={null}><HotyProfile id={hikerId} locale={locale} requested={(await searchParams)?.hoty} /></Suspense>
+        )}
 
         {partnerAds.length > 0 && <div className="mb-8"><BrandPlacement ads={partnerAds} label={t('adLabel')} /></div>}
 

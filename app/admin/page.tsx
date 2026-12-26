@@ -1083,6 +1083,7 @@ export default function AdminPage() {
       }
 
       const record = {
+        season_submission_id: submission.id,
         hiker_id: submission.hiker_id,
         is_public: submission.submission_type === 'official_event'
           ? true

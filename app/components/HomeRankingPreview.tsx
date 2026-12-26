@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import {Suspense, type ReactNode} from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatRankingDistance } from '@/i18n/display'
@@ -6,6 +6,15 @@ import { ArrowUpRight } from 'lucide-react'
 import { identities, RankingHeader, RankingLeader, RankingRow, type RankedProfile, type RankingIdentity } from './ChampionshipRanking'
 import { WeeklyRankingPeriod } from './WeeklyRankingMovement'
 import styles from './HomeRankingPreview.module.css'
+
+import { getSeasonYear } from '../lib/season'
+import { firstYear, formatter, standings } from '../leaderboard/hoty/data'
+import {labels} from '../leaderboard/hoty/labels'
+import {guide} from '../leaderboard/hoty/guide'
+import hotyStyles from '../leaderboard/hoty/hoty.module.css'
+import Unit from '../leaderboard/hoty/Unit'
+import Banner from '../leaderboard/hoty/Banner'
+import Empty from '../leaderboard/hoty/Empty'
 
 const fullRankingLabels = {
   de: 'Vollständiges Ranking', en: 'Full ranking', fr: 'Classement complet',
@@ -35,6 +44,7 @@ function Ranking({
   const fullRanking = fullRankingLabels[locale as keyof typeof fullRankingLabels] ?? fullRankingLabels.en
   const { name, href, style } = identities[identity]
   const heading = title ?? name
+  const paired = identity === "all" && !title
   const altitude = identity === 'skyscraper'
   const unit = altitude ? 'hm' : 'km'
   const podium = hikers?.slice(0, 10)
@@ -44,10 +54,11 @@ function Ranking({
     <section className={`${styles.ranking} ${style} ${spotlight ? styles.spotlight : ''}`}
       aria-label={heading} data-home-ranking={title ? undefined : identity}>
       <RankingHeader variant="home" title={heading} fixed={!title}>
-        <Link href={link ?? href} className={styles.more} aria-label={`${fullRanking} · ${heading}`}>
+        {!paired && <Link href={link ?? href} className={styles.more} aria-label={`${fullRanking} · ${heading}`}>
           <span>{fullRanking}</span><ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
+        </Link>}
       </RankingHeader>
+      {paired && <nav><Link href={link ?? href} className={hotyStyles.secondary} aria-label={fullRanking+" · "+heading}>{fullRanking}</Link></nav>}
       {podium?.length ? (
         <div className={styles.rankingBody}>
           {leader && <RankingLeader hiker={leader} score={score(leader.value)} unit={unit} compact={compactLeader} />}
@@ -61,6 +72,38 @@ function Ranking({
       ) : <p className="px-4 py-8 text-sm text-stone-400">{t(hikers ? 'rankingEmpty' : 'rankingUnavailable')}</p>}
     </section>
   )
+}
+
+async function HotyTop({locale,year,current}:{locale:string;year:number;current:number}){
+ const rows=await standings(year)
+ const fmt=formatter(locale)
+ const t=labels(locale)
+ if(!rows)return <p className="p-5">{t.error}</p>
+ if(!rows.length)return <Empty compact locale={locale} year={year} current={current}/>
+ const [leader,...others]=rows.slice(0,10).map(a=>({
+   id:a.id,display_name:a.name??'Hiker '+a.id,country:a.country,rank:a.rank,value:a.points
+ }))
+ return <div className={styles.rankingBody}>
+   <RankingLeader hiker={leader} compact rank={leader.rank} score={<>{fmt(leader.value)}<Unit locale={locale}/></>} />
+   <ol className={styles.rows} start={2}>
+     {others.map(h=><RankingRow key={h.id} hiker={h} rank={h.rank} score={<>{fmt(h.value)}<Unit locale={locale}/></>} />)}
+   </ol>
+ </div>
+}
+
+function TopPair({all}:{all:RankedProfile[]|null}){
+ const locale=useLocale(),current=getSeasonYear(),year=Math.max(firstYear,current)
+ return <div className={styles.topPair} data-top-pair>
+   <section data-home-ranking="hoty" className={styles.ranking+' '+styles.gold} aria-label="Hiker of the Year">
+     <Banner compact year={year}/>
+     <nav>
+       <Link className={hotyStyles.primary} href="/leaderboard/hoty">{fullRankingLabels[locale as keyof typeof fullRankingLabels]??fullRankingLabels.en}</Link>
+       <Link className={hotyStyles.secondary} href="/leaderboard/hoty/info">{guide(locale).how}</Link>
+     </nav>
+     <Suspense fallback={null}><HotyTop locale={locale} current={current} year={year}/></Suspense>
+   </section>
+   <Ranking identity="all" hikers={all} compactLeader/>
+ </div>
 }
 
 export default function HomeRankingPreview({
@@ -95,8 +138,8 @@ export default function HomeRankingPreview({
       </div>
       {variant === 'dashboard' ? (
         <>
-          <div className={styles.dashboardGrid}>
-            <Ranking identity="all" hikers={rankings.all} />
+          <TopPair all={rankings.all}/>
+          <div className={styles.divisionGrid}>
             {divisions}
           </div>
           {seasonalRanking}
@@ -107,7 +150,7 @@ export default function HomeRankingPreview({
         </>
       ) : (
         <>
-          <Ranking identity="all" hikers={rankings.all} spotlight />
+          <TopPair all={rankings.all}/>
           <div className={styles.divisionHeading}><h2>{t('divisions')}</h2></div>
           <div className={styles.divisionGrid}>{divisions}</div>
           {seasonalRanking}

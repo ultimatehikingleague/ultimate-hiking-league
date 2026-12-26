@@ -1,3 +1,7 @@
+import { guide } from './hoty/guide'
+import { getSeasonYear, underReview } from '../lib/season'
+import { firstYear } from './hoty/data'
+import { labels } from './hoty/labels'
 import EventCalendarMessages from '../events/scoped-layout'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -145,6 +149,7 @@ export default async function LeaderboardHubPage() {
             <div className="text-sm font-semibold uppercase tracking-[0.24em] text-stone-300">{t("rankings")}</div>
 
             <h1 className="mt-2 text-4xl font-bold tracking-tight text-white md:text-5xl">{t("rankingHub")}</h1>
+            {underReview(getSeasonYear()-1) && <p className="mt-2 text-amber-200">{getSeasonYear()-1} · {guide(locale).provisional}</p>}
 
             <p className="mt-3 text-sm leading-6 text-stone-300 md:text-base">{t("rankingChoices")}</p>
           </div>
@@ -164,6 +169,12 @@ export default async function LeaderboardHubPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+
+              <Link href="/leaderboard/hoty" className="rounded border-l-4 border-amber-300 bg-gradient-to-br from-stone-800 to-black p-6 transition hover:brightness-125 active:brightness-95">
+                <span className="text-xs font-bold tracking-widest text-amber-200">HOTY · {Math.max(firstYear,getSeasonYear())}</span>
+                <h3 lang="en" translate="no" className="mt-4 text-2xl font-black uppercase italic">Hiker of the Year</h3>
+                <p className="mt-2 text-sm text-stone-300">{labels(locale).summary}</p>
+              </Link>
             {rankingCards.map((card) => (
               <Link
                 key={card.href}

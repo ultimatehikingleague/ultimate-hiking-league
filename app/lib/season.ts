@@ -13,3 +13,9 @@ export function getSeasonYear(now = new Date()) {
 export function nextSeasonStart(year: number) {
   return Date.parse(`${year + 1}-01-01T00:00:00+01:00`)
 }
+
+// January in Berlin is always CET. The next season runs independently.
+export function underReview(year: number, now = new Date()) {
+  const start = nextSeasonStart(year)
+  return now.getTime() >= start && now.getTime() < start + 7 * 86400000
+}
