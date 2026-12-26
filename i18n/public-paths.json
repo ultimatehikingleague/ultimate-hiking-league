@@ -8,6 +8,8 @@
   "/leaderboard",
   "/leaderboard/country",
   "/leaderboard/overall",
+  "/leaderboard/hoty",
+  "/leaderboard/hoty/info",
   "/leaderboard/event-reviews",
   "/leaderboard/organizer-reviews",
   "/division",

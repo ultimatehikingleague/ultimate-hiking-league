@@ -1,4 +1,7 @@
-import { useTranslations } from 'next-intl'
+import hotyStyles from '../leaderboard/hoty/hoty.module.css'
+import {guide} from '../leaderboard/hoty/guide'
+import {labels} from '../leaderboard/hoty/labels'
+import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import BrandHeader from '../components/BrandHeader'
 
@@ -33,6 +36,8 @@ function RuleList({ items }: { items: React.ReactNode[] }) {
 }
 
 export default function RulesPage() {
+  const locale=useLocale()
+  const g=guide(locale), hoty=labels(locale)
   const t = useTranslations('leagueRules')
   const ui = useTranslations('ui')
   return (
@@ -91,7 +96,9 @@ export default function RulesPage() {
               items={[
                 <>{t('calendarYear')}</>,
                 <>{t('seasonStart')}</>,
-                <>{t('seasonEnd')}</>,
+                <>{g.cutoff}</>,
+                <>{g.late}</>,
+                <>{g.end}</>,
                 <>{t('seasonReset')}</>,
                 <>{t('seasonArchives')}</>,
               ]}
@@ -313,6 +320,17 @@ export default function RulesPage() {
                 <>{t('fairnessGoal')}</>,
               ]}
             />
+          </Section>
+          <Section title="15. Hiker of the Year (HOTY)">
+            <p>{g.eligibility}</p>
+            <RuleList items={[
+              <>{hoty.distance} · 50 {hoty.points}</>,
+              <>{hoty.speed} · 25 {hoty.points}</>,
+              <>{hoty.ascent} · 25 {hoty.points}</>,
+            ]}/>
+            <p>{g.twelve}</p>
+            <p>{hoty.description}</p>
+            <Link href="/leaderboard/hoty/info" className={hotyStyles.primary}>{g.how}</Link>
           </Section>
         </div>
       </section>

@@ -418,3 +418,20 @@
 .leader[data-own-ranking] {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 68%, transparent), inset 3px 0 var(--signal);
 }
+
+.topPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:19px}
+.topPair>section{min-width:0;border-radius:5px;display:grid;grid-row:span 3;grid-template-rows:subgrid;background-color:#0d0e10}
+.topPair nav{display:flex;align-items:stretch;justify-content:center;padding:12px;gap:8px;background:#111214}
+.topPair nav a{font-size:13px;padding:9px 12px}
+.topPair .rankingHead{aspect-ratio:3/1;min-height:0;width:100%;justify-content:center}
+.topPair .rankingHead h3{font-size:clamp(1.7rem,3vw,2.4rem);max-width:90%;font-style:italic}
+.topPair .rankingBody{align-self:start}
+.topPair .name,.topPair .leaderName,.topPair .name span{overflow-wrap:normal;word-break:normal;hyphens:none}
+.topPair .name>span:last-child,.topPair .leaderName{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.topPair .name{font-size:.92rem;line-height:1.28}
+.topPair .row{min-height:54px}
+.topPair .score{font-size:1.02rem}
+.topPair [data-home-ranking=hoty] .score,.topPair [data-home-ranking=hoty] .leaderScore{white-space:nowrap;color:#ffda87}
+.topPair [data-home-ranking=hoty] .leaderScore small{font-size:.5em}
+@media(max-width:899px){.topPair{grid-template-columns:minmax(0,1fr);gap:20px}.topPair>section{display:block}}
+@media(max-width:480px){.topPair .row{gap:6px}.topPair .name{font-size:.85rem}.topPair .score{font-size:.9rem}.topPair nav a{flex:auto;font-size:12px;padding:8px}}
