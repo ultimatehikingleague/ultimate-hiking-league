@@ -10,9 +10,12 @@ import EventEntry from './components/EventEntry'
 import Nav from './components/Nav'
 import HomeRankingPreview, { type HomePreview } from './components/HomeRankingPreview'
 import previewStyles from './components/HomeRankingPreview.module.css'
-import EventCard from './components/EventCard'
+import EventCalendarScope from './components/EventCalendarScope'
+import UpcomingEventCards from './components/UpcomingEventCards'
+import { calendarToday } from './lib/event-calendar-date'
+import { selectHomeEvents } from './lib/home-events'
 import { weeklyMovement } from './lib/weekly-ranking'
-import { getCalendarPhotos } from './lib/event-calendar-photos'
+import { eventCardMedia } from './lib/event-card-media'
 import { formatDistanceKm } from './lib/activity/display'
 import HomeRegistrationCta from './components/HomeRegistrationCta'
 import SeasonRefresh from './components/SeasonRefresh'
@@ -42,24 +45,16 @@ type HomeEventItem = {
   event_distances?: { label: string | null; distance_km: number | null }[] | null
 }
 
-async function fetchUpcomingHomeEvents(preview: HomePreview | null): Promise<HomeEventItem[]> {
-  const today = new Date().toISOString().slice(0, 10)
-
-  const { data, error } = await supabase
+async function fetchUpcomingHomeEvents() {
+  const today = calendarToday()
+  return selectHomeEvents<HomeEventItem>(today, (from, to) => supabase
     .from('events_master')
-    .select(preview
-      ? 'id, slug, title, country, event_date, is_featured, city, country_code, brand, event_distances(label, distance_km)'
-      : 'id, slug, title, country, event_date, is_featured')
+    .select('id, slug, title, country, event_date, is_featured, city, country_code, brand, event_distances(label, distance_km)')
     .gte('event_date', today)
-    .order('event_date', { ascending: true })
-    .limit(preview === 'championship' ? 6 : 5)
-    .returns<HomeEventItem[]>()
-
-  if (error || !data) {
-    return []
-  }
-
-  return data
+    .order('event_date')
+    .order('id')
+    .range(from, to)
+    .returns<HomeEventItem[]>())
 }
 
 export const dynamic = 'force-dynamic'
@@ -233,7 +228,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
     rankingResult('Active hikers', activeHikers),
     useSeason ? rankingResult('Season', seasonRows) : undefined,
     rankingResult('Skyscraper', fetchSkyscraperRanking(year, activeHikers, seasonRows)),
-    fetchUpcomingHomeEvents(preview),
+    fetchUpcomingHomeEvents(),
     getPartnerAds('home'),
     latestEventReviews(),
   ])
@@ -254,7 +249,37 @@ export default async function Home({ searchParams }: HomeProps = {}) {
       hikers={hikers && distanceRows(rankDistance(hikers))}
     />
   )
-  const previewPhotos = preview ? await getCalendarPhotos(homeEvents.map(event => event.slug)) : null
+  const media = await eventCardMedia(homeEvents)
+  const upcoming = (
+    <div className={previewStyles.events}>
+      <div className={previewStyles.eventHeading}>
+        <h2>{t('upcomingEvents')}</h2>
+        <EventEntry><span lang="en" translate="no">Event Explorer</span></EventEntry>
+      </div>
+      {homeEvents.length ? (
+        <HomeCalendarMessages><EventCalendarScope>
+          <div className={previewStyles.eventGrid}>
+            <UpcomingEventCards events={homeEvents.map(event => ({
+                id: event.id,
+                slug: event.slug,
+                title: event.title?.trim() || event.city || t('untitledEvent'),
+                city: event.city ?? '—',
+                country: event.country ?? '—',
+                countryCode: event.country_code ?? '',
+                date: event.event_date ?? '',
+                brand: event.brand ?? '',
+                special: event.is_featured ? t('featured') : undefined,
+                distances: (event.event_distances ?? []).slice()
+                  .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
+                  .map(distance => distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`),
+                km: (event.event_distances ?? []).flatMap(d => d.distance_km == null ? [] : [d.distance_km]),
+                ...media.get(event.id),
+              }))} />
+          </div>
+        </EventCalendarScope></HomeCalendarMessages>
+      ) : <p className="text-sm text-stone-400">{t('noUpcomingEvents')}</p>}
+    </div>
+  )
   const middleAds = partnerAds.filter(ad => ad.booking_type === 'brand_partner' && ad.package_code === 'A')
   const topAds = partnerAds.filter(ad => ad.booking_type !== 'brand_partner' || ad.package_code !== 'A')
 
@@ -446,36 +471,10 @@ export default async function Home({ searchParams }: HomeProps = {}) {
               hikers: hikers && season ? distanceRows(rankDistance(hikers, season)) : null,
             } : undefined}
             events={(
-              <div className={previewStyles.events}>
-                <div className={previewStyles.eventHeading}>
-                  <h2>{t('upcomingEvents')}</h2>
-                  <EventEntry>{t('allEvents')} <span aria-hidden="true">↗</span></EventEntry>
-                </div>
-                {homeEvents.length ? (
-                  <HomeCalendarMessages>
-                    <div className={previewStyles.eventGrid}>
-                      {homeEvents.map(event => (
-                        <EventCard key={event.id} stretchedLink event={{
-                          id: event.id,
-                          slug: event.slug,
-                          title: event.title?.trim() || event.city || t('untitledEvent'),
-                          city: event.city ?? '—',
-                          country: event.country ?? '—',
-                          countryCode: event.country_code ?? '',
-                          date: event.event_date ?? '',
-                          brand: event.brand ?? '',
-                          special: event.is_featured ? t('featured') : undefined,
-                          distances: (event.event_distances ?? []).slice()
-                            .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
-                            .map(distance => distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`),
-                          photo: previewPhotos?.get(event.slug),
-                        }} />
-                      ))}
-                    </div>
-                  </HomeCalendarMessages>
-                ) : <p className="text-sm text-stone-400">{t('noUpcomingEvents')}</p>}
+              <>
+                {upcoming}
                 <LatestEventReviews rows={reviews} locale={locale} />
-              </div>
+              </>
             )}
           />
         ) : <>
@@ -531,55 +530,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
           {useSeason && allTimeCard}
 
           <div className="grid min-w-0 gap-6">
-            <div className="rounded-[2rem] border border-white/10 bg-gradient-to-b from-[#26231f] to-[#1c1a17] p-6 shadow-xl shadow-black/20 backdrop-blur-sm">
-              <div className="mb-5">
-                <h3 className="text-xl font-bold text-white">{t("upcomingEvents")}</h3>
-                <p className="mt-1 text-sm text-stone-400">{t("upcomingDescription")}</p>
-              </div>
-
-              <div className="space-y-3">
-                {homeEvents.length > 0 ? (
-                  homeEvents.map((event) => (
-                    <Link
-                      key={event.id}
-                      href={`/events/${event.slug}`}
-                      className={`block rounded-2xl px-4 py-4 transition ${
-                        event.is_featured
-                          ? 'border border-amber-400/25 bg-amber-400/10 hover:border-amber-300/40 hover:bg-amber-400/15'
-                          : 'border border-white/8 bg-black/10 hover:border-white/15 hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="text-sm font-semibold text-white">
-                          {event.title ?? t('untitledEvent')}
-                        </div>
-
-                        {event.is_featured && (
-                          <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-200">{t("featured")}</span>
-                        )}
-                      </div>
-                      <div className="text-xs text-stone-400">
-                        {event.event_date
-                          ? new Date(event.event_date).toLocaleDateString(locale, {
-                              day: '2-digit',
-                              month: 'long',
-                            })
-                          : t("datePending")}
-                        {event.country ? ` · ${event.country}` : ''}
-                      </div>
-                    </Link>
-                  ))
-                ) : (
-                  <div className="rounded-2xl border border-white/8 bg-black/10 px-4 py-4 text-sm text-stone-400">{t("noUpcomingEvents")}</div>
-                )}
-              </div>
-
-              <div className="mt-6">
-                <EventEntry
-                  className="inline-block rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:-translate-y-0.5 hover:bg-white"
-                >{t("allEvents")}</EventEntry>
-              </div>
-            </div>
+            {upcoming}
             <LatestEventReviews rows={reviews} locale={locale} />
           </div>
         </section>

@@ -6,17 +6,17 @@ import { useEffect, useState } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
 import {
   Clock3,
-  ExternalLink,
+  CalendarCheck,
   Plus,
-  Trash2,
 } from 'lucide-react'
 import { readEventPages } from '../../lib/event-query-pages'
 import { supabase } from '../../lib/supabase'
 import { removeCalendarEvent } from '../../lib/personal-event-calendar'
 import RecordSubmissionForm from '../../components/RecordSubmissionForm'
 import EventCard from '../../components/EventCard'
-import { getCalendarPhotos } from '../../lib/event-calendar-photos'
-import type { CalendarPhoto } from '../../lib/event-calendar-preview-photos'
+import { eventCardMedia, type CardMedia } from '../../lib/event-card-media'
+import { EventHeart, eventIcon } from '../../components/UpcomingEventCards'
+import { useEventFavorites } from '../../components/useEventFavorites'
 
 
 type CalendarEvent = {
@@ -85,7 +85,10 @@ export default function PersonalCalendarPage() {
 
 
 const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([])
-const [photos, setPhotos] = useState(new Map<string, CalendarPhoto>())
+const [media, setMedia] = useState(new Map<number, CardMedia>())
+const [userId, setUserId] = useState<string | null>(null)
+const favorites = useEventFavorites(userId)
+const messages = useTranslations('eventCalendar')
 const [loading, setLoading] = useState(true)
 const [hikerId, setHikerId] = useState<number | null>(null)
 const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
@@ -101,6 +104,7 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
         return
         }
 
+        setUserId(session.user.id)
         const { data: hikerData, error: hikerError } = await supabase
         .from('hikers')
         .select('id')
@@ -151,12 +155,10 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
 
                 setCalendarEvents(sortedData)
                 setLoading(false)
-                const slugs = [...new Set(sortedData.filter(isVisibleCalendarEvent).flatMap(({ event }) =>
-                    event?.slug ? [event.slug] : []
-                ))]
-                void getCalendarPhotos(slugs).then(setPhotos).catch(() => {
-                    // A missing image leaves the existing dark card available.
-                })
+                const visible = sortedData.filter(isVisibleCalendarEvent).flatMap(({ event }) =>
+                    event?.slug ? [{ id: event.id, slug: event.slug }] : []
+                )
+                void eventCardMedia(visible).then(setMedia).catch(console.error)
             }
 
     loadCalendarEvents()
@@ -245,6 +247,7 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
                         </p>
                         </div>
 
+                        {favorites.failed && <p role="alert">{messages('favoriteError')}</p>}
                         {loading ? (
                         <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 md:p-8">
                             <div className="text-sm text-stone-400">
@@ -275,7 +278,8 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
                                                 brand: event?.brand ?? '—',
                                                 date: event?.event_date ?? '',
                                                 distances: distances?.length ? distances : ['—'],
-                                                photo: event?.slug ? photos.get(event.slug) : undefined,
+                                                km: event?.event_distances?.flatMap(d => d.distance_km == null ? [] : [d.distance_km]) ?? [],
+                                                ...media.get(item.event_master_id),
                                             }}
                                             aside={
                                                 <div className="flex flex-col items-start gap-3 sm:items-end">
@@ -284,7 +288,7 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
                                                         <p className="text-base font-bold">{getEventCountdown(event?.event_date ?? null, t)}</p>
                                                     </div>
                                                     <div>
-                                                        <p className="mb-1.5 text-sm font-medium text-stone-200 sm:text-right">{t('yourStatus')}</p>
+                                                        <p className="mb-1.5 text-sm font-medium text-white sm:text-right text-shadow-[0_1px_3px_#181a19,0_0_8px_#181a19]">{t('yourStatus')}</p>
                                                         <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-white/15 bg-[#181a19]/95 p-1">
                                                             <button
                                                                 type="button"
@@ -306,48 +310,34 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
                                                     </div>
                                                 </div>
                                             }
-                                            actions={
-                                                <div className="mt-auto grid justify-items-start gap-2 sm:flex sm:flex-wrap sm:items-center">
-                                                    {event?.slug ? (
-                                                    <Link
-                                                        href={`/events/${event.slug}`}
-                                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                                                    >
-                                                        <ExternalLink className="size-4 shrink-0" />
-                                                        {t('viewEvent')}
-                                                    </Link>
-                                                    ) : null}
-
-                                                    {hikerId ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => {
-                                                            setSubmissionEventId(
-                                                                submissionEventId === item.event_master_id
-                                                                ? null
-                                                                : item.event_master_id
-                                                            )
-                                                            }}
-                                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-[#181a19]/90 px-4 py-2 text-sm font-semibold text-stone-100 hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                                                        >
-                                                            <Plus className="size-4 shrink-0" />
-                                                            {submissionEventId === item.event_master_id
-                                                            ? t('closeForm')
-                                                            : t('addAHike')}
-                                                        </button>
-                                                        ) : null}
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeEventFromCalendar(item.id)}
-                                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#181a19]/80 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-950/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-200"
-                                                    >
-                                                        <Trash2 className="size-4 shrink-0" />
-                                                        {t('removeFromMyCalendar')}
-                                                    </button>
-                                                </div>
-                                            }
-                                        />
+                                            favorites={<EventHeart userId={userId} favorites={favorites}
+                                                id={item.event_master_id} title={event?.title || '—'} date={event?.event_date || ''} />}
+                                        >
+                                            <button type="button" className={eventIcon} aria-pressed="true"
+                                                title={t('removeFromMyCalendar')}
+                                                aria-label={t('removeFromMyCalendar') + ' · ' + (event?.title || '')}
+                                                onClick={() => removeEventFromCalendar(item.id)}>
+                                                <CalendarCheck size={21} aria-hidden />
+                                            </button>
+                                            {hikerId ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                    setSubmissionEventId(
+                                                        submissionEventId === item.event_master_id
+                                                        ? null
+                                                        : item.event_master_id
+                                                    )
+                                                    }}
+                                                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-[#181a19]/90 px-4 py-2 text-sm font-semibold text-stone-100 hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                                >
+                                                    <Plus className="size-4 shrink-0" />
+                                                    {submissionEventId === item.event_master_id
+                                                    ? t('closeForm')
+                                                    : t('addAHike')}
+                                                </button>
+                                                ) : null}
+                                        </EventCard>
                                         {submissionEventId === item.event_master_id && hikerId ? (
                                             <div className="mt-4">
                                                 <RecordSubmissionForm

@@ -250,11 +250,27 @@
 .shops { margin-top: 19px; }
 .shops img { max-width: 109px; }
 .events { display: grid; min-width: 0; gap: 18px; }
-.eventHeading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.eventHeading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .eventHeading h2 { font-size: clamp(1.7rem, 3.2vw, 3.3rem); font-weight: 800; letter-spacing: -.065em; line-height: 1; }
-.eventHeading a { font-size: .83rem; color: #e7ddd4; }
-.eventHeading a:hover { text-decoration: underline; }
+.eventHeading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: linear-gradient(#292a2c,#141517) padding-box,
+    linear-gradient(135deg,#82755e,#d5c6a9 30%,#504b43 72%,#958568) border-box;
+  color: #fff;
+  font-size: .93rem;
+  font-weight: 750;
+  transition: filter .16s, transform .16s;
+}
+.eventHeading a:hover { filter: brightness(1.2); }
+.eventHeading a:active { transform: scale(.97); }
 .eventGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.eventGrid article { container-type: inline-size; }
+.eventGrid article h3 { font-size: clamp(1.1rem, 8cqi, 1.9rem); }
 .championship .eventGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 970px) {
   .eventGrid { grid-template-columns: 1fr; }
