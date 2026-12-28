@@ -594,7 +594,7 @@ if (isOfficialEvent) {
     onClick={() => setIsOfficialEvent(true)}
     className={`rounded-xl px-4 py-2 text-sm ${
       isOfficialEvent
-        ? 'bg-white text-black'
+        ? 'uhl-selected'
         : 'bg-white/10 text-white'
     }`}
   >
@@ -606,7 +606,7 @@ if (isOfficialEvent) {
     onClick={() => setIsOfficialEvent(false)}
     className={`rounded-xl px-4 py-2 text-sm ${
       !isOfficialEvent
-        ? 'bg-white text-black'
+        ? 'uhl-selected'
         : 'bg-white/10 text-white'
     }`}
   >

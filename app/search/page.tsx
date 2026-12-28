@@ -112,12 +112,6 @@ export default async function SearchPage({
   return (
     <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
       <div className="mx-auto max-w-5xl">
-        <Link
-          href="/"
-          className="mb-6 inline-block text-sm text-stone-400 transition hover:text-white"
-        >
-          {t('back')}
-        </Link>
 
         <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-xl shadow-black/10">
           <div className="mb-6">
@@ -140,7 +134,7 @@ export default async function SearchPage({
               />
               <button
                 type="submit"
-                className="rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:bg-white"
+                className="rounded-2xl uhl-action uhl-primary"
               >
                 {ui('searchSubmit')}
               </button>

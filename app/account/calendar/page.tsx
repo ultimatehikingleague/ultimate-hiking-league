@@ -211,23 +211,17 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
                                 rowGap: '8px',
                             }}
                             >
-                            <Link
-                                href="/"
-                                className="text-sm text-stone-400 transition hover:text-white"
-                            >
-                                {t('backToTheHomepage')}
-                            </Link>
 
                             <Link
                                 href="/account"
-                                className="text-sm text-stone-400 transition hover:text-white"
+                                className="uhl-action"
                             >
                                 {t('goToMyProfile')}
                             </Link>
 
                             <Link
                                 href="/events"
-                                className="text-sm text-stone-400 transition hover:text-white"
+                                className="uhl-action"
                             >
                                 {t('exploreEvents')}
                             </Link>

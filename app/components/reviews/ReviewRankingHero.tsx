@@ -1,28 +1,39 @@
-import BrandHeader from '../BrandHeader'
-import Link from '@/i18n/prototype/LocalizedLink'
-import { getTranslations } from 'next-intl/server'
-import LeaderboardSubnav from '../LeaderboardSubnav'
-import { reviewCopy } from '@/app/lib/review-copy'
+import Image from 'next/image'
 import type { ReactNode } from 'react'
 
-export default async function ReviewRankingHero({ locale, title, adaptiveTitle = false, children }: { locale: string; title: string; adaptiveTitle?: boolean; children?: ReactNode }) {
-  const t = await getTranslations('ui')
-  const copy = reviewCopy(locale)
-  return <section className="relative overflow-hidden border-b border-white/10 bg-cover bg-center"
-    style={{backgroundImage:"linear-gradient(to bottom, rgba(20,19,18,0.28), rgba(20,19,18,0.82)), url('/leaderboard-hero.png')"}}>
-    <div className="mx-auto max-w-6xl px-6 py-12 md:px-10 md:py-16">
-      <BrandHeader />
-      <Link href="/leaderboard" className="text-sm text-stone-300 hover:text-white">{t('rankings')}</Link>
-      <div className="mt-6 @container max-w-3xl space-y-4 rounded-[2rem] border border-white/10 bg-black/25 p-6 shadow-2xl shadow-black/20 backdrop-blur-sm md:p-8">
-        <h1 lang={locale} className={`font-bold tracking-tight text-white ${adaptiveTitle
-          ? 'hyphens-auto text-[clamp(1.125rem,8cqi,2.25rem)] leading-tight md:text-[min(3rem,8cqi)] md:leading-none'
-          : 'break-words text-4xl md:text-5xl'}`}>{title}</h1>
-        {children}
-        <LeaderboardSubnav label={copy.rankings} links={[
-          { href: '/leaderboard/event-reviews', label: copy.events },
-          { href: '/leaderboard/organizer-reviews', label: copy.organizers },
-        ]} />
+export default function ReviewRankingHero({
+  locale,
+  title,
+  children,
+}: {
+  locale: string
+  title: string
+  children?: ReactNode
+}) {
+  return (
+    <section
+      className="border-y border-white/10 bg-cover bg-center"
+      style={{
+        backgroundImage:
+          "linear-gradient(100deg,#111211f5 4%,#11121190 67%,#11121122),linear-gradient(0deg,#11121198,transparent),url('/leaderboard-hero.png')",
+      }}
+    >
+      <div className="mx-auto max-w-5xl px-5 py-9 md:px-10 md:py-14">
+        <div
+          translate="no"
+          className="flex items-center gap-3 text-[10px] font-semibold tracking-[.19em] text-stone-300 md:text-xs"
+        >
+          <Image src="/ultimate-logo-transparent-weiss.png" alt="" width={38} height={38} />
+          ULTIMATE HIKING LEAGUE
+        </div>
+        <h1
+          lang={locale}
+          className="mt-4 max-w-3xl text-balance text-[clamp(1.35rem,6.6vw,3rem)] leading-tight font-bold tracking-tight text-white [overflow-wrap:break-word]"
+        >
+          {title}
+        </h1>
+        {children && <div className="mt-5">{children}</div>}
       </div>
-    </div>
-  </section>
+    </section>
+  )
 }

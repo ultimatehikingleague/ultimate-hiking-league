@@ -66,14 +66,14 @@ export default function ReviewPanel({ locale, event, organizer, summary, initial
     {summary && <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ReviewBadge {...summary} locale={locale} />
-        <Link className="text-amber-200 underline" href={`/organizers/${summary.organizer_slug}`}>{summary.organizer_name}</Link>
+        <Link className="uhl-action" href={`/organizers/${summary.organizer_slug}`}>{summary.organizer_name}</Link>
       </div>
       {!!summary.review_count && <dl className="space-y-3 rounded-2xl border border-white/10 bg-black/15 p-4">
         {reviewCategories.slice(0,6).map((category,index) => {
           const value = Number(summary.category_scores?.[index] ?? 0)
           return <div key={category} className="grid grid-cols-[minmax(0,1fr)_minmax(2rem,1fr)_3.5rem] items-center gap-2 text-sm sm:gap-4">
             <dt className="break-words">{copy[category]}</dt>
-            <dd aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-amber-300" style={{width:`${value*20}%`}} /></dd>
+            <dd aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-gradient-to-r from-[#ad8650] to-[#f4d395]" style={{width:`${value*20}%`}} /></dd>
             <dd className="text-end tabular-nums text-amber-300">{Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(value)}/5</dd>
           </div>
         })}
@@ -83,9 +83,9 @@ export default function ReviewPanel({ locale, event, organizer, summary, initial
     {!rows.length && !error && <p className="text-sm text-stone-300">{copy.empty}</p>}
     <ReviewEntries rows={rows} organizer={Boolean(organizer)} locale={locale} />
     <div className="flex flex-wrap items-center gap-4">
-      {paginated && <Link href={reviewsHref()} className="text-sm text-stone-300 underline">↶ {copy.reviews}</Link>}
+      {paginated && <Link href={reviewsHref()} className="uhl-action">{copy.reviews}</Link>}
       {rows.length === 20 && <Link href={reviewsHref(rows.at(-1)?.id)}
-        className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2">{copy.more}</Link>}
+        className="uhl-action">{copy.more}</Link>}
     </div>
     <GuestReviewInvite locale={locale} />
   </div>

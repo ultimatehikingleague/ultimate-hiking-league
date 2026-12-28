@@ -350,7 +350,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
                   sizes="(min-width: 768px) 210px, 170px"
                   className="h-auto w-[170px] max-w-full drop-shadow-[0_8px_24px_rgba(0,229,213,0.16)] transition-[filter] duration-300 group-hover:drop-shadow-[0_8px_32px_rgba(0,229,213,0.32)] md:w-[210px]"
                 />
-                <span className="mt-2 text-sm font-semibold tracking-wide text-cyan-200 transition-colors group-hover:text-white">{t("toStore")}{' '}<span aria-hidden="true">→</span></span>
+                <span className="mt-2 uhl-action uhl-store">{t("toStore")}</span>
               </Link>
               <HomeMilestoneMessages>
                 <HomeMilestoneShop />
@@ -470,12 +470,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
               year,
               hikers: hikers && season ? distanceRows(rankDistance(hikers, season)) : null,
             } : undefined}
-            events={(
-              <>
-                {upcoming}
-                <LatestEventReviews rows={reviews} locale={locale} />
-              </>
-            )}
+            events={upcoming}
           />
         ) : <>
         <section className="mb-12 rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-6 shadow-2xl shadow-black/20 backdrop-blur-sm">
@@ -531,10 +526,10 @@ export default async function Home({ searchParams }: HomeProps = {}) {
 
           <div className="grid min-w-0 gap-6">
             {upcoming}
-            <LatestEventReviews rows={reviews} locale={locale} />
           </div>
         </section>
         </>}
+        <LatestEventReviews rows={reviews} locale={locale} />
       </div>
     </main>
   )

@@ -1,3 +1,4 @@
+import BackToHomeButton from './components/BackToHomeButton'
 import MemberNotifications from './components/MemberNotifications'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
@@ -72,6 +73,7 @@ export default async function RootLayout({
           {admin ? (
             <LanguagePreference manual={manual} contextual={contextual} browser={browser}>
               <div className="flex min-h-screen flex-col">
+                <header className="uhl-sitebar"><BackToHomeButton /></header>
                 <main className="flex-1">{children}</main>
                 <CookieConsentBanner />
                 <SiteFooter />

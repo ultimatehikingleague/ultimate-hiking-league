@@ -1370,12 +1370,6 @@ export default function AdminPage() {
       <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
         <div className="mx-auto max-w-6xl">
           <ProfileBrandBar />
-          <Link
-            href="/"
-            className="text-sm text-stone-400 transition hover:text-white"
-          >
-            ← Zurück zur Startseite
-          </Link>
 
           <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 shadow-xl shadow-black/10">
             <h1 className="text-2xl font-bold text-white">Kein Zugriff</h1>
@@ -1393,12 +1387,6 @@ export default function AdminPage() {
       <div className="mx-auto max-w-6xl">
         <ProfileBrandBar />
 
-        <Link
-          href="/"
-          className="text-sm text-stone-400 transition hover:text-white"
-        >
-          ← Zurück zur Startseite
-        </Link>
 
         <DashboardEvents />
         <GarminMonitoring />
@@ -1426,21 +1414,18 @@ export default function AdminPage() {
                 href="/admin/events"
                 className="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 transition hover:bg-white/10"
               >
-                <span className="text-lg">↗</span>
                 Veranstaltungen verwalten
               </Link>
               <Link
                 href="/admin/partners"
                 className="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 transition hover:bg-white/10"
               >
-                <span className="text-lg">↗</span>
                 Partner & Werbung
               </Link>
               <Link
                 href="/admin/shop"
                 className="inline-flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-6 py-4 text-sm font-semibold text-emerald-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/20"
               >
-                <span className="text-lg">↗</span>
                 ULTIMATE Outdoor Store verwalten
               </Link>
               {(
@@ -1448,7 +1433,6 @@ export default function AdminPage() {
                 href="/admin/milestone-shop"
                 className="inline-flex items-center gap-3 rounded-2xl border border-cyan-400/30 bg-cyan-400/10 px-6 py-4 text-sm font-semibold text-cyan-200 transition hover:border-cyan-400/50 hover:bg-cyan-400/20"
               >
-                <span className="text-lg">↗</span>
                 Milestone-Shop verwalten
               </Link>
               )}

@@ -23,10 +23,10 @@ export default function HomeRegistrationCta() {
   return (
     <Link
       href="/login?mode=register"
-      className="mt-4 inline-flex min-h-13 max-w-full items-center justify-center rounded-xl bg-white px-5 py-3 text-base font-bold text-stone-950 outline-offset-4 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-white sm:px-7"
+      className="mt-4 inline-flex min-h-13 max-w-full items-center justify-center rounded-xl uhl-action uhl-primary sm:px-7"
       onClick={trackRegistrationCtaClick}
     >
-      <span>{t('homeJoin')}{' '}<span aria-hidden="true">→</span></span>
+      <span>{t('homeJoin')}</span>
     </Link>
   )
 }

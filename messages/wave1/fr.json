@@ -58,7 +58,7 @@
     "grandPrize": "Grand prix",
     "participation": "Participation",
     "freeUntil": "Gratuit · jusqu''au 19 octobre",
-    "viewChallenge": "Voir le défi →",
+    "viewChallenge": "Voir le défi",
     "participants": "Participants",
     "leagueProgress": "La ligue en chiffres",
     "topRankings": "Têtes de classement",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Classement Skyscraper",
     "elevationDescription": "Classement de la ligue par dénivelé positif. Les randonneurs y figurent à partir de 1 500 m de dénivelé positif cumulé.",
     "unknown": "Inconnu",
-    "backArrow": "← Retour",
+    "backArrow": "Retour",
     "rankings": "Classements",
     "rankingHub": "Tous les classements",
     "rankingChoices": "Choisissez un classement pour explorer la ligue par distance, nationalité, dénivelé positif ou résultats d''événements passés.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Trois profils de performance dans la même ligue générale.",
     "divisionHub": "Les divisions",
     "division": "Division",
-    "viewDivision": "Afficher la division →",
+    "viewDivision": "Afficher la division",
     "backToDivisions": "← Retour aux divisions",
     "loadingDivision": "Chargement des classements...",
     "platinumDescription": "Pour les randonneurs ambitieux et très actifs. La priorité est à la régularité et aux progrès constants sur de nombreux kilomètres.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profils et événements",
     "date": "Date",
     "distances": "Distances",
-    "viewEventRanking": "Voir le classement de l’événement →",
+    "viewEventRanking": "Voir le classement de l’événement",
     "months": "Mois",
     "allMonths": "Tous les mois",
     "countries": "Pays",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Règles et utilisation des Milestones"
   },
   "leagueRules": {
-    "back": "← Retour",
+    "back": "Retour",
     "league": "Ligue",
     "title": "Règlement de la ligue",
     "intro": "Un règlement transparent, équitable et facile à comprendre. Voici comment les Records, les divisions, les classements et les saisons sont pris en compte dans l’Ultimate European Hiking League.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "La ligue vise un système d’évaluation équitable, transparent et vérifiable."
   },
   "faq": {
-    "back": "← Retour à l’accueil",
+    "back": "Retour à l’accueil",
     "intro": "Les questions les plus fréquentes sur l’Ultimate European Hiking League.",
     "costQuestion": "La participation est-elle payante ?",
     "costAnswer": "Non. La participation est entièrement gratuite.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Retour à la page d''accueil",
-    "backRankings": "← Retour aux classements",
-    "backEvents": "← Retour aux événements",
+    "backRankings": "Retour aux classements",
+    "backEvents": "Retour aux événements",
     "notFound": "Événement introuvable",
     "notFoundDescription": "Aucune page d’événement n’est encore disponible pour ce lien.",
     "details": "Détails de l''événement",
@@ -524,7 +524,7 @@
     "minLength": "Le nouveau mot de passe doit contenir au moins 6 caractères.",
     "mismatch": "Les mots de passe ne correspondent pas.",
     "updated": "Votre mot de passe a bien été modifié. Vous pouvez maintenant vous reconnecter.",
-    "backArrow": "← Retour à la connexion",
+    "backArrow": "Retour à la connexion",
     "title": "Réinitialiser le mot de passe",
     "intro": "Choisissez un nouveau mot de passe pour votre compte de la ligue.",
     "newPassword": "Nouveau mot de passe",
@@ -536,7 +536,7 @@
     "providerError": "Erreur : {message}"
   },
   "publicProfile": {
-    "back": "← Retour aux classements",
+    "back": "Retour aux classements",
     "notFound": "Randonneur introuvable",
     "paused": "Votre profil est actuellement désactivé.",
     "pausedDetails": "Votre profil, randonnées et données de classement sont actuellement cachés au public. Vous pouvez encore voir votre propre profil. Un administrateur peut le réactiver si vous voulez apparaître à nouveau dans la ligue.",
@@ -568,7 +568,7 @@
     "dailyForm": "Performances du jour"
   },
   "publicSearch": {
-    "back": "← Retour à la page d''accueil",
+    "back": "Retour à la page d''accueil",
     "title": "Rechercher",
     "intro": "Trouver des profils et des événements",
     "placeholder": "Rechercher un randonneur, un événement, un lieu ou un organisateur…",
@@ -583,7 +583,7 @@
     "noEvents": "Aucun événement trouvé."
   },
   "skyscraper": {
-    "back": "← Retour aux classements",
+    "back": "Retour aux classements",
     "rankings": "Classement",
     "intro": "Classement de la ligue par dénivelé positif. Vous y figurez à partir de",
     "pagination": "50 randonneurs par page. Les résultats de recherche montrent le rang réel de chaque randonneur.",
@@ -616,7 +616,7 @@
     "wait": "Un instant, s’il vous plaît."
   },
   "christmasChallenge": {
-    "back": "← Retour à la page d''accueil",
+    "back": "Retour à la page d''accueil",
     "intro": "Enregistrez le plus de kilomètres vérifiés possible du 20 octobre au 15 décembre. Celui qui couvre le plus de kilomètres à la fin gagne.",
     "period": "Dates",
     "shortDates": "20 oct. – 15 déc.",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Retour à l’aperçu administrateur",
     "opensOn": "Le Milestone Shop ouvre le {date}.",
-    "back": "← Retour au Milestone Shop",
+    "back": "Retour au Milestone Shop",
     "title": "Règles et utilisation des Milestones",
     "intro": "Découvrez le fonctionnement du Milestone Shop et à qui vous adresser pour utiliser une offre.",
     "earning": "Cumuler des Milestones",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "L’Ultimate Hiking League est exploitée par une entreprise établie en Allemagne. Dans la mesure où la loi le permet, le droit allemand s’applique. Les dispositions légales impératives applicables aux utilisateurs dans d’autres pays restent inchangées."
   },
   "purchase": {
-    "back": "← Retour à la boutique",
+    "back": "Retour à la boutique",
     "title": "Commandes, paiement et livraison",
     "withdrawal": "Informations sur la rétractation et formulaire type",
     "body": "Vendeur : Philipp Dobrinski / ULTIMATE, entreprise individuelle, Ansbacher Straße 4a, 91452 Wilhermsdorf, Allemagne. Contact : ultimatehikingleague@gmail.com.\n\nLa langue du contrat est l’allemand. La présentation du produit vous invite à passer commande. Avant le paiement, vous pouvez vérifier et corriger vos informations ainsi que vérifier le montant total. Vous passez commande à l’étape finale entraînant l’obligation de payer chez le prestataire de paiement. Nous acceptons la commande en confirmant la réussite du paiement. Si le total est de 0 €, utilisez le bouton « Commander gratuitement » pour passer commande. Nous l’acceptons à la confirmation de la commande. Vous recevez la confirmation du contrat par e-mail, avec les données de la commande et les informations sur la rétractation. Une fois le paiement confirmé, la facture est également disponible au format PDF sur la page de confirmation de commande. Enregistrez vos documents : l’accès local à la commande est limité dans le temps.\n\nTous les prix sont en EUR. La TVA n’est pas indiquée séparément conformément au § 19 UStG. Les frais de livraison indiqués avant le paiement s’ajoutent au prix du produit. Nous ne vous facturons pas séparément les coûts de production, de service de paiement ou de traitement interne. Le paiement s’effectue à la commande par PayPal ou par carte de crédit ou de débit. Nous livrons à l’adresse confirmée en Allemagne, en Autriche ou en Suisse. Le délai estimé de production et de livraison indiqué pour le mode d’expédition choisi court à compter de la confirmation du paiement. Les droits légaux en cas de défaut s’appliquent.\n\nLe calendrier de randonnée standard est imprimé après la commande, mais il n’est pas personnalisé selon les indications du client. Le droit de rétractation reste applicable. Adressez les retours à l’adresse du vendeur indiquée ci-dessus et non au site de production."
   },
   "withdrawal": {
-    "back": "← Retour à la boutique",
+    "back": "Retour à la boutique",
     "title": "Rétractation et retour",
     "start": "Se rétracter du contrat",
     "body": "Informations relatives à la rétractation pour les biens\n\nVous avez le droit de vous rétracter de ce contrat sans donner de motif dans un délai de quatorze jours. Ce délai expire quatorze jours après le jour où vous-même, ou un tiers que vous avez désigné autre que le transporteur, prenez physiquement possession du dernier bien.\n\nPour exercer votre droit de rétractation, vous devez nous notifier votre décision de vous rétracter de ce contrat (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Allemagne, e-mail : ultimatehikingleague@gmail.com) au moyen d’une déclaration dénuée d’ambiguïté, par exemple une lettre envoyée par la poste ou un e-mail. Vous pouvez utiliser le modèle de formulaire de rétractation fourni, sans que cela soit obligatoire. Vous pouvez aussi vous rétracter en ligne au moyen du bouton de rétractation sur notre site. Si vous utilisez ce bouton, nous vous envoyons sans délai un accusé de réception par e-mail.\n\nIl suffit, pour respecter le délai de rétractation, d’envoyer votre déclaration avant que le délai n’expire.\n\nEffets de la rétractation\nSi vous vous rétractez de ce contrat, nous vous remboursons tous les paiements reçus de votre part, y compris les frais de livraison, sauf les frais supplémentaires liés au choix d’un mode de livraison autre que la livraison standard la moins chère que nous proposons. Nous procédons au remboursement sans retard injustifié et au plus tard quatorze jours à compter du jour où nous sommes informés de votre rétractation. Nous utilisons le même moyen de paiement que celui de la transaction initiale, sauf accord exprès contraire. Aucun frais ne vous est facturé pour ce remboursement.\n\nNous pouvons différer le remboursement jusqu’à la réception des biens ou jusqu’à ce que vous ayez fourni la preuve de leur expédition, la date retenue étant celle du premier de ces faits.\n\nVous devez renvoyer ou remettre les biens à Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Allemagne, sans retard injustifié et au plus tard quatorze jours à compter du jour où vous nous informez de votre rétractation. Le délai est respecté si vous expédiez les biens avant l’expiration de ce délai de quatorze jours.\n\nVous supportez les frais directs de renvoi des biens.\nVotre responsabilité n’est engagée qu’en cas de dépréciation résultant de manipulations autres que celles nécessaires pour établir la nature, les caractéristiques et le bon fonctionnement des biens.\n\nModèle de formulaire de rétractation\n(Si vous souhaitez vous rétracter du contrat, veuillez remplir et renvoyer ce formulaire.)\nÀ : Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Allemagne, ultimatehikingleague@gmail.com\nJe/nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente des biens suivants : ...\nCommandé(s) le (*) / reçu(s) le (*) : ...\nNom du ou des consommateurs : ...\nAdresse du ou des consommateurs : ...\nSignature du ou des consommateurs (uniquement en cas de notification sur papier) : ...\nDate : ...\n(*) Rayez la mention inutile.\n\nLes droits légaux en cas de défaut restent applicables. Si vous recevez un bien défectueux, veuillez nous contacter. Le vendeur prend en charge les frais nécessaires à la mise en conformité prévue par la loi."

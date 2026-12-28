@@ -22,7 +22,6 @@ import ProfileBrandBar from '../components/ProfileBrandBar'
 import { ProfileRecordMetric, ProfileStatCard, profileOverviewClass, profileStyles } from '../components/ProfilePresentation'
 import RecordSubmissionPanel from '../components/RecordSubmissionPanel'
 import GarminActivityConnect from '../components/GarminActivityConnect'
-import BackToHomeButton from '../components/BackToHomeButton'
 import RecordEditRequestForm from '../components/RecordEditRequestForm'
 import { countryToFlag, normalizeCountryCode } from '../lib/country'
 import RecordVisibilityToggle from '../components/RecordVisibilityToggle'
@@ -754,7 +753,6 @@ export default function AccountPage() {
       <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
       <SeasonRefresh year={year} />
         <div className="mx-auto max-w-xl">
-          <BackToHomeButton label={t('backToTheHomepage')} />
 
           <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 shadow-xl shadow-black/10 backdrop-blur-sm">
             <h1 className="text-2xl font-bold text-white">{t('createProfile')}</h1>
@@ -779,7 +777,7 @@ export default function AccountPage() {
               type="button"
               onClick={handleCreateHiker}
               disabled={creating}
-              className="mt-4 w-full rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:bg-white disabled:opacity-60"
+              className="mt-4 w-full rounded-2xl uhl-action uhl-primary disabled:opacity-60"
             >
               {creating ? t('creating') : t('createProfile')}
             </button>
@@ -815,12 +813,6 @@ export default function AccountPage() {
       <div className="mx-auto max-w-6xl">
         <ProfileBrandBar />
 
-        <Link
-          href="/"
-          className="text-sm text-stone-400 transition hover:text-white"
-        >
-          {t('backToTheHomepage')}
-        </Link>
 
         <section
           data-account-overview

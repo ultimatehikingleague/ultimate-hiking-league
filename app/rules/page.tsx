@@ -54,12 +54,6 @@ export default function RulesPage() {
         <div className="mx-auto max-w-6xl px-6 py-12 md:px-10 md:py-16">
           <BrandHeader />
 
-          <Link
-            href="/"
-            className="inline-block text-sm text-stone-300 transition hover:text-white"
-          >
-            {t('back')}
-          </Link>
 
           <div className="mt-6 max-w-3xl rounded-[2rem] border border-white/10 bg-black/25 p-6 shadow-2xl shadow-black/20 backdrop-blur-sm md:p-8">
             <div className="text-sm font-semibold uppercase tracking-[0.24em] text-stone-300">

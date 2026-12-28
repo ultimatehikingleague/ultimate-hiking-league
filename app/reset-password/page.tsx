@@ -87,7 +87,7 @@ export default function ResetPasswordPage() {
       <div className="mx-auto max-w-xl">
         <Link
           href="/login"
-          className="text-sm text-stone-400 transition hover:text-white"
+          className="uhl-action"
         >
           {t('backArrow')}
         </Link>
@@ -138,7 +138,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:bg-white disabled:opacity-60"
+                className="w-full rounded-2xl uhl-action uhl-primary disabled:opacity-60"
               >
                 {loading ? t('saving') : t('save')}
               </button>

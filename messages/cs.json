@@ -58,7 +58,7 @@
     "grandPrize": "Hlavní cena",
     "participation": "Účast",
     "freeUntil": "Zdarma · do 19. října",
-    "viewChallenge": "Přejít na výzvu →",
+    "viewChallenge": "Přejít na výzvu",
     "participants": "Účastníci",
     "leagueProgress": "Stav ligy",
     "topRankings": "Nejlepší v žebříčcích",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Žebříček převýšení",
     "elevationDescription": "Ligový žebříček podle nastoupaných metrů. Zobrazují se výsledky od 1 500 metrů převýšení.",
     "unknown": "Neznámé",
-    "backArrow": "← Zpět",
+    "backArrow": "Zpět",
     "rankings": "Žebříčky",
     "rankingHub": "Přehled žebříčků",
     "rankingChoices": "Vyberte si žebříček podle kilometrů, státní příslušnosti nebo převýšení, případně si prohlédněte výsledky uplynulých akcí.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Tři výkonnostní skupiny v rámci téže ligy.",
     "divisionHub": "Přehled divizí",
     "division": "Divize",
-    "viewDivision": "Do divize →",
+    "viewDivision": "Do divize",
     "backToDivisions": "← Zpět k divizím",
     "loadingDivision": "Načítá se žebříček…",
     "platinumDescription": "Pro aktivní a ambiciózní turisty, kteří chodí pravidelně a dlouhodobě se zlepšují.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profily a akce",
     "date": "Datum",
     "distances": "Vzdálenosti",
-    "viewEventRanking": "Do žebříčku akce →",
+    "viewEventRanking": "Do žebříčku akce",
     "months": "Měsíce",
     "allMonths": "Všechny měsíce",
     "countries": "Země",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Pravidla milníků a uplatnění odměn"
   },
   "leagueRules": {
-    "back": "← Zpět",
+    "back": "Zpět",
     "league": "Liga",
     "title": "Pravidla ligy",
     "intro": "Přehledně a férově. Zjistěte, jak Ultimate European Hiking League počítá záznamy a jak fungují divize, žebříčky a sezóny.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "Cílem ligy je férový, transparentní a srozumitelný systém hodnocení."
   },
   "faq": {
-    "back": "← Zpět na úvodní stránku",
+    "back": "Zpět na úvodní stránku",
     "intro": "Nejčastější otázky k Ultimate European Hiking League.",
     "costQuestion": "Stojí účast něco?",
     "costAnswer": "Ne. Účast je zcela zdarma.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Zpět na úvodní stránku",
-    "backRankings": "← Zpět na žebříčky",
-    "backEvents": "← Zpět na akce",
+    "backRankings": "Zpět na žebříčky",
+    "backEvents": "Zpět na akce",
     "notFound": "Akce nebyla nalezena",
     "notFoundDescription": "K tomuto odkazu zatím není stránka s podrobnostmi o akci.",
     "details": "Podrobnosti o akci",
@@ -524,7 +524,7 @@
     "minLength": "Nové heslo musí mít alespoň 6 znaků.",
     "mismatch": "Hesla se neshodují.",
     "updated": "Heslo bylo změněno. Nyní se můžete znovu přihlásit.",
-    "backArrow": "← Zpět k přihlášení",
+    "backArrow": "Zpět k přihlášení",
     "title": "Obnovit heslo",
     "intro": "Nastavte si nové heslo k účtu v lize.",
     "newPassword": "Nové heslo",
@@ -536,7 +536,7 @@
     "providerError": "Chyba: {message}"
   },
   "publicProfile": {
-    "back": "← Zpět k žebříčku",
+    "back": "Zpět k žebříčku",
     "notFound": "Turista nebyl nalezen 😢",
     "paused": "Váš profil je aktuálně pozastaven.",
     "pausedDetails": "Váš profil, túry a údaje v žebříčku se nyní veřejně nezobrazují. Vy svůj profil stále vidíte. Chcete-li se znovu zobrazovat v lize, může vám správce profil znovu aktivovat.",
@@ -568,7 +568,7 @@
     "dailyForm": "Forma v den túry"
   },
   "publicSearch": {
-    "back": "← Zpět na úvodní stránku",
+    "back": "Zpět na úvodní stránku",
     "title": "Vyhledávání",
     "intro": "Vyhledávání profilů a akcí",
     "placeholder": "Vyhledat turistu, akci, místo nebo pořadatele…",
@@ -583,7 +583,7 @@
     "noEvents": "Vyhledávání nenašlo žádné akce."
   },
   "skyscraper": {
-    "back": "← Zpět na žebříčky",
+    "back": "Zpět na žebříčky",
     "rankings": "Žebříčky",
     "intro": "Ligový žebříček podle převýšení. Zobrazují se výsledky od",
     "pagination": "50 turistů na stránku. I ve výsledcích vyhledávání uvidíte jejich skutečné pořadí.",
@@ -616,7 +616,7 @@
     "wait": "Chvíli prosím."
   },
   "christmasChallenge": {
-    "back": "← Zpět na úvodní stránku",
+    "back": "Zpět na úvodní stránku",
     "intro": "Od 20. října do 15. prosince nasbírejte co nejvíc ověřených kilometrů. Vyhrává ten, kdo jich získá nejvíc.",
     "period": "Období",
     "shortDates": "20. října – 15. prosince",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Zpět do náhledu správce",
     "opensOn": "Obchod Milestone se otevře {date}.",
-    "back": "← Do obchodu s odměnami za milníky",
+    "back": "Do obchodu s odměnami za milníky",
     "title": "Pravidla milníků a uplatnění odměn",
     "intro": "Zjistěte, jak funguje obchod s odměnami za milníky a na koho se obrátit s otázkami k uplatnění odměn.",
     "earning": "Jak získat milníky",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "Ultimate Hiking League provozuje podnik se sídlem v Německu. V rozsahu, v jakém to právní předpisy dovolují, platí německé právo. Kogentní ustanovení použitelná na uživatele v jiných zemích zůstávají nedotčena."
   },
   "purchase": {
-    "back": "← Do obchodu",
+    "back": "Do obchodu",
     "title": "Objednávka, platba a doručení",
     "withdrawal": "Poučení o odstoupení od smlouvy a vzorový formulář",
     "body": "Prodávající: Philipp Dobrinski / ULTIMATE, podnikající fyzická osoba, Ansbacher Straße 4a, 91452 Wilhermsdorf, Německo. Kontakt: ultimatehikingleague@gmail.com.\n\nSmluvním jazykem je němčina. Zobrazení výrobku je výzvou k podání objednávky. Před zaplacením můžete zkontrolovat a opravit zadané údaje i celkovou částku. Objednávku podáte dokončením posledního kroku zavazujícího k platbě u poskytovatele plateb. Objednávku přijmeme potvrzením úspěšné platby. Pokud je celková částka 0 €, podejte objednávku tlačítkem „Objednat zdarma“. Přijmeme ji potvrzením objednávky. Potvrzení smlouvy s údaji o objednávce a informacemi o odstoupení obdržíte e-mailem. Po potvrzení objednávky bude na stránce s potvrzením objednávky také faktura v PDF. Doklady si prosím uložte. Přístup k objednávce z tohoto zařízení je časově omezený.\n\nVšechny ceny jsou v EUR. Podle § 19 německého zákona o DPH (UStG) se DPH neuvádí. K ceně zboží připočteme náklady na dopravu zobrazené před platbou. Výrobní náklady, poplatky za platební služby ani další interní náklady vám navíc neúčtujeme. Při objednání zaplatíte přes PayPal nebo kreditní či debetní kartou. Zboží doručujeme na potvrzenou doručovací adresu v Německu, Rakousku nebo Švýcarsku. Odhadovaná doba výroby a doručení uvedená u zvoleného způsobu dopravy běží od potvrzení platby. Platí zákonná práva z vadného plnění.\n\nStandardní turistický kalendář se tiskne po objednání a neupravuje se na míru. Právo na odstoupení od smlouvy zůstává zachováno. Zboží prosím vracejte na výše uvedenou adresu prodávajícího. Výrobní závod vrácené zboží nepřijímá."
   },
   "withdrawal": {
-    "back": "← Do obchodu",
+    "back": "Do obchodu",
     "title": "Odstoupení od smlouvy a vrácení zboží",
     "start": "Odstoupit od smlouvy",
     "body": "Poučení o právu odstoupit od smlouvy při nákupu zboží\n\nMáte právo odstoupit od této smlouvy do čtrnácti dnů bez udání důvodu. Lhůta pro odstoupení činí čtrnáct dnů ode dne, kdy vy nebo vámi určená třetí osoba odlišná od dopravce převezmete poslední zboží.\n\nChcete-li právo na odstoupení uplatnit, informujte nás (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Německo, e-mail: ultimatehikingleague@gmail.com) jednoznačným prohlášením o svém rozhodnutí odstoupit od smlouvy, například dopisem zaslaným poštou nebo e-mailem. Můžete použít přiložený vzorový formulář pro odstoupení, jeho použití však není povinné. Od smlouvy můžete odstoupit také elektronicky tlačítkem „Odstoupit od smlouvy“ na našem webu. V takovém případě vám bezodkladně zašleme e-mailem potvrzení o přijetí.\n\nPro dodržení lhůty stačí odeslat oznámení o uplatnění práva odstoupit před jejím uplynutím.\n\nDůsledky odstoupení\nPokud od této smlouvy odstoupíte, vrátíme vám bez zbytečného odkladu, nejpozději do čtrnácti dnů ode dne, kdy obdržíme oznámení o odstoupení, všechny přijaté platby včetně nákladů na dodání. Výjimkou jsou dodatečné náklady způsobené tím, že jste zvolili jiný způsob dodání než nejlevnější standardní způsob, který nabízíme. Peníze vrátíme stejným platebním prostředkem, jaký jste použili při původní transakci, pokud jsme se s vámi výslovně nedohodli jinak. Za vrácení peněz vám nevzniknou žádné poplatky.\n\nPlatbu můžeme zadržet do okamžiku, kdy zboží dostaneme zpět nebo kdy prokážete, že jste je odeslali, podle toho, co nastane dříve.\n\nZboží odešlete nebo předejte bez zbytečného odkladu, nejpozději do čtrnácti dnů ode dne, kdy nám oznámíte odstoupení od smlouvy, na adresu Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Německo. Lhůta je dodržena, pokud zboží odešlete před uplynutím čtrnácti dnů.\n\nPřímé náklady na vrácení zboží nesete vy.\nZa případné snížení hodnoty zboží odpovídáte pouze v důsledku nakládání se zbožím jinak, než je nutné k ověření jeho povahy, vlastností a funkčnosti.\n\nVzorový formulář pro odstoupení od smlouvy\n(Pokud chcete odstoupit od smlouvy, vyplňte a zašlete zpět tento formulář.)\nAdresát: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Německo, ultimatehikingleague@gmail.com\nOznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o koupi následujícího zboží: ...\nDatum objednání (*) / datum převzetí (*): ...\nJméno a příjmení spotřebitele/spotřebitelů: ...\nAdresa spotřebitele/spotřebitelů: ...\nPodpis spotřebitele/spotřebitelů (pouze při podání na papíře): ...\nDatum: ...\n(*) Nehodící se škrtněte.\n\nZákonná práva z vadného plnění zůstávají nedotčena. Pokud je zboží vadné, kontaktujte nás. Náklady nutné k nápravě vady podle zákona nese prodávající."

@@ -6,7 +6,7 @@ import { reviewCopy } from '@/app/lib/review-copy'
 import { reviewCursor, type PublicReview, type ReviewSummary, type ReviewQuery } from '@/app/lib/event-reviews'
 import ReviewPanel from '@/app/components/reviews/ReviewPanel'
 import ReviewRankingHero from '@/app/components/reviews/ReviewRankingHero'
-import { ReviewBadge } from '@/app/components/reviews/ReviewDisplay'
+import Rating from '@/app/components/reviews/Rating'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +27,7 @@ export default async function OrganizerPage({ params, searchParams }: { params: 
   return <main className="min-h-screen bg-[#141312] text-stone-100">
       <ReviewRefresh />
     <ReviewRankingHero locale={locale} title={organizer?.name ?? copy.organizer}>
-      {organizer && <ReviewBadge {...organizer} locale={locale} />}
+      {organizer?.score != null && !!organizer.review_count && <Rating score={organizer.score} count={organizer.review_count} locale={locale} />}
     </ReviewRankingHero>
     <div className="mx-auto max-w-5xl px-6 pb-10 md:px-10">
       {organizer ? <ReviewPanel key={slug} locale={locale} organizer={slug}

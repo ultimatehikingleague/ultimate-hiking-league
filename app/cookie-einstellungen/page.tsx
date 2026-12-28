@@ -23,7 +23,7 @@ export default function CookieSettingsPage() {
         <div className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-8">
           <button
             onClick={resetConsent}
-            className="rounded-2xl bg-stone-100 px-6 py-4 text-sm font-medium text-stone-950 transition hover:bg-white"
+            className="rounded-2xl uhl-action uhl-primary"
           >
             {t('reset')}
           </button>

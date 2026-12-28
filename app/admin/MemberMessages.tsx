@@ -129,7 +129,7 @@ export default function MemberMessages() {
             <h2 className="mt-2 break-words font-bold">{draft.subject}</h2>
             <p className="mt-2 whitespace-pre-wrap break-words">{draft.body}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className="rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 disabled:opacity-50"
+              <button type="button" className="rounded-xl uhl-action uhl-primary disabled:opacity-50"
                 onClick={() => void send()} disabled={busy}>{t.confirmSend}</button>
               <button type="button" className={button} onClick={() => setDraft(null)} disabled={busy}>{t.cancel}</button>
             </div>

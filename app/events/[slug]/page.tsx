@@ -146,23 +146,17 @@ export default async function EventDetailPage({
       <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
         <div className="mx-auto max-w-5xl">
           <div className="flex flex-wrap gap-4">
-            <Link
-              href="/"
-              className="text-sm text-stone-400 transition hover:text-white"
-            >
-              {t('backHome')}
-            </Link>
 
             <Link
-              href="/leaderboard"
-              className="text-sm text-stone-400 transition hover:text-white"
+              href="/leaderboard/archive"
+              className="uhl-action"
             >
               {t('backRankings')}
             </Link>
 
             <BackToEvents
               href="/events"
-              className="text-sm text-stone-400 transition hover:text-white"
+              className="uhl-action"
             >
               {t('backEvents')}
             </BackToEvents>
@@ -248,23 +242,17 @@ export default async function EventDetailPage({
         <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
           
           <div className="flex flex-wrap gap-4">
-            <Link
-              href="/"
-              className="inline-block rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm text-stone-200 transition hover:border-white/20 hover:bg-white/10"
-            >
-              {t('backHome')}
-            </Link>
 
             <Link
-              href="/leaderboard"
-              className="inline-block rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm text-stone-200 transition hover:border-white/20 hover:bg-white/10"
+              href="/leaderboard/archive"
+              className="uhl-action"
             >
               {t('backRankings')}
             </Link>
 
             <BackToEvents
               href="/events"
-              className="inline-block rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm text-stone-200 transition hover:border-white/20 hover:bg-white/10"
+              className="uhl-action"
             >
               {t('backEvents')}
             </BackToEvents>
@@ -357,7 +345,7 @@ export default async function EventDetailPage({
                    href={event.official_url}
                    target="_blank"
                    rel="noreferrer"
-                   className="mt-3 inline-block rounded-xl bg-white px-4 py-2 text-sm font-medium text-black transition hover:bg-stone-200"
+                   className="mt-3 inline-block rounded-xl uhl-action uhl-primary"
                  >
                    {t('registrationPage')}
                  </a>
@@ -390,7 +378,7 @@ export default async function EventDetailPage({
             <div className="mt-6">
               <BackToEvents
                 href="/events"
-                className="inline-block rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:-translate-y-0.5 hover:bg-white"
+                className="inline-block rounded-2xl uhl-action uhl-primary"
               >
                 {t('backOverview')}
               </BackToEvents>

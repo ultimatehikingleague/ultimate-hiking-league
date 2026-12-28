@@ -58,7 +58,7 @@
     "grandPrize": "Premio principale",
     "participation": "Partecipazione",
     "freeUntil": "Gratuita · fino al 19 ottobre",
-    "viewChallenge": "Vedi la sfida →",
+    "viewChallenge": "Vedi la sfida",
     "participants": "Partecipanti",
     "leagueProgress": "A che punto è la lega",
     "topRankings": "Le prime posizioni",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Classifica Skyscraper",
     "elevationDescription": "La classifica della lega per dislivello positivo. Si entra in classifica da 1.500 m di dislivello complessivo.",
     "unknown": "Sconosciuto",
-    "backArrow": "← Indietro",
+    "backArrow": "Indietro",
     "rankings": "Classifiche",
     "rankingHub": "Classifiche della lega",
     "rankingChoices": "Scegli una classifica per esplorare i risultati per chilometri, nazionalità, dislivello o evento concluso.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Tre diversi profili di prestazione all’interno della stessa lega.",
     "divisionHub": "Divisioni della lega",
     "division": "Divisione",
-    "viewDivision": "Vai alla divisione →",
+    "viewDivision": "Vai alla divisione",
     "backToDivisions": "← Torna alle divisioni",
     "loadingDivision": "Caricamento della classifica…",
     "platinumDescription": "Per escursionisti ambiziosi e molto attivi. Contano la costanza e i progressi, chilometro dopo chilometro.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profili ed eventi",
     "date": "Data",
     "distances": "Distanze",
-    "viewEventRanking": "Vai alla classifica dell’evento →",
+    "viewEventRanking": "Vai alla classifica dell’evento",
     "months": "Mesi",
     "allMonths": "Tutti i mesi",
     "countries": "Paesi",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Regole Milestone e riscatto"
   },
   "leagueRules": {
-    "back": "← Indietro",
+    "back": "Indietro",
     "league": "Lega",
     "title": "Regolamento della lega",
     "intro": "Un sistema trasparente, equo e verificabile. Ecco come vengono conteggiati attività e risultati nelle divisioni, nelle classifiche e nelle stagioni della Ultimate European Hiking League.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "La lega mira a offrire un sistema di valutazione equo, trasparente e verificabile."
   },
   "faq": {
-    "back": "← Torna alla pagina iniziale",
+    "back": "Torna alla pagina iniziale",
     "intro": "Le domande più frequenti sulla Ultimate European Hiking League.",
     "costQuestion": "Partecipare costa qualcosa?",
     "costAnswer": "No. La partecipazione è completamente gratuita.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Torna alla pagina iniziale",
-    "backRankings": "← Torna alle classifiche",
-    "backEvents": "← Torna agli eventi",
+    "backRankings": "Torna alle classifiche",
+    "backEvents": "Torna agli eventi",
     "notFound": "Evento non trovato",
     "notFoundDescription": "Al momento non c’è una pagina di dettaglio per questo link.",
     "details": "Dettagli dell’evento",
@@ -524,7 +524,7 @@
     "minLength": "La nuova password deve contenere almeno 6 caratteri.",
     "mismatch": "Le password non coincidono.",
     "updated": "La password è stata modificata. Ora puoi accedere di nuovo.",
-    "backArrow": "← Torna alla pagina di accesso",
+    "backArrow": "Torna alla pagina di accesso",
     "title": "Reimposta la password",
     "intro": "Scegli una nuova password per il tuo account della lega.",
     "newPassword": "Nuova password",
@@ -536,7 +536,7 @@
     "providerError": "Errore: {message}"
   },
   "publicProfile": {
-    "back": "← Torna alla classifica",
+    "back": "Torna alla classifica",
     "notFound": "Escursionista non trovato 😢",
     "paused": "Il tuo profilo è attualmente sospeso.",
     "pausedDetails": "Il tuo profilo, le tue escursioni e i tuoi risultati in classifica non sono visibili al pubblico. Tu puoi continuare a vedere il profilo. Se vuoi comparire di nuovo nella lega, l’amministratore può riattivarlo.",
@@ -568,7 +568,7 @@
     "dailyForm": "Forma del giorno"
   },
   "publicSearch": {
-    "back": "← Torna alla pagina iniziale",
+    "back": "Torna alla pagina iniziale",
     "title": "Cerca",
     "intro": "Trova profili ed eventi",
     "placeholder": "Cerca per escursionista, evento, località o organizzatore…",
@@ -583,7 +583,7 @@
     "noEvents": "Nessun evento trovato."
   },
   "skyscraper": {
-    "back": "← Torna alle classifiche",
+    "back": "Torna alle classifiche",
     "rankings": "Classifiche",
     "intro": "La classifica della lega per dislivello positivo. Per comparire in classifica occorrono almeno",
     "pagination": "50 escursionisti per pagina. La ricerca mantiene visibile la posizione effettiva in classifica.",
@@ -616,7 +616,7 @@
     "wait": "Attendi un momento."
   },
   "christmasChallenge": {
-    "back": "← Torna alla pagina iniziale",
+    "back": "Torna alla pagina iniziale",
     "intro": "Dal 20 ottobre al 15 dicembre accumula più chilometri verificati che puoi. Vince chi alla fine ha percorso più chilometri.",
     "period": "Periodo",
     "shortDates": "20 ott. – 15 dic.",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Torna all’anteprima amministratore",
     "opensOn": "Il Milestone Shop apre il {date}.",
-    "back": "← Torna al Milestone Shop",
+    "back": "Torna al Milestone Shop",
     "title": "Regole Milestone e riscatto",
     "intro": "Qui trovi come funziona il Milestone Shop e a chi rivolgerti per domande sul riscatto.",
     "earning": "Accumula Milestone",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "La Ultimate Hiking League è gestita da un’impresa con sede in Germania. Nella misura consentita dalla legge, si applica il diritto tedesco. Restano impregiudicate le disposizioni inderogabili applicabili agli utenti in altri paesi."
   },
   "purchase": {
-    "back": "← Torna allo shop",
+    "back": "Torna allo shop",
     "title": "Ordini, pagamenti e consegne",
     "withdrawal": "Informativa sul diritto di recesso e modulo tipo",
     "body": "Venditore: Philipp Dobrinski / ULTIMATE, impresa individuale, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germania. Contatto: ultimatehikingleague@gmail.com.\n\nLa lingua del contratto è il tedesco. La presentazione del prodotto costituisce un invito a ordinare. Prima del pagamento puoi verificare e correggere i dati inseriti e controllare l’importo totale. L’ordine viene trasmesso con il passaggio finale che comporta l’obbligo di pagamento presso il fornitore di pagamento. Accettiamo l’ordine quando viene confermato il buon esito del pagamento. Se il totale è di 0 €, invia l’ordine con il pulsante «Effettua l’ordine gratuito». Lo accettiamo con la conferma dell’ordine. Riceverai via e-mail la conferma del contratto con i dati dell’ordine e le informazioni sul recesso. Dopo la conferma dell’ordine, la fattura è disponibile anche in PDF sulla pagina di conferma dell’ordine. Conserva la documentazione, poiché l’accesso locale all’ordine è limitato nel tempo.\n\nTutti i prezzi sono in euro. L’IVA non è esposta ai sensi del § 19 UStG. Al prezzo della merce si aggiungono le spese di spedizione indicate prima del pagamento. Non addebitiamo costi aggiuntivi per la produzione, i servizi di pagamento o altre operazioni interne. Il pagamento tramite PayPal o carta di credito o di debito avviene al momento dell’ordine. La consegna è effettuata all’indirizzo confermato in Germania, Austria o Svizzera. I tempi stimati di produzione e consegna indicati per la modalità di spedizione scelta decorrono dalla conferma del pagamento. Si applicano i diritti previsti dalla legge in caso di difetti.\n\nIl calendario escursionistico standard viene stampato su ordinazione e non è personalizzato per il cliente. Il diritto di recesso resta valido. Invia eventuali resi all’indirizzo del venditore indicato sopra, anziché allo stabilimento di produzione."
   },
   "withdrawal": {
-    "back": "← Torna allo shop",
+    "back": "Torna allo shop",
     "title": "Recesso e restituzione",
     "start": "Recedi dal contratto",
     "body": "Informativa sul diritto di recesso per i beni\n\nHai diritto di recedere dal presente contratto entro quattordici giorni senza indicarne il motivo. Il termine di recesso scade quattordici giorni dopo il giorno in cui l’ultimo bene entra in possesso tuo o di un terzo da te designato, diverso dal vettore.\n\nPer esercitare il diritto di recesso, devi comunicarci (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germania, e-mail: ultimatehikingleague@gmail.com) la tua decisione di recedere dal presente contratto mediante una dichiarazione inequivocabile, ad esempio una lettera inviata per posta o un’e-mail. Puoi utilizzare il modulo tipo di recesso allegato. Il suo uso è facoltativo. Puoi anche recedere elettronicamente tramite il pulsante «Recedi dal contratto» sul nostro sito web. Se utilizzi questa funzione, ti invieremo senza ritardo una conferma di ricezione via e-mail.\n\nPer rispettare il termine di recesso è sufficiente inviare la comunicazione relativa all’esercizio del diritto prima della scadenza.\n\nEffetti del recesso\nSe recedi dal presente contratto, ti rimborseremo tutti i pagamenti ricevuti, comprese le spese di consegna, a eccezione dei costi supplementari dovuti alla scelta di una modalità di consegna diversa dalla consegna standard meno costosa da noi offerta. Il rimborso avverrà senza ritardo e comunque entro quattordici giorni dal giorno in cui riceviamo la comunicazione del recesso. Per il rimborso utilizzeremo lo stesso mezzo di pagamento impiegato per la transazione iniziale, salvo diverso accordo espresso con te. In ogni caso non ti verranno addebitate spese per il rimborso.\n\nPossiamo trattenere il rimborso fino al ricevimento dei beni oppure fino a quando avrai fornito prova di averli rispediti, se precedente.\n\nDevi rispedire o consegnare i beni a Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germania, senza ritardo e comunque entro quattordici giorni dal giorno in cui ci comunichi il recesso dal presente contratto. Il termine è rispettato se spedisci i beni prima della scadenza dei quattordici giorni.\n\nI costi diretti della restituzione dei beni sono a tuo carico.\nRispondi dell’eventuale diminuzione di valore dei beni solo se deriva da una manipolazione diversa da quella necessaria per accertarne la natura, le caratteristiche e il funzionamento.\n\nModulo tipo di recesso\n(Compilare e restituire il presente modulo se si desidera recedere dal contratto.)\nDestinatario: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germania, ultimatehikingleague@gmail.com\nCon la presente io/noi (*) comunico/comunichiamo (*) il recesso dal contratto da me/noi (*) concluso per l’acquisto dei seguenti beni: ...\nOrdinato il (*) / ricevuto il (*): ...\nNome del consumatore o dei consumatori: ...\nIndirizzo del consumatore o dei consumatori: ...\nFirma del consumatore o dei consumatori (solo se il modulo è inviato su carta): ...\nData: ...\n(*) Cancellare la dicitura non pertinente.\n\nRestano impregiudicati i diritti previsti dalla legge in caso di difetti. Se i beni presentano difetti, contattaci. I costi necessari al ripristino della conformità secondo la legge sono a carico del venditore."

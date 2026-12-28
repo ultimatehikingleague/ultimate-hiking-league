@@ -26,9 +26,6 @@ export default async function HotyPage({ searchParams }: { searchParams: Promise
     <section className={s.page}>
       <SeasonRefresh />
       <div className={s.wrap}>
-        <Link className={s.back} href="/leaderboard">
-          {g.backList}
-        </Link>
         <Banner year={year} />
         <div className={s.actions}>
           {current >= firstYear && (

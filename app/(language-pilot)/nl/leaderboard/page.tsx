@@ -1,12 +1,5 @@
-import { requireWave1 } from '@/i18n/wave1-boundary'
-import { setRequestLocale } from 'next-intl/server'
-import { prototypeMetadata } from '@/i18n/prototype/metadata'
-import Page from '@/app/leaderboard/page'
+import { redirect } from 'next/navigation'
 
-export const dynamic = 'force-dynamic'
-
-export const metadata = prototypeMetadata('nl', '/leaderboard')
-export default function LocalizedPage() {
-  setRequestLocale('nl')
-  return <Page />
+export default function LegacyRankingHub() {
+  redirect('/nl/leaderboard/overall')
 }

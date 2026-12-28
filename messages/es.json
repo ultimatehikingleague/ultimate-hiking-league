@@ -58,7 +58,7 @@
     "grandPrize": "Premio principal",
     "participation": "Participación",
     "freeUntil": "Gratis · hasta el 19 de octubre",
-    "viewChallenge": "Ver el reto →",
+    "viewChallenge": "Ver el reto",
     "participants": "Participantes",
     "leagueProgress": "La liga en cifras",
     "topRankings": "Las mejores clasificaciones",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Clasificación Skyscraper",
     "elevationDescription": "Clasificación de la liga por desnivel positivo acumulado. Apareces a partir de 1.500 m.",
     "unknown": "Desconocido",
-    "backArrow": "← Volver",
+    "backArrow": "Volver",
     "rankings": "Clasificaciones",
     "rankingHub": "Panel de clasificaciones",
     "rankingChoices": "Elige una clasificación para explorar la liga por kilómetros, nacionalidad, desnivel positivo o resultados de eventos anteriores.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Tres perfiles de rendimiento diferenciados dentro de la misma liga general.",
     "divisionHub": "Panel de divisiones",
     "division": "División",
-    "viewDivision": "Ver la división →",
+    "viewDivision": "Ver la división",
     "backToDivisions": "← Volver a las divisiones",
     "loadingDivision": "Cargando clasificación…",
     "platinumDescription": "Excursionistas que se marcan grandes objetivos y registran mucha actividad. Aquí cuentan la constancia y el progreso a lo largo de muchos kilómetros.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Perfiles y eventos",
     "date": "Fecha",
     "distances": "Distancias",
-    "viewEventRanking": "Ver la clasificación del evento →",
+    "viewEventRanking": "Ver la clasificación del evento",
     "months": "Meses",
     "allMonths": "Todos los meses",
     "countries": "Países",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Reglas y canje de hitos"
   },
   "leagueRules": {
-    "back": "← Volver",
+    "back": "Volver",
     "league": "Liga",
     "title": "Reglas de la liga",
     "intro": "Un sistema transparente, justo y fácil de entender. Así se valoran los registros, las divisiones, las clasificaciones y las temporadas en la ULTIMATE EUROPEAN HIKING LEAGUE.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "La liga aspira a evaluar las actividades de forma justa, transparente y fácil de entender."
   },
   "faq": {
-    "back": "← Volver a la página de inicio",
+    "back": "Volver a la página de inicio",
     "intro": "Las preguntas más frecuentes sobre la ULTIMATE EUROPEAN HIKING LEAGUE.",
     "costQuestion": "¿La participación cuesta algo?",
     "costAnswer": "No. La participación es completamente gratuita.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Volver a la página de inicio",
-    "backRankings": "← Volver a las clasificaciones",
-    "backEvents": "← Volver a los eventos",
+    "backRankings": "Volver a las clasificaciones",
+    "backEvents": "Volver a los eventos",
     "notFound": "Evento no encontrado",
     "notFoundDescription": "Todavía no hay una página de detalles para el evento de este enlace.",
     "details": "Detalles del evento",
@@ -524,7 +524,7 @@
     "minLength": "La nueva contraseña debe tener al menos 6 caracteres.",
     "mismatch": "Las contraseñas no coinciden.",
     "updated": "Has cambiado la contraseña. Ya puedes volver a iniciar sesión.",
-    "backArrow": "← Volver al inicio de sesión",
+    "backArrow": "Volver al inicio de sesión",
     "title": "Restablecer la contraseña",
     "intro": "Elige una nueva contraseña para tu cuenta de la liga.",
     "newPassword": "Nueva contraseña",
@@ -536,7 +536,7 @@
     "providerError": "Error: {message}"
   },
   "publicProfile": {
-    "back": "← Volver a la clasificación",
+    "back": "Volver a la clasificación",
     "notFound": "No se encontró al excursionista 😢",
     "paused": "Tu perfil está en pausa.",
     "pausedDetails": "Tu perfil, tus caminatas y tus resultados de clasificación ya no se muestran en público. Tú sigues teniendo acceso. Si quieres volver a aparecer en la liga, el administrador puede reactivar tu perfil.",
@@ -568,7 +568,7 @@
     "dailyForm": "Rendimiento del día"
   },
   "publicSearch": {
-    "back": "← Volver a la página de inicio",
+    "back": "Volver a la página de inicio",
     "title": "Búsqueda",
     "intro": "Buscar perfiles y eventos",
     "placeholder": "Busca por excursionista, evento, localidad u organizador…",
@@ -583,7 +583,7 @@
     "noEvents": "No se encontraron eventos."
   },
   "skyscraper": {
-    "back": "← Volver a las clasificaciones",
+    "back": "Volver a las clasificaciones",
     "rankings": "Clasificaciones",
     "intro": "Clasificación de la liga por desnivel positivo acumulado. Apareces a partir de",
     "pagination": "50 excursionistas por página. En los resultados de búsqueda se conserva el puesto real.",
@@ -616,7 +616,7 @@
     "wait": "Un momento, por favor."
   },
   "christmasChallenge": {
-    "back": "← Volver a la página de inicio",
+    "back": "Volver a la página de inicio",
     "intro": "Acumula tantos kilómetros verificados como puedas del 20 de octubre al 15 de diciembre. Ganará quien haya sumado más kilómetros al final.",
     "period": "Periodo",
     "shortDates": "20 oct. – 15 dic.",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Volver a la vista previa de administración",
     "opensOn": "La tienda Milestone abre el {date}.",
-    "back": "← Volver a la tienda de Milestones",
+    "back": "Volver a la tienda de Milestones",
     "title": "Reglas y canje de Milestones",
     "intro": "Aquí puedes consultar cómo funciona la tienda de Milestones y a quién dirigirte si tienes preguntas sobre el canje.",
     "earning": "Conseguir Milestones",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "Ultimate Hiking League está operada por una empresa con sede en Alemania. Se aplica el derecho alemán en la medida permitida por la ley. Siguen vigentes las disposiciones imperativas aplicables a quienes utilicen el sitio desde otros países."
   },
   "purchase": {
-    "back": "← Volver a la tienda",
+    "back": "Volver a la tienda",
     "title": "Pedido, pago y entrega",
     "withdrawal": "Información sobre el desistimiento y formulario modelo",
     "body": "Vendedor: Philipp Dobrinski / ULTIMATE, empresa unipersonal, Ansbacher Straße 4a, 91452 Wilhermsdorf, Alemania. Contacto: ultimatehikingleague@gmail.com.\n\nEl idioma del contrato es el alemán. La presentación del producto es una invitación a realizar un pedido. Antes de pagar puede revisar y corregir sus datos y comprobar el importe total. Al completar el paso final del proceso de pedido con obligación de pago ante el proveedor de pagos, formaliza su pedido. Aceptamos el pedido al confirmarse el pago. Si el importe total es de 0 €, envíe el pedido con el botón «Realizar pedido gratuito». Lo aceptaremos al confirmar el pedido. Recibirá por correo electrónico la confirmación del contrato, los datos del pedido y la información sobre el desistimiento. Una vez confirmado el pedido, también puede descargar la factura en PDF desde la página de confirmación del pedido. Guarde sus documentos, ya que el acceso local al pedido tiene una duración limitada.\n\nTodos los precios se indican en EUR. Con arreglo al artículo 19 de la ley alemana del IVA (UStG), no se desglosa el IVA. Al precio de los productos se añaden los gastos de envío indicados antes del pago. No se le cobrarán aparte los costes de producción, del servicio de pago ni otros gastos internos de tramitación. El pago por PayPal o tarjeta de crédito o débito se realiza al hacer el pedido. El pedido se entrega en la dirección confirmada en Alemania, Austria o Suiza. El plazo estimado de producción y entrega indicado para el método de envío elegido se cuenta desde la confirmación del pago. Se aplican los derechos legales en caso de defectos.\n\nEl calendario estándar de senderismo se imprime después de realizar el pedido y no se personaliza. Se mantiene el derecho de desistimiento. Envíe las devoluciones a la dirección del vendedor indicada arriba, no al centro de producción."
   },
   "withdrawal": {
-    "back": "← Volver a la tienda",
+    "back": "Volver a la tienda",
     "title": "Desistimiento y devolución",
     "start": "Desistir del contrato",
     "body": "Información sobre el derecho de desistimiento para productos\n\nTiene derecho a desistir de este contrato en el plazo de catorce días sin indicar el motivo. El plazo de desistimiento es de catorce días desde el día en que usted o un tercero designado por usted, distinto del transportista, adquiera la posesión del último producto.\n\nPara ejercer el derecho de desistimiento, debe informarnos (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Alemania, correo electrónico: ultimatehikingleague@gmail.com) de su decisión de desistir de este contrato mediante una declaración inequívoca, por ejemplo, una carta enviada por correo postal o un correo electrónico. Puede utilizar el formulario modelo de desistimiento adjunto, aunque su uso es opcional. También puede desistir de su contrato por vía electrónica mediante el botón «Desistir del contrato» de nuestro sitio web. Si utiliza esta función, le enviaremos sin demora una confirmación de recepción por correo electrónico.\n\nPara cumplir el plazo de desistimiento basta con que envíe la comunicación relativa al ejercicio de este derecho antes de que venza el plazo.\n\nConsecuencias del desistimiento\nSi desiste de este contrato, le reembolsaremos todos los pagos recibidos de usted, incluidos los gastos de entrega, salvo los costes adicionales derivados de haber elegido una modalidad distinta de la entrega ordinaria menos costosa que ofrecemos. Lo haremos sin demora indebida y, como máximo, en el plazo de catorce días desde el día en que recibamos su comunicación de desistimiento. Utilizaremos el mismo medio de pago que empleó en la transacción inicial, salvo que haya acordado expresamente otra cosa con nosotros. No se le cobrará ningún cargo por el reembolso.\n\nPodemos retener el reembolso hasta haber recibido los productos o hasta que usted acredite que los ha devuelto, según qué condición se cumpla primero.\n\nDevuelva o entregue los productos a Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Alemania, sin demora indebida y, en cualquier caso, en el plazo máximo de catorce días desde que nos comunique el desistimiento del contrato. Se cumple el plazo si envía los productos antes de que transcurran esos catorce días.\n\nUsted asume el coste directo de la devolución de los productos.\nSolo responderá de la pérdida de valor de los productos que se deba a una manipulación distinta de la necesaria para comprobar su naturaleza, características y funcionamiento.\n\nFormulario modelo de desistimiento\n(Si desea desistir del contrato, rellene y envíe este formulario.)\nA: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Alemania, ultimatehikingleague@gmail.com\nPor la presente comunico/comunicamos (*) que desisto/desistimos (*) de mi/nuestro (*) contrato de compraventa de los siguientes productos: ...\nPedido el (*) / recibido el (*): ...\nNombre de la persona consumidora o de las personas consumidoras: ...\nDirección de la persona consumidora o de las personas consumidoras: ...\nFirma de la persona consumidora o de las personas consumidoras (solo si se presenta en papel): ...\nFecha: ...\n(*) Tache lo que no proceda.\n\nSe mantienen los derechos legales en caso de defectos. Si el producto es defectuoso, póngase en contacto con nosotros. El vendedor asume los costes necesarios para subsanar la falta de conformidad conforme a la ley."

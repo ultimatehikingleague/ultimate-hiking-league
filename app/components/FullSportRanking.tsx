@@ -3,14 +3,11 @@
 import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import Link from '@/i18n/prototype/LocalizedLink'
 import { formatRankingDistance } from '@/i18n/display'
 import { formatElevationMeters } from '../lib/activity/display'
 import { countryToFlag } from '../lib/event-country'
 import { LiveBrandPlacement } from './PartnerPlacements'
 import BrandHeader from './BrandHeader'
-import BackToHomeButton from './BackToHomeButton'
-import LeaderboardSubnav from './LeaderboardSubnav'
 import { WeeklyRankingPeriod } from './WeeklyRankingMovement'
 import { identities, RankingHeader, RankingLeader, RankingRow, type RankedProfile, type RankingIdentity } from './ChampionshipRanking'
 import styles from './HomeRankingPreview.module.css'
@@ -122,16 +119,6 @@ export default function FullSportRanking({
       <div className={styles.fullPage}>
         <div className={styles.fullNav}>
           <div className={styles.fullBrand}><BrandHeader /></div>
-          <div className={styles.fullLinks}>
-            <Link href="/leaderboard">{t('backToRankings')}</Link>
-            <BackToHomeButton />
-          </div>
-          <LeaderboardSubnav label={t('rankings')} links={[
-            { href: '/leaderboard/overall', label: t('allTimeRanking') },
-            { href: '/leaderboard/country', label: t('countryRanking') },
-            { href: '/division', label: t('divisions') },
-            { href: '/skyscraper', label: t('skyscraperRankingLabel') },
-          ]} />
           {extraNavigation}
         </div>
         <LiveBrandPlacement surface="rankings" />

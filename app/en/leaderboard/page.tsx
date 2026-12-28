@@ -1,11 +1,5 @@
-import { setRequestLocale } from 'next-intl/server'
-import { prototypeMetadata } from '@/i18n/prototype/metadata'
-import Page from '@/app/leaderboard/page'
+import { redirect } from 'next/navigation'
 
-export const dynamic = 'force-dynamic'
-
-export const metadata = prototypeMetadata('en', '/leaderboard')
-export default function LocalizedPage() {
-  setRequestLocale('en')
-  return <Page />
+export default function LegacyRankingHub() {
+  redirect('/en/leaderboard/overall')
 }
