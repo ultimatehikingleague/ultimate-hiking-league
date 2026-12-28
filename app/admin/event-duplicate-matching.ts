@@ -41,6 +41,10 @@ for (const a of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') for (const b of 'ABCDEFGHIJKLMNOPQ
     if (name) countryNames.set(normalize(name), code)
   }
 }
+export function eventCountryCode(input: string) {
+  const name = normalize(input)
+  return countryNames.get(name) ?? (/^[a-z]{2}$/.test(name) ? name.toUpperCase() : '')
+}
 function country(event: EventCandidate) {
   const code = normalize(event.country_code)
   const name = normalize(event.country)
