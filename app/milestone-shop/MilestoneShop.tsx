@@ -228,7 +228,7 @@ export default function MilestoneShop({ previewRewards, userId }: { previewRewar
     <main className={styles.shop}>
       {preview && (
         <aside className={styles.previewNote}>
-          <Link href="/admin/milestone-shop">← {t('manageRewards')}</Link>
+          <Link href="/admin/milestone-shop" className="uhl-action uhl-store">{t('manageRewards')}</Link>
           <span>{t('previewNotice')}</span>
         </aside>
       )}

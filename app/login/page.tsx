@@ -2,7 +2,6 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { isWave1Locale } from '@/i18n/wave1'
-import Link from '@/i18n/prototype/LocalizedLink'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { blockRegistrationAnalytics } from '../components/GoogleAnalyticsLoader'
@@ -241,12 +240,6 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen bg-[#141312] px-6 py-12 text-stone-100 md:px-10">
       <div className="mx-auto max-w-xl">
-        <Link
-          href="/"
-          className="text-sm text-stone-400 transition hover:text-white"
-        >
-          {t('backHome')}
-        </Link>
 
         <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 shadow-xl shadow-black/10 backdrop-blur-sm">
           <div className="mb-6 text-center">
@@ -265,7 +258,7 @@ export default function LoginPage() {
                             type="button"
                             onClick={handleGoogleLogin}
                             disabled={loading}
-                            className="mb-4 flex h-14 w-full items-center justify-center rounded-2xl border border-white/10 bg-white px-5 transition hover:bg-stone-100 disabled:opacity-60"
+                            className="mb-4 flex h-14 w-full items-center justify-center rounded-2xl uhl-action px-5 transition disabled:opacity-60"
                           >
                             <div className="flex items-center gap-3">
                               <img
@@ -273,7 +266,7 @@ export default function LoginPage() {
                                 alt="Google"
                                 className="h-6 w-6 shrink-0"
                               />
-                              <span className="text-sm font-semibold text-black">
+                              <span className="text-sm font-semibold">
                                 {mode === 'login'
                                   ? t('googleSignIn')
                                   : t('googleRegister')}
@@ -323,7 +316,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-2xl bg-stone-100 px-5 py-3 text-sm font-medium text-stone-950 transition hover:bg-white disabled:opacity-60"
+              className="w-full rounded-2xl uhl-action uhl-primary disabled:opacity-60"
             >
               {loading
                 ? t('loading')

@@ -650,9 +650,9 @@ async function handleDeletePartnerBooking(bookingId: string) {
           <ProfileBrandBar />
           <Link
             href="/admin"
-            className="text-sm text-stone-400 transition hover:text-white"
+            className="uhl-action"
           >
-            ← Zurück zur Moderation
+            Zurück zur Moderation
           </Link>
 
           <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 shadow-xl shadow-black/10">
@@ -673,9 +673,9 @@ async function handleDeletePartnerBooking(bookingId: string) {
 
         <Link
           href="/admin"
-          className="text-sm text-stone-400 transition hover:text-white"
+          className="uhl-action"
         >
-          ← Zurück zur Moderation
+          Zurück zur Moderation
         </Link>
 
         <section className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-xl shadow-black/10">

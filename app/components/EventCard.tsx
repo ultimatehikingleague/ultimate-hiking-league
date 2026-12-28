@@ -169,7 +169,7 @@ export default function EventCard({
               href={`/events/${event.slug}`}
               className={
                 cardStyles.action +
-                ' inline-flex min-h-11 items-center gap-2 rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' +
+                ' inline-flex min-h-11 items-center gap-2 rounded-xl uhl-action uhl-primary ' +
                 (stretchedLink ? ' after:absolute after:inset-0 after:rounded-3xl' : '')
               }
             >

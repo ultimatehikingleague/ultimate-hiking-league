@@ -206,35 +206,13 @@ export default function CookieConsentBanner() {
             <button
               type="button"
               onClick={() => saveConsent('necessary_only')}
-              style={{
-                flex: '1 1 220px',
-                minHeight: '54px',
-                borderRadius: '18px',
-                border: '1px solid rgba(255,255,255,0.10)',
-                background: 'transparent',
-                color: '#e7e5e4',
-                fontSize: '15px',
-                fontWeight: 500,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
+              className="uhl-action min-h-13 flex-[1_1_220px]"
             >{t("essentialOnly")}</button>
 
             <button
               type="button"
               onClick={() => saveConsent('accepted_all')}
-              style={{
-                flex: '1 1 220px',
-                minHeight: '54px',
-                borderRadius: '18px',
-                border: 'none',
-                background: '#f5f5f4',
-                color: '#111827',
-                fontSize: '15px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
+              className="uhl-action min-h-13 flex-[1_1_220px]"
             >{t("acceptAll")}</button>
           </div>
 

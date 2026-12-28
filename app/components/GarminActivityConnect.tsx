@@ -24,7 +24,7 @@ type Connection = {
 }
 
 const button = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/20 px-4 py-2 text-sm font-medium hover:bg-white/10 disabled:opacity-50 sm:w-auto'
-const primaryButton = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-white disabled:opacity-50 sm:w-auto'
+const primaryButton = 'inline-flex min-h-11 w-full items-center justify-center rounded-xl uhl-action uhl-primary disabled:opacity-50 sm:w-auto'
 type GarminMessage = keyof typeof import('../../messages/en.json')['garminDisplay']
 const callbackMessages = new Map<string, GarminMessage>([
   ['connected', 'callbackConnected'],

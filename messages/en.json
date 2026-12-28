@@ -58,7 +58,7 @@
     "grandPrize": "Grand prize",
     "participation": "Entry",
     "freeUntil": "Free · until 19 October",
-    "viewChallenge": "View challenge →",
+    "viewChallenge": "View challenge",
     "participants": "Participants",
     "leagueProgress": "League progress",
     "topRankings": "Top rankings",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Skyscraper ranking",
     "elevationDescription": "The league’s elevation gain rankings. Hikers appear with at least 1,500 m of total elevation gain.",
     "unknown": "Unknown",
-    "backArrow": "← Back",
+    "backArrow": "Back",
     "rankings": "Rankings",
     "rankingHub": "Ranking hub",
     "rankingChoices": "Choose a ranking to explore the league by distance, nationality, elevation gain or past event results.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Three performance profiles within the same overall league.",
     "divisionHub": "Division hub",
     "division": "Division",
-    "viewDivision": "View division →",
+    "viewDivision": "View division",
     "backToDivisions": "← Back to divisions",
     "loadingDivision": "Loading rankings…",
     "platinumDescription": "Ambitious and active hikers, with a focus on consistency and steady progress over many kilometres.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profiles & events",
     "date": "Date",
     "distances": "Distances",
-    "viewEventRanking": "View event ranking →",
+    "viewEventRanking": "View event ranking",
     "months": "Months",
     "allMonths": "All months",
     "countries": "Countries",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Milestone rules and redemption"
   },
   "leagueRules": {
-    "back": "← Back",
+    "back": "Back",
     "league": "League",
     "title": "League rules",
     "intro": "Transparent, fair and clear: how records, divisions, rankings and seasons are scored in the Ultimate European Hiking League.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "The league aims to provide a fair, transparent and clear scoring system."
   },
   "faq": {
-    "back": "← Back to the homepage",
+    "back": "Back to the homepage",
     "intro": "Key questions about the Ultimate European Hiking League.",
     "costQuestion": "Does it cost anything to take part?",
     "costAnswer": "No. Participation is completely free.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Back to the homepage",
-    "backRankings": "← Back to rankings",
-    "backEvents": "← Back to events",
+    "backRankings": "Back to rankings",
+    "backEvents": "Back to events",
     "notFound": "Event not found",
     "notFoundDescription": "There is currently no event details page for this link.",
     "details": "Event details",
@@ -524,7 +524,7 @@
     "minLength": "The new password must be at least 6 characters long.",
     "mismatch": "The passwords do not match.",
     "updated": "Your password was changed successfully. You can now sign in again.",
-    "backArrow": "← Back to sign-in",
+    "backArrow": "Back to sign-in",
     "title": "Reset your password",
     "intro": "Choose a new password for your league account.",
     "newPassword": "New password",
@@ -536,7 +536,7 @@
     "providerError": "Error: {message}"
   },
   "publicProfile": {
-    "back": "← Back to rankings",
+    "back": "Back to rankings",
     "notFound": "Hiker not found 😢",
     "paused": "Your profile is currently paused.",
     "pausedDetails": "Your profile, hikes and ranking data are currently hidden from the public. You can still see your own profile. An admin can reactivate it if you want to appear in the league again.",
@@ -568,7 +568,7 @@
     "dailyForm": "Performance on the day"
   },
   "publicSearch": {
-    "back": "← Back to the homepage",
+    "back": "Back to the homepage",
     "title": "Search",
     "intro": "Find profiles and events",
     "placeholder": "Search by hiker, event, location or organiser…",
@@ -583,7 +583,7 @@
     "noEvents": "No events found."
   },
   "skyscraper": {
-    "back": "← Back to rankings",
+    "back": "Back to rankings",
     "rankings": "Rankings",
     "intro": "The league's elevation gain ranking. Participants are listed from at least",
     "pagination": "50 hikers per page. Search results show each hiker's actual rank.",
@@ -616,7 +616,7 @@
     "wait": "Please wait a moment."
   },
   "christmasChallenge": {
-    "back": "← Back to the homepage",
+    "back": "Back to the homepage",
     "intro": "Log as many verified kilometres as possible from 20 October to 15 December. Whoever covers the most kilometres by the end wins.",
     "period": "Dates",
     "shortDates": "20 Oct – 15 Dec",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Back to the admin preview",
     "opensOn": "The Milestone Shop opens on {date}.",
-    "back": "← Back to the Milestone Shop",
+    "back": "Back to the Milestone Shop",
     "title": "Milestone rules & redemption",
     "intro": "Find out how the Milestone Shop works and who to contact about redemption.",
     "earning": "Earn Milestones",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "The Ultimate Hiking League is operated by a business based in Germany. Where permitted by law, German law applies. Mandatory legal provisions applicable to users in other countries remain unaffected."
   },
   "purchase": {
-    "back": "← Back to the shop",
+    "back": "Back to the shop",
     "title": "Orders, payment and delivery",
     "withdrawal": "Withdrawal notice and model form",
     "body": "Seller: Philipp Dobrinski / ULTIMATE, sole proprietor, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germany. Contact: ultimatehikingleague@gmail.com.\n\nThe contract language is German. The product listing is an invitation to place an order. Before paying, you can review and correct your entries and check the total amount. You place your order when you complete the final step that obliges you to pay at the payment provider. We accept the order when successful payment is confirmed. If the total is €0, select “Place free order” to submit it. We accept it when the order is confirmed. You receive the contract confirmation, order details and withdrawal information by email. After the order is confirmed, a PDF invoice is also available on the order confirmation page. Please save your documents, as local access to the order is time-limited.\n\nAll prices are in EUR. VAT is not shown pursuant to Section 19 UStG. The shipping charges displayed before payment are added to the product price. We do not charge you separately for production, payment services or other internal processing. Payment by PayPal or credit or debit card is due when you order. We deliver to the confirmed delivery address in Germany, Austria or Switzerland. The estimated production and delivery time displayed for the selected shipping option runs from confirmation of payment. Statutory rights concerning defects apply.\n\nThe standard hiking calendar is printed to order and is not personalized for the customer. The right of withdrawal still applies. Please return goods to the seller’s address listed above, not to the production facility."
   },
   "withdrawal": {
-    "back": "← Back to the shop",
+    "back": "Back to the shop",
     "title": "Withdrawal and returns",
     "start": "Withdraw from the contract",
     "body": "Instructions on withdrawal for goods\n\nYou have the right to withdraw from this contract within fourteen days without giving any reason. The withdrawal period expires fourteen days from the day on which you, or a third party designated by you other than the carrier, takes physical possession of the last goods.\n\nTo exercise your right of withdrawal, you must inform us (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germany, email: ultimatehikingleague@gmail.com) of your decision to withdraw from this contract by a clear statement, such as a letter sent by post or an email. You may use the model withdrawal form provided, but it is not required. You can also withdraw electronically using the “Withdraw from the contract” button on our website. If you use this function, we will promptly send you an acknowledgment by email.\n\nTo meet the withdrawal deadline, it is sufficient to send your notice that you are exercising the right of withdrawal before the withdrawal period expires.\n\nEffects of withdrawal\nIf you withdraw from this contract, we will reimburse all payments we received from you, including delivery costs, except for additional costs arising from your choice of a delivery method other than the least expensive standard delivery we offer. We will reimburse you without undue delay and no later than fourteen days from the day we receive notice of your withdrawal from this contract. We will use the same means of payment as you used for the original transaction unless you expressly agreed otherwise. In no case will you incur any fees as a result of the reimbursement.\n\nWe may withhold reimbursement until we have received the goods back or until you have supplied evidence that you sent them back, whichever is earlier.\n\nYou must send back or hand over the goods to Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germany, without undue delay and in any event no later than fourteen days from the day you inform us of your withdrawal from this contract. The deadline is met if you send the goods before the fourteen-day period expires.\n\nYou bear the direct cost of returning the goods.\nYou are liable for any diminished value of the goods only if it results from handling beyond what is necessary to establish their nature, characteristics and functioning.\n\nModel withdrawal form\n(If you wish to withdraw from the contract, please complete and return this form.)\nTo: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Germany, ultimatehikingleague@gmail.com\nI/we (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the purchase of the following goods: ...\nOrdered on (*) / received on (*): ...\nName of consumer(s): ...\nAddress of consumer(s): ...\nSignature of consumer(s) (only if submitted on paper): ...\nDate: ...\n(*) Delete as appropriate.\n\nStatutory rights concerning defects are unaffected. If you receive defective goods, please contact us. The seller bears the costs necessary to provide the statutory remedy."

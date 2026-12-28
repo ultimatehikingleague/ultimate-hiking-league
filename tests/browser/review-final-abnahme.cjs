@@ -13,7 +13,7 @@ async function test() {
       if (request.method() === 'POST') posts.push(new URL(request.url()).pathname)
     })
     const visit = async path => assert.equal((await page.goto(base + path)).status(), 200, path)
-    await visit('/de/leaderboard')
+    await visit('/de/leaderboard/archive')
     const past = page.locator('a[href="/de/events/abnahme-felsenweg-2026"]')
     await past.getByText('5 Bewertungen', { exact: true }).waitFor()
     const score = await past.getByText(/★.*\/5/).innerText()

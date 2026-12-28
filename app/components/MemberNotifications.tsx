@@ -192,7 +192,7 @@ export default function MemberNotifications() {
       <p id="uhl-message-deletion" className="mt-4 text-sm text-stone-400">{labels.deletionHint}</p>
       {closeFailed && <p role="alert" className="mt-4 text-sm text-red-200">{labels.closeError}</p>}
       <button type="button" autoFocus disabled={closing} onClick={() => { if (!closing) void controller.current?.close() }}
-        className="mt-6 w-full rounded-xl bg-stone-100 px-5 py-3 font-semibold text-stone-950 hover:bg-white disabled:opacity-60 sm:w-auto">
+        className="mt-6 w-full rounded-xl uhl-action uhl-primary disabled:opacity-60 sm:w-auto">
         {labels.close}
       </button>
     </dialog>

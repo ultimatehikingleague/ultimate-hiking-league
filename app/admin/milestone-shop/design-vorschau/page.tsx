@@ -30,7 +30,7 @@ export default function LocalDesignPreview() {
   return (
     <main className="min-h-screen bg-[#080d16] py-10 text-white">
       <div className="mx-auto mb-8 max-w-7xl px-5 md:px-10">
-        <Link href="/admin/milestone-shop" className="text-sm text-cyan-300">← Zur Milestone-Verwaltung</Link>
+        <Link href="/admin/milestone-shop" className="uhl-action uhl-store">Zur Milestone-Verwaltung</Link>
         <h1 className="mt-4 text-2xl font-bold">Lokale Designvorschau</h1>
         <p className="mt-2 text-sm text-slate-300">Beispieldaten mit Demo-Codes. Die Angebotslinks sind deaktiviert.</p>
       </div>

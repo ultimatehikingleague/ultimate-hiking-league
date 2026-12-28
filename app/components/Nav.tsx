@@ -25,7 +25,7 @@ function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry }: NavI
       href={href}
       className={`group min-w-0 rounded-2xl border px-3 py-4 text-center [overflow-wrap:anywhere] transition-all duration-300 ${
         active
-          ? 'border-stone-100 bg-stone-100 text-stone-950 shadow-[0_10px_30px_rgba(255,255,255,0.12)]'
+          ? 'uhl-selected'
           : 'border-white/10 bg-black/20 text-stone-100 backdrop-blur-sm hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10 hover:shadow-[0_12px_30px_rgba(0,0,0,0.22)]'
       }`}
     >
@@ -33,7 +33,7 @@ function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry }: NavI
       {subtitle && <div
         className={`mt-1 text-balance text-xs uppercase tracking-[0.12em] transition ${
           active
-            ? 'text-stone-600'
+            ? 'text-stone-300'
             : 'text-stone-400 group-hover:text-stone-200'
         }`}
       >
@@ -98,7 +98,7 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
       />
 
       <NavItem
-        href="/leaderboard"
+        href="/leaderboard/overall"
         title={t("rankings")}
         subtitle={t("allRankings")}
         active={pathname === '/leaderboard' || pathname.startsWith('/leaderboard/')}

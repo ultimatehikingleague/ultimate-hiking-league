@@ -73,3 +73,45 @@ body {
   outline: 2px solid var(--month-accent);
   outline-offset: 4px;
 }
+
+/* Shared UHL controls. Section-specific controls keep their own palette. */
+.uhl-sitebar {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:#141312; padding:10px clamp(14px,3vw,40px); flex-wrap:wrap;
+}
+.uhl-action, .uhl-ranks a, .uhl-ranks summary {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; padding:10px 17px; border-radius:12px;
+  color:#f6f5f2; font-size:14px; font-weight:600; line-height:1.35;
+  background:linear-gradient(165deg,#323332,#1b1c1d 80%) padding-box,
+    linear-gradient(155deg,#73736e,#373836 52%,#535452) border-box;
+  border:1px solid transparent; box-shadow:inset 0 1px #ffffff08,0 3px 8px #0002;
+  transition:filter .16s,transform .16s; text-align:center;
+}
+.uhl-action.uhl-primary {
+  background:linear-gradient(155deg,#504433,#2d2821 80%) padding-box,
+    linear-gradient(150deg,#d9bd87,#71624a 55%,#9a8056) border-box;
+  color:#ffe7b9;
+}
+:is(.uhl-action,.uhl-ranks a,.uhl-ranks summary):hover { filter:brightness(1.17) }
+:is(.uhl-action,.uhl-ranks a,.uhl-ranks summary):active { transform:scale(.98) }
+:is(.uhl-action,.uhl-ranks a,.uhl-ranks summary):focus-visible { outline:2px solid #f3d9a8; outline-offset:3px }
+.uhl-ranks {background:#141312;padding:2px 14px 14px}
+.uhl-ranks > div {display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.uhl-ranks a {font-size:13px;padding:10px 13px;color:#d4d4d2}
+.uhl-ranks a:first-child {color:#ffe7ab;background:linear-gradient(150deg,#44301c,#221c17);border-color:#977139}
+.uhl-ranks a[aria-current] {background:linear-gradient(165deg,#eceae5,#b6b5b2);color:#171717}
+.uhl-ranks a:first-child[aria-current] {background:linear-gradient(160deg,#ffe5a0,#c99341);color:#26190b}
+.uhl-ranks details {display:none}
+@media(max-width:1120px){
+  .uhl-ranks > div {display:none}
+  .uhl-ranks details {display:block}
+  .uhl-ranks summary {width:100%;cursor:pointer;color:#bbb;list-style:none}
+  .uhl-ranks summary::-webkit-details-marker {display:none}
+  .uhl-ranks summary strong {margin-left:auto;color:#f6d395}
+  .uhl-ranks details > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:8px}
+  .uhl-ranks a {padding-inline:6px}
+  .uhl-sitebar .uhl-action {padding-inline:12px}
+}
+.uhl-selected {color:#f7f6f2;border-color:#aaa69b99;background:linear-gradient(150deg,#474746,#282929);box-shadow:inset 0 1px #ffffff18}
+.uhl-action.uhl-store {color:#a1eddf;border-color:#68cdbb73;background:linear-gradient(145deg,#193837,#162624)}

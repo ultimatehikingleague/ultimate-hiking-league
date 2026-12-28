@@ -1,3 +1,4 @@
+import { Stars } from './Rating'
 import { formatReviewCount, reviewCategories, reviewCopy } from '@/app/lib/review-copy'
 import type { PublicReview, ReviewSummary } from '@/app/lib/event-reviews'
 
@@ -14,7 +15,7 @@ export function ReviewBadge({ score, review_count, locale, stacked = false }: Re
 }
 
 export function ReviewScore({ score, locale }: { score: number; locale: string }) {
-  return <span className="font-semibold tabular-nums text-amber-300"><span aria-hidden="true">★</span> {Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(score)}/5</span>
+  return <span className="font-semibold tabular-nums text-amber-300"><Stars score={score} /> {Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(score)}/5</span>
 }
 
 export function ReviewEntries({ rows, locale, organizer = false }: { rows: PublicReview[]; locale: string; organizer?: boolean }) {
@@ -32,7 +33,7 @@ export function ReviewEntries({ rows, locale, organizer = false }: { rows: Publi
           <div key={category} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-2">
             <dt className="break-words text-sm text-stone-300">{copy[category]}</dt>
             <dd className="whitespace-nowrap text-amber-300" aria-label={`${row.stars[index]}/5 ${copy.score}`}>
-              <span aria-hidden="true">{'★'.repeat(row.stars[index])}{'☆'.repeat(5-row.stars[index])}</span>
+              <Stars score={row.stars[index]} />
             </dd>
             {row.comments[index] && <dd className="col-span-2 whitespace-pre-wrap break-words text-sm text-stone-200">{row.comments[index]}</dd>}
           </div>

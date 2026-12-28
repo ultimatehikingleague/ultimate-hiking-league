@@ -58,7 +58,7 @@
     "grandPrize": "Nagroda główna",
     "participation": "Udział",
     "freeUntil": "Bezpłatnie do 19 października",
-    "viewChallenge": "Zobacz wyzwanie →",
+    "viewChallenge": "Zobacz wyzwanie",
     "participants": "Uczestnicy",
     "leagueProgress": "Liga w liczbach",
     "topRankings": "Czołówka rankingów",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Ranking Skyscraper",
     "elevationDescription": "Ranking przewyższeń w lidze. Wymagane co najmniej 1500 m łącznego podejścia.",
     "unknown": "Nieznane",
-    "backArrow": "← Wstecz",
+    "backArrow": "Wstecz",
     "rankings": "Rankingi",
     "rankingHub": "Przegląd rankingów",
     "rankingChoices": "Wybierz ranking według kilometrów, narodowości, przewyższeń lub wyników zakończonych wydarzeń.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Trzy różne profile wyników w tej samej lidze ogólnej.",
     "divisionHub": "Przegląd dywizji",
     "division": "Dywizja",
-    "viewDivision": "Przejdź do dywizji →",
+    "viewDivision": "Przejdź do dywizji",
     "backToDivisions": "← Wróć do dywizji",
     "loadingDivision": "Wczytywanie rankingu…",
     "platinumDescription": "Dywizja dla ambitnych i aktywnych wędrowców. Liczy się regularność i stały postęp na długich dystansach.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profile i wydarzenia",
     "date": "Data",
     "distances": "Dystanse",
-    "viewEventRanking": "Przejdź do rankingu wydarzenia →",
+    "viewEventRanking": "Przejdź do rankingu wydarzenia",
     "months": "Miesiące",
     "allMonths": "Wszystkie miesiące",
     "countries": "Kraje",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Zasady Milestone i realizacja kodów"
   },
   "leagueRules": {
-    "back": "← Wstecz",
+    "back": "Wstecz",
     "league": "Liga",
     "title": "Regulamin ligi",
     "intro": "Przejrzyste i uczciwe zasady klasyfikacji wpisów, dywizji, rankingów i sezonów w Ultimate European Hiking League.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "Celem ligi jest uczciwy, przejrzysty i zrozumiały system klasyfikacji."
   },
   "faq": {
-    "back": "← Wróć na stronę główną",
+    "back": "Wróć na stronę główną",
     "intro": "Najczęstsze pytania o Ultimate European Hiking League.",
     "costQuestion": "Czy udział jest płatny?",
     "costAnswer": "Nie. Udział jest całkowicie bezpłatny.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Wróć na stronę główną",
-    "backRankings": "← Wróć do rankingów",
-    "backEvents": "← Wróć do wydarzeń",
+    "backRankings": "Wróć do rankingów",
+    "backEvents": "Wróć do wydarzeń",
     "notFound": "Nie znaleziono wydarzenia",
     "notFoundDescription": "Pod tym adresem nie ma jeszcze strony ze szczegółami wydarzenia.",
     "details": "Szczegóły wydarzenia",
@@ -524,7 +524,7 @@
     "minLength": "Nowe hasło musi mieć co najmniej 6 znaków.",
     "mismatch": "Hasła się nie zgadzają.",
     "updated": "Hasło zostało zmienione. Możesz się ponownie zalogować.",
-    "backArrow": "← Wróć do logowania",
+    "backArrow": "Wróć do logowania",
     "title": "Zresetuj hasło",
     "intro": "Ustaw nowe hasło do konta w lidze.",
     "newPassword": "Nowe hasło",
@@ -536,7 +536,7 @@
     "providerError": "Błąd: {message}"
   },
   "publicProfile": {
-    "back": "← Wróć do rankingu",
+    "back": "Wróć do rankingu",
     "notFound": "Nie znaleziono wędrowca 😢",
     "paused": "Twój profil jest obecnie wstrzymany.",
     "pausedDetails": "Twój profil, wędrówki i wyniki w rankingu są obecnie ukryte publicznie. Nadal możesz przeglądać swój profil. Jeśli chcesz wrócić do ligi, administrator może ponownie aktywować Twój profil.",
@@ -568,7 +568,7 @@
     "dailyForm": "Forma dnia"
   },
   "publicSearch": {
-    "back": "← Wróć na stronę główną",
+    "back": "Wróć na stronę główną",
     "title": "Szukaj",
     "intro": "Znajdź profile i wydarzenia",
     "placeholder": "Szukaj wędrowców, wydarzeń, miejscowości lub organizatorów…",
@@ -583,7 +583,7 @@
     "noEvents": "Nie znaleziono wydarzeń."
   },
   "skyscraper": {
-    "back": "← Wróć do rankingów",
+    "back": "Wróć do rankingów",
     "rankings": "Rankingi",
     "intro": "Ranking przewyższeń w lidze. Wymagany wynik to co najmniej",
     "pagination": "50 wędrowców na stronie. Nawet po wyszukaniu widać rzeczywiste miejsce w rankingu.",
@@ -616,7 +616,7 @@
     "wait": "Chwileczkę."
   },
   "christmasChallenge": {
-    "back": "← Wróć na stronę główną",
+    "back": "Wróć na stronę główną",
     "intro": "Od 20 października do 15 grudnia zbierz jak najwięcej zweryfikowanych kilometrów. Wygrywa osoba z największą liczbą kilometrów na koniec wyzwania.",
     "period": "Okres",
     "shortDates": "20 paź. – 15 gru.",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Wróć do podglądu administratora",
     "opensOn": "Sklep Milestone zostanie otwarty {date}.",
-    "back": "← Wróć do sklepu Milestone",
+    "back": "Wróć do sklepu Milestone",
     "title": "Zasady Milestone i realizacja kodów",
     "intro": "Dowiedz się, jak działa sklep Milestone i do kogo zgłaszać pytania dotyczące realizacji kodu.",
     "earning": "Zbieranie Milestones",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "Ultimate Hiking League prowadzi firma z siedzibą w Niemczech. W zakresie dopuszczalnym przez przepisy stosuje się prawo niemieckie. Bezwzględnie obowiązujące przepisy mające zastosowanie do użytkowników w innych krajach pozostają w mocy."
   },
   "purchase": {
-    "back": "← Wróć do sklepu",
+    "back": "Wróć do sklepu",
     "title": "Zamówienie, płatność i dostawa",
     "withdrawal": "Pouczenie o prawie odstąpienia od umowy i wzór formularza",
     "body": "Sprzedawca: Philipp Dobrinski / ULTIMATE, jednoosobowa działalność gospodarcza, Ansbacher Straße 4a, 91452 Wilhermsdorf, Niemcy. Kontakt: ultimatehikingleague@gmail.com.\n\nJęzykiem umowy jest niemiecki. Prezentacja produktu stanowi zaproszenie do złożenia zamówienia. Przed płatnością można sprawdzić i poprawić wprowadzone dane oraz zweryfikować kwotę łączną. Zamówienie składają Państwo, wykonując u dostawcy płatności ostatni krok zamówienia z obowiązkiem zapłaty. Przyjmujemy zamówienie w chwili potwierdzenia udanej płatności. Jeśli kwota łączna wynosi 0 €, zamówienie składają Państwo przyciskiem „Złóż bezpłatne zamówienie”. Przyjmujemy je z chwilą potwierdzenia zamówienia. Potwierdzenie umowy z danymi zamówienia i informacją o odstąpieniu otrzymają Państwo e-mailem. Po potwierdzeniu zamówienia fakturę można dodatkowo pobrać w formacie PDF na stronie potwierdzenia zamówienia. Prosimy zachować dokumenty, ponieważ dostęp do zamówienia w przeglądarce jest ograniczony czasowo.\n\nWszystkie ceny podano w EUR. Zgodnie z § 19 UStG nie wykazujemy podatku VAT. Do ceny towaru doliczamy koszty wysyłki podane przed płatnością. Nie naliczamy dodatkowych opłat za produkcję, obsługę płatności ani inne wewnętrzne czynności związane z realizacją. Płatność przez PayPal lub kartą kredytową albo debetową następuje przy składaniu zamówienia. Dostawa następuje na potwierdzony adres w Niemczech, Austrii lub Szwajcarii. Przewidywany czas produkcji i dostawy podany dla wybranej metody wysyłki liczy się od potwierdzenia płatności. Obowiązują ustawowe uprawnienia z tytułu wad.\n\nStandardowy kalendarz wędrówek drukujemy po zamówieniu, bez indywidualnej personalizacji. Prawo do odstąpienia od umowy pozostaje w mocy. Zwroty należy kierować na podany powyżej adres sprzedawcy, nie na adres zakładu produkcyjnego."
   },
   "withdrawal": {
-    "back": "← Wróć do sklepu",
+    "back": "Wróć do sklepu",
     "title": "Odstąpienie od umowy i zwrot",
     "start": "Odstąp od umowy",
     "body": "Pouczenie o prawie odstąpienia od umowy dotyczącej towarów\n\nMają Państwo prawo odstąpić od tej umowy w terminie czternastu dni bez podania przyczyny. Termin do odstąpienia od umowy wynosi czternaście dni od dnia, w którym weszli Państwo w posiadanie ostatniego towaru lub w którym wskazana przez Państwa osoba trzecia inna niż przewoźnik weszła w posiadanie ostatniego towaru.\n\nAby skorzystać z prawa odstąpienia od umowy, muszą Państwo poinformować nas (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Niemcy, e-mail: ultimatehikingleague@gmail.com) o decyzji o odstąpieniu od tej umowy w drodze jednoznacznego oświadczenia, na przykład w piśmie wysłanym pocztą lub wiadomości e-mail. Mogą Państwo użyć załączonego wzoru formularza odstąpienia od umowy, choć nie jest to obowiązkowe. Mogą Państwo również odstąpić elektronicznie, wybierając „Odstąp od umowy” na naszej stronie. W takim przypadku niezwłocznie wyślemy e-mailem potwierdzenie otrzymania oświadczenia.\n\nAby zachować termin odstąpienia od umowy, wystarczy wysłać informację o skorzystaniu z prawa odstąpienia przed upływem terminu.\n\nSkutki odstąpienia od umowy\nJeśli odstąpią Państwo od tej umowy, zwrócimy wszystkie otrzymane od Państwa płatności, w tym koszty dostawy (z wyjątkiem dodatkowych kosztów wynikających z wyboru sposobu dostawy innego niż najtańsza zwykła dostawa, którą oferujemy), niezwłocznie i najpóźniej w ciągu czternastu dni od dnia, w którym otrzymaliśmy informację o odstąpieniu od tej umowy. Zwrotu dokonamy przy użyciu tej samej metody płatności, której użyli Państwo w pierwotnej transakcji, chyba że wyraźnie uzgodniliśmy z Państwem inną metodę. Nie poniosą Państwo żadnych opłat w związku ze zwrotem płatności.\n\nMożemy wstrzymać zwrot płatności do chwili otrzymania towarów z powrotem lub dostarczenia przez Państwa dowodu ich odesłania, w zależności od tego, które zdarzenie nastąpi wcześniej.\n\nProsimy odesłać lub przekazać towary na adres Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Niemcy, niezwłocznie i w każdym razie najpóźniej w ciągu czternastu dni od dnia, w którym poinformowali nas Państwo o odstąpieniu od umowy. Termin zostanie zachowany, jeśli wyślą Państwo towary przed upływem czternastu dni.\n\nPonoszą Państwo bezpośrednie koszty zwrotu towarów.\nOdpowiadają Państwo za ewentualne zmniejszenie wartości towarów tylko wtedy, gdy wynika ono z obchodzenia się z nimi w sposób wykraczający poza to, co jest niezbędne do sprawdzenia ich charakteru, właściwości i funkcjonowania.\n\nWzór formularza odstąpienia od umowy\n(Jeśli chcą Państwo odstąpić od umowy, prosimy wypełnić i odesłać ten formularz.)\nAdresat: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Niemcy, ultimatehikingleague@gmail.com\nNiniejszym informuję/informujemy (*) o odstąpieniu od zawartej przeze mnie/przez nas (*) umowy sprzedaży następujących towarów: ...\nData zamówienia (*) / odbioru (*): ...\nImię i nazwisko konsumenta(-ów): ...\nAdres konsumenta(-ów): ...\nPodpis konsumenta(-ów) (tylko jeżeli formularz jest przesyłany w wersji papierowej): ...\nData: ...\n(*) Niepotrzebne skreślić.\n\nUstawowe uprawnienia z tytułu wad pozostają w mocy. W razie wady towaru prosimy o kontakt. Koszty niezbędne do wykonania ustawowych obowiązków związanych z usunięciem wady ponosi sprzedawca."

@@ -27,6 +27,6 @@ export default function GuestReviewInvite({ locale }: { locale: string }) {
 
   if (!guest) return null
   return <p className="text-sm text-stone-400">
-    {message}{' '}<Link href="/login?mode=register" className="text-stone-200 underline underline-offset-4 hover:text-white">{action}</Link>
+    {message}{' '}<Link href="/login?mode=register" className="uhl-action ms-2">{action}</Link>
   </p>
 }

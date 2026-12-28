@@ -58,7 +58,7 @@
     "grandPrize": "Hauptpreis",
     "participation": "Teilnahme",
     "freeUntil": "Kostenlos · bis 19. Oktober",
-    "viewChallenge": "Challenge ansehen →",
+    "viewChallenge": "Challenge ansehen",
     "participants": "Teilnehmer",
     "leagueProgress": "Liga-Stand",
     "topRankings": "Top Rankings",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Skyscraper Ranking",
     "elevationDescription": "Die Höhenmeter-Rangliste der Liga. Sichtbar ab mindestens 1500 hm Gesamtleistung.",
     "unknown": "Unbekannt",
-    "backArrow": "← Zurück",
+    "backArrow": "Zurück",
     "rankings": "Ranglisten",
     "rankingHub": "Ranking Hub",
     "rankingChoices": "Wähle eine Rangliste, um die Liga nach Kilometern, Nationalität, Höhenmetern oder vergangenen Event-Rankings zu erkunden.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Drei klare Leistungsprofile innerhalb derselben Overall-Liga.",
     "divisionHub": "Division Hub",
     "division": "Division",
-    "viewDivision": "Zur Division →",
+    "viewDivision": "Zur Division",
     "backToDivisions": "← Zurück zu Divisionen",
     "loadingDivision": "Lade Rangliste…",
     "platinumDescription": "Ambitionierte Hiker mit hoher Aktivität. Fokus liegt auf Kontinuität und stetigem Fortschritt über viele Kilometer hinweg.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profile & Events",
     "date": "Datum",
     "distances": "Distanzen",
-    "viewEventRanking": "Zum Event-Ranking →",
+    "viewEventRanking": "Zum Event-Ranking",
     "months": "Monate",
     "allMonths": "Alle Monate",
     "countries": "Länder",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Milestone-Regeln & Einlösung"
   },
   "leagueRules": {
-    "back": "← Zurück",
+    "back": "Zurück",
     "league": "Liga",
     "title": "Ligaregeln",
     "intro": "Transparent, fair und nachvollziehbar: So werden Records, Divisionen, Rankings und Saisons in der Ultimate European Hiking League gewertet.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "Ziel der Liga ist ein faires, transparentes und nachvollziehbares Bewertungssystem."
   },
   "faq": {
-    "back": "← Zurück zur Startseite",
+    "back": "Zurück zur Startseite",
     "intro": "Die wichtigsten Fragen zur Ultimate European Hiking League.",
     "costQuestion": "Kostet die Teilnahme etwas?",
     "costAnswer": "Nein. Die Teilnahme ist komplett kostenlos.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Zurück zur Startseite",
-    "backRankings": "← Zurück zu Ranglisten",
-    "backEvents": "← Zurück zu Events",
+    "backRankings": "Zurück zu Ranglisten",
+    "backEvents": "Zurück zu Events",
     "notFound": "Event nicht gefunden",
     "notFoundDescription": "Für diesen Link gibt es aktuell noch keine Event-Detailseite.",
     "details": "Event-Details",
@@ -524,7 +524,7 @@
     "minLength": "Das neue Passwort muss mindestens 6 Zeichen lang sein.",
     "mismatch": "Die Passwörter stimmen nicht überein.",
     "updated": "Dein Passwort wurde erfolgreich geändert. Du kannst dich jetzt neu einloggen.",
-    "backArrow": "← Zurück zum Login",
+    "backArrow": "Zurück zum Login",
     "title": "Passwort zurücksetzen",
     "intro": "Vergib hier dein neues Passwort für deinen Zugang zur Liga.",
     "newPassword": "Neues Passwort",
@@ -536,7 +536,7 @@
     "providerError": "Fehler: {message}"
   },
   "publicProfile": {
-    "back": "← Zurück zum Ranking",
+    "back": "Zurück zum Ranking",
     "notFound": "Hiker nicht gefunden 😢",
     "paused": "Dein Profil ist aktuell pausiert.",
     "pausedDetails": "Dein Profil, deine Wanderungen und deine Ranking-Daten werden derzeit öffentlich nicht angezeigt. Du selbst kannst dein Profil weiterhin sehen. Wenn du wieder in der Liga erscheinen möchtest, kann der Admin dein Profil wieder aktivieren.",
@@ -568,7 +568,7 @@
     "dailyForm": "Tagesform"
   },
   "publicSearch": {
-    "back": "← Zurück zur Startseite",
+    "back": "Zurück zur Startseite",
     "title": "Suche",
     "intro": "Profile & Events finden",
     "placeholder": "Nach Hiker, Event, Ort oder Veranstalter suchen…",
@@ -583,7 +583,7 @@
     "noEvents": "Keine Events gefunden."
   },
   "skyscraper": {
-    "back": "← Zurück zu Ranglisten",
+    "back": "Zurück zu Ranglisten",
     "rankings": "Ranglisten",
     "intro": "Die Höhenmeter-Rangliste der Liga. Sichtbar ab mindestens",
     "pagination": "50 Hiker pro Seite. Bei der Suche bleibt der echte Rang sichtbar.",
@@ -616,7 +616,7 @@
     "wait": "Einen Moment bitte."
   },
   "christmasChallenge": {
-    "back": "← Zurück zur Startseite",
+    "back": "Zurück zur Startseite",
     "intro": "Sammle vom 20. Oktober bis 15. Dezember so viele verifizierte Kilometer wie möglich. Wer am Ende die meisten Kilometer erreicht, gewinnt.",
     "period": "Zeitraum",
     "shortDates": "20. Okt. – 15. Dez.",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Zurück zur Admin-Vorschau",
     "opensOn": "Der Milestone Shop öffnet am {date}.",
-    "back": "← Zum Milestone-Shop",
+    "back": "Zum Milestone-Shop",
     "title": "Milestone-Regeln & Einlösung",
     "intro": "Hier erfährst du, wie der Milestone-Shop funktioniert und wer bei Fragen zur Einlösung dein Ansprechpartner ist.",
     "earning": "Milestones sammeln",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "Die Ultimate Hiking League wird von einem Unternehmen mit Sitz in Deutschland betrieben. Soweit gesetzlich zulässig, gilt deutsches Recht. Zwingende gesetzliche Bestimmungen, die für Nutzerinnen und Nutzer in anderen Ländern Anwendung finden, bleiben unberührt."
   },
   "purchase": {
-    "back": "← Zum Shop",
+    "back": "Zum Shop",
     "title": "Bestellung, Zahlung und Lieferung",
     "withdrawal": "Widerrufsbelehrung und Musterformular",
     "body": "Verkäufer: Philipp Dobrinski / ULTIMATE, Einzelunternehmen, Ansbacher Straße 4a, 91452 Wilhermsdorf, Deutschland. Kontakt: ultimatehikingleague@gmail.com.\n\nVertragssprache ist Deutsch. Die Produktdarstellung ist eine Einladung zur Bestellung. Vor der Zahlung können Sie Ihre Eingaben und den Gesamtbetrag prüfen und korrigieren. Mit dem abschließenden zahlungspflichtigen Bestellschritt beim Zahlungsanbieter geben Sie Ihre Bestellung ab. Wir nehmen diese mit der Bestätigung der erfolgreichen Zahlung an. Bei einem Gesamtbetrag von 0 € geben Sie die Bestellung über die Schaltfläche „Kostenlos bestellen“ ab. Wir nehmen diese mit der Bestellbestätigung an. Sie erhalten die Vertragsbestätigung mit Bestelldaten und Widerrufsinformationen per E-Mail. Die Rechnung steht nach bestätigtem Bestellabschluss zusätzlich als PDF auf der Bestellbestätigungsseite bereit. Bitte speichern Sie Ihre Unterlagen; der lokale Bestellzugriff ist zeitlich begrenzt.\n\nAlle Preise in EUR. Gemäß § 19 UStG wird keine Umsatzsteuer ausgewiesen. Zum Warenpreis kommen die vor der Zahlung ausgewiesenen Versandkosten hinzu. Produktions-, Zahlungsdienst- und weitere interne Abwicklungskosten berechnen wir Ihnen nicht zusätzlich. Zahlung per PayPal oder Kredit-/Debitkarte erfolgt bei Bestellung. Lieferung an die bestätigte Lieferadresse in Deutschland, Österreich oder der Schweiz. Die zur ausgewählten Versandart angezeigte voraussichtliche Produktions- und Lieferzeit gilt ab bestätigter Zahlung. Es gelten die gesetzlichen Mängelrechte.\n\nDer Standard-Wanderkalender wird nach Bestellung gedruckt, ist aber nicht kundenspezifisch personalisiert. Das Widerrufsrecht bleibt bestehen. Rücksendungen bitte an die oben genannte Verkäuferanschrift, nicht an den Produktionsbetrieb."
   },
   "withdrawal": {
-    "back": "← Zum Shop",
+    "back": "Zum Shop",
     "title": "Widerruf und Rücksendung",
     "start": "Vertrag widerrufen",
     "body": "Widerrufsbelehrung für Waren\n\nSie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die letzte Ware in Besitz genommen haben bzw. hat.\n\nUm Ihr Widerrufsrecht auszuüben, müssen Sie uns (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Deutschland, E-Mail: ultimatehikingleague@gmail.com) mittels einer eindeutigen Erklärung (z. B. einem mit der Post versandten Brief oder einer E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können Ihren Vertrag auch über die Schaltfläche „Vertrag widerrufen“ auf unserer Website elektronisch widerrufen. Bei Nutzung dieser Funktion übermitteln wir Ihnen unverzüglich eine Eingangsbestätigung per E-Mail.\n\nZur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.\n\nFolgen des Widerrufs\nWenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.\n\nWir können die Rückzahlung verweigern, bis wir die Waren wieder zurückerhalten haben oder bis Sie den Nachweis erbracht haben, dass Sie die Waren zurückgesandt haben, je nachdem, welches der frühere Zeitpunkt ist.\n\nSie haben die Waren unverzüglich und in jedem Fall spätestens binnen vierzehn Tagen ab dem Tag, an dem Sie uns über den Widerruf dieses Vertrags unterrichten, an Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Deutschland zurückzusenden oder zu übergeben. Die Frist ist gewahrt, wenn Sie die Waren vor Ablauf der Frist von vierzehn Tagen absenden.\n\nSie tragen die unmittelbaren Kosten der Rücksendung der Waren.\nSie müssen für einen etwaigen Wertverlust der Waren nur aufkommen, wenn dieser Wertverlust auf einen zur Prüfung der Beschaffenheit, Eigenschaften und Funktionsweise der Waren nicht notwendigen Umgang mit ihnen zurückzuführen ist.\n\nMuster-Widerrufsformular\n(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)\nAn: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Deutschland, ultimatehikingleague@gmail.com\nHiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren: ...\nBestellt am (*) / erhalten am (*): ...\nName des/der Verbraucher(s): ...\nAnschrift des/der Verbraucher(s): ...\nUnterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier): ...\nDatum: ...\n(*) Unzutreffendes streichen.\n\nGesetzliche Mängelrechte bleiben unberührt. Bei mangelhafter Ware wenden Sie sich bitte an uns; die zur gesetzlichen Nacherfüllung erforderlichen Kosten trägt der Verkäufer."

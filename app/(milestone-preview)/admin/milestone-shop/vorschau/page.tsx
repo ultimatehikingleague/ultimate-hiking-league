@@ -20,7 +20,7 @@ export default function Preview() {
  if (!state) return <MilestoneShop previewRewards={rewards} />
  return (
    <main className="min-h-screen bg-[#080d16] px-6 py-12 text-white">
-     <Link href="/admin/milestone-shop" className="text-cyan-300">← {t('manageRewards')}</Link>
+     <Link href="/admin/milestone-shop" className="uhl-action uhl-store">{t('manageRewards')}</Link>
      <p role="status" className="mt-8">{t(state)}</p>
    </main>
  )

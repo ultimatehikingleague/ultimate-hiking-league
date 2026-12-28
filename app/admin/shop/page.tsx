@@ -139,7 +139,7 @@ export default function ShopAdminPage() {
 
         <Link
           href="/admin"
-          className="inline-flex items-center gap-2 text-sm text-stone-400 transition hover:text-white"
+          className="uhl-action"
         >
           <ArrowLeft size={17} />
           Zurück zur UHL-Administration
@@ -222,7 +222,7 @@ export default function ShopAdminPage() {
                   </p>
 
                   {section.title === 'Rechnungen' ? <InvoiceBackupButton /> : section.href ? (
-                    <Link href={section.href} className="mt-5 inline-block font-semibold text-emerald-300 underline">{section.action} →</Link>
+                    <Link href={section.href} className="mt-5 uhl-action uhl-store">{section.action}</Link>
                   ) : <div className="mt-5 text-xs font-semibold uppercase tracking-wider text-stone-500">In Vorbereitung</div>}
                 </div>
               )

@@ -1,5 +1,4 @@
 import { getLocale, getTranslations } from 'next-intl/server'
-import Link from '@/i18n/prototype/LocalizedLink'
 import { notFound } from 'next/navigation'
 import { supabase } from '../../lib/supabase'
 import { CalendarDays, Trophy, CircleCheck } from 'lucide-react'
@@ -163,12 +162,6 @@ const challengeRanking = (participantHikers ?? [])
             >
             <div className="mx-auto max-w-6xl px-6 py-12 md:px-10 md:py-16">
                 <BrandHeader />
-                <Link
-                href="/"
-                className="inline-block text-sm text-stone-300 transition hover:text-white"
-                >
-                {t('back')}
-                </Link>
 
                 <div className="mt-8 max-w-4xl rounded-[2rem] border border-white/15 bg-black/35 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm md:p-8">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-amber-200">

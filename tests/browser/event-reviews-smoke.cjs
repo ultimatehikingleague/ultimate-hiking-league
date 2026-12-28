@@ -44,6 +44,7 @@ async function run() {
     for (const [locale, [events, organizers, verified]] of Object.entries(languages)) {
       await visit('/' + locale + '/leaderboard/event-reviews')
       await page.getByRole('heading', { name: events, exact: true }).waitFor()
+      await page.locator('.uhl-ranks summary').click()
       const organizerLink = page.getByRole('link', { name: organizers, exact: true })
       assert.equal(await organizerLink.getAttribute('href'), '/' + locale + '/leaderboard/organizer-reviews')
       await organizerLink.click()

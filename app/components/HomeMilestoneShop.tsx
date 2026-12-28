@@ -61,8 +61,8 @@ export default function HomeMilestoneShop() {
           sizes="(min-width: 768px) 210px, 170px"
           className="aspect-[1287/1222] w-[170px] max-w-full object-contain drop-shadow-[0_8px_24px_rgba(0,229,213,0.16)] transition-[filter] duration-300 group-hover:drop-shadow-[0_8px_32px_rgba(0,229,213,0.32)] md:w-[210px]"
         />
-        <span className="mt-2 text-sm font-semibold tracking-wide text-cyan-200 transition-colors group-hover:text-white">
-          {t('link')}{' '}<span aria-hidden="true">→</span>
+        <span className="mt-2 uhl-action uhl-store">
+          {t('link')}
         </span>
       </button>
 

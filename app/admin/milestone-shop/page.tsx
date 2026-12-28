@@ -336,7 +336,7 @@ export default function MilestoneShopAdminPage() {
   return (
     <main className="min-h-screen bg-[#141312] px-6 py-12 text-white md:px-10">
       <div className="mx-auto max-w-7xl">
-        <Link href="/admin" className="text-sm text-stone-400 hover:text-white">← Zurück zur UHL-Administration</Link>
+        <Link href="/admin" className="uhl-action">Zurück zur UHL-Administration</Link>
         {access === 'loading' ? <p className="mt-8 text-stone-400" role="status">Milestone-Verwaltung wird geladen …</p>
           : access === 'denied' ? <section className="mt-8 rounded-3xl border border-white/10 p-8"><h1 className="text-2xl font-bold">Kein Zugriff</h1><p className="mt-3 text-stone-400">Melde dich mit deinem Admin-Konto an, um Angebote zu verwalten.</p><Link href="/login" className="mt-4 inline-block text-cyan-300 underline">Anmelden</Link>{loadError && <p role="alert" className="mt-3 text-red-300">{loadError}</p>}</section>
           : <>
@@ -348,9 +348,9 @@ export default function MilestoneShopAdminPage() {
             </section>
 
             <LaunchControl />
-            {process.env.NODE_ENV === 'development' && <Link href="/admin/milestone-shop/design-vorschau" className="mt-4 inline-block text-sm text-cyan-300 underline">Lokale Vorschau mit Beispielangeboten →</Link>}
+            {process.env.NODE_ENV === 'development' && <Link href="/admin/milestone-shop/design-vorschau" className="mt-4 uhl-action uhl-store">Lokale Vorschau mit Beispielangeboten →</Link>}
             <div className="mt-6" aria-live="polite">{message && <p role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-200">{message}</p>}</div>
-            {message && newCodeRewardId !== null && <a className="mt-2 inline-block text-sm text-cyan-300 underline" href={`#gutscheincodes-${newCodeRewardId}`}>Zum Codeimport →</a>}
+            {message && newCodeRewardId !== null && <a className="mt-2 uhl-action uhl-store" href={`#gutscheincodes-${newCodeRewardId}`}>Zum Codeimport →</a>}
             {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-400/10 p-4 text-red-200">{error}</p>}
 
             <div className="mt-8 grid items-start gap-8 xl:grid-cols-2">

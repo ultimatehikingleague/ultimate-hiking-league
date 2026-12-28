@@ -7,7 +7,6 @@ import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import ReviewRankingCards from '../components/reviews/ReviewRankingCards'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { eventAdIndex, getPartnerAds } from '../lib/partnerBookings'
-import Link from '@/i18n/prototype/LocalizedLink'
 import { formatDistanceKm } from '../lib/activity/display'
 import { supabase } from '../lib/supabase'
 import EventsFilterClient from '../components/EventsFilterClient'
@@ -245,14 +244,6 @@ export default async function EventsPage() {
               <p className="mx-auto mt-5 max-w-3xl text-lg font-medium text-stone-200">{t('intro')}</p>
             </div>
 
-            <div className="mt-6 flex justify-center">
-              <Link
-                href="/"
-                className="inline-block rounded-full border border-white/10 bg-black/20 px-4 py-2 text-sm text-stone-200 transition hover:border-white/20 hover:bg-white/10"
-              >
-                {t('backHome')}
-              </Link>
-            </div>
           </header>
         </div>
       </section>

@@ -1,11 +1,5 @@
-import { setPolishRequestLocale } from '@/i18n/polish-route'
-import { prototypeMetadata } from '@/i18n/prototype/metadata'
-import Page from '@/app/leaderboard/page'
+import { redirect } from 'next/navigation'
 
-export const dynamic = 'force-dynamic'
-
-export const metadata = prototypeMetadata('pl', '/leaderboard')
-export default function LocalizedPage() {
-  setPolishRequestLocale()
-  return <Page />
+export default function LegacyRankingHub() {
+  redirect('/pl/leaderboard/overall')
 }

@@ -15,7 +15,8 @@ const routes = [
   ['/de/organizers/abnahme-wanderwerk', 'Veranstalterseite'],
   ['/de/events', 'Eventkalender'],
   ['/de/datenschutz#event-reviews', 'Datenschutzinformationen'],
-  ['/de/leaderboard', 'Sportliche Ranglisten und vergangene Veranstaltungen'],
+  ['/de/leaderboard/overall', 'Sportliche Ranglisten'],
+  ['/de/leaderboard/archive', 'Vergangene Veranstaltungen'],
 ] as const
 
 export default function Acceptance() {

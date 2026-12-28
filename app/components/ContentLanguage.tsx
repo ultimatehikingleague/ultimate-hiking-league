@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { splitLanguagePath } from '../../i18n/public-paths'
 import { useLocale } from 'next-intl'
+import BackToHomeButton from './BackToHomeButton'
+import LeaderboardSubnav from './LeaderboardSubnav'
 import LanguageSwitcher from './LanguageSwitcher'
 
 const translated = new Set([
@@ -21,9 +23,11 @@ export default function ContentLanguage({ children }: { children: ReactNode }) {
   const locale = useLocale()
   const hasOwnNavigation = pathname === '/' || pathname === '/shop' || pathname === '/shop/schorschys-wanderkalender-2027' || pathname === '/milestone-shop'
   return <>
-    {!hasOwnNavigation && <header className="flex w-full justify-end bg-[#141312] px-4 pt-3 md:px-6">
+    {!hasOwnNavigation && <header className="uhl-sitebar">
+      <BackToHomeButton />
       <LanguageSwitcher compact />
     </header>}
-    <main className="flex-1" lang={translated.has(pathname) || /^\/(events|challenges)\//.test(pathname) || /^\/\d+$/.test(pathname) ? locale : 'de'}>{children}</main>
+    <LeaderboardSubnav key={pathname} pathname={pathname} />
+    <main className="flex-1" lang={translated.has(pathname) || pathname.startsWith('/leaderboard/') || pathname.startsWith('/organizers/') || /^\/(events|challenges)\//.test(pathname) || /^\/\d+$/.test(pathname) ? locale : 'de'}>{children}</main>
   </>
 }

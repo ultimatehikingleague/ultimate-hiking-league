@@ -58,7 +58,7 @@
     "grandPrize": "Grote prijs",
     "participation": "Deelname",
     "freeUntil": "Gratis · tot 19 oktober",
-    "viewChallenge": "Bekijk de challenge →",
+    "viewChallenge": "Bekijk de challenge",
     "participants": "Deelnemers",
     "leagueProgress": "De competitie in cijfers",
     "topRankings": "Topklassementen",
@@ -83,7 +83,7 @@
     "skyscraperRanking": "Skyscraper-ranking",
     "elevationDescription": "Het klassement op basis van stijgingsmeters. Wandelaars verschijnen vanaf in totaal 1.500 stijgingsmeters.",
     "unknown": "Onbekend",
-    "backArrow": "← Terug",
+    "backArrow": "Terug",
     "rankings": "Klassementen",
     "rankingHub": "Alle klassementen",
     "rankingChoices": "Kies een klassement op basis van afstand, nationaliteit of stijgingsmeters, of bekijk resultaten van afgelopen evenementen.",
@@ -120,7 +120,7 @@
     "divisionProfiles": "Drie prestatieprofielen binnen dezelfde algemene competitie.",
     "divisionHub": "Alle divisies",
     "division": "Divisie",
-    "viewDivision": "Bekijk de divisie →",
+    "viewDivision": "Bekijk de divisie",
     "backToDivisions": "← Terug naar de divisies",
     "loadingDivision": "Klassement wordt geladen…",
     "platinumDescription": "Voor ambitieuze, zeer actieve wandelaars. Regelmaat en gestage vooruitgang over vele kilometers staan centraal.",
@@ -138,7 +138,7 @@
     "profilesEvents": "Profielen en evenementen",
     "date": "Datum",
     "distances": "Afstanden",
-    "viewEventRanking": "Bekijk het evenementenklassement →",
+    "viewEventRanking": "Bekijk het evenementenklassement",
     "months": "Maanden",
     "allMonths": "Alle maanden",
     "countries": "Landen",
@@ -244,7 +244,7 @@
     "milestoneFooterRules": "Milestone-regels en inwisselen"
   },
   "leagueRules": {
-    "back": "← Terug",
+    "back": "Terug",
     "league": "Competitie",
     "title": "Competitiereglement",
     "intro": "Duidelijk, eerlijk en controleerbaar. Zo worden Records, divisies, klassementen en seizoenen beoordeeld in de Ultimate European Hiking League.",
@@ -358,7 +358,7 @@
     "fairnessGoal": "De competitie streeft naar een eerlijk, transparant en controleerbaar beoordelingssysteem."
   },
   "faq": {
-    "back": "← Terug naar de startpagina",
+    "back": "Terug naar de startpagina",
     "intro": "De meestgestelde vragen over Ultimate European Hiking League.",
     "costQuestion": "Kost deelname geld?",
     "costAnswer": "Nee. Meedoen is helemaal gratis.",
@@ -419,8 +419,8 @@
   },
   "eventDetail": {
     "backHome": "← Terug naar de homepage",
-    "backRankings": "← Terug naar ranglijsten",
-    "backEvents": "← Terug naar evenementen",
+    "backRankings": "Terug naar ranglijsten",
+    "backEvents": "Terug naar evenementen",
     "notFound": "Evenement niet gevonden",
     "notFoundDescription": "Voor deze link is nog geen evenementpagina beschikbaar.",
     "details": "Evenementdetails",
@@ -524,7 +524,7 @@
     "minLength": "Het nieuwe wachtwoord moet minimaal 6 tekens bevatten.",
     "mismatch": "De wachtwoorden komen niet overeen.",
     "updated": "Je wachtwoord is gewijzigd. Je kunt nu opnieuw inloggen.",
-    "backArrow": "← Terug naar inloggen",
+    "backArrow": "Terug naar inloggen",
     "title": "Wachtwoord opnieuw instellen",
     "intro": "Kies een nieuw wachtwoord voor je competitieaccount.",
     "newPassword": "Nieuw wachtwoord",
@@ -536,7 +536,7 @@
     "providerError": "Fout: {message}"
   },
   "publicProfile": {
-    "back": "← Terug naar ranglijsten",
+    "back": "Terug naar ranglijsten",
     "notFound": "Wandelaar niet gevonden",
     "paused": "Je profiel is momenteel gepauzeerd.",
     "pausedDetails": "Je profiel, wandelingen en klassementsgegevens zijn momenteel niet openbaar. Je kunt je eigen profiel nog wel bekijken. Wil je weer zichtbaar zijn in de competitie, dan kan een beheerder je profiel opnieuw activeren.",
@@ -568,7 +568,7 @@
     "dailyForm": "Prestaties per datum"
   },
   "publicSearch": {
-    "back": "← Terug naar de homepage",
+    "back": "Terug naar de homepage",
     "title": "Zoeken",
     "intro": "Zoek profielen en evenementen",
     "placeholder": "Zoeken op wandelaar, evenement, locatie of organisator.",
@@ -583,7 +583,7 @@
     "noEvents": "Geen evenementen gevonden."
   },
   "skyscraper": {
-    "back": "← Terug naar ranglijsten",
+    "back": "Terug naar ranglijsten",
     "rankings": "Ranglijsten",
     "intro": "Het klassement van de competitie op basis van stijgingsmeters. Je verschijnt vanaf",
     "pagination": "50 wandelaars per pagina. Zoekresultaten tonen de werkelijke rang van elke wandelaar.",
@@ -616,7 +616,7 @@
     "wait": "Even geduld."
   },
   "christmasChallenge": {
-    "back": "← Terug naar de homepage",
+    "back": "Terug naar de homepage",
     "intro": "Verzamel van 20 oktober tot en met 15 december zo veel mogelijk geverifieerde kilometers. Wie aan het einde de meeste kilometers heeft, wint.",
     "period": "Periode",
     "shortDates": "20 okt. – 15 dec.",
@@ -974,7 +974,7 @@
     "calculationResult": "{points} Milestones",
     "backToPreview": "Terug naar de beheerderspreview",
     "opensOn": "De Milestone Shop opent op {date}.",
-    "back": "← Naar de Milestone Shop",
+    "back": "Naar de Milestone Shop",
     "title": "Milestone-regels en inwisselen",
     "intro": "Lees hoe de Milestone Shop werkt en bij wie je terechtkunt met vragen over het inwisselen.",
     "earning": "Milestones verdienen",
@@ -1096,13 +1096,13 @@
     "applicableLaw": "Ultimate Hiking League wordt geëxploiteerd door een onderneming die in Duitsland is gevestigd. Voor zover wettelijk toegestaan, is Duits recht van toepassing. Dwingende wettelijke bepalingen die gelden voor gebruikers in andere landen, blijven onverlet."
   },
   "purchase": {
-    "back": "← Terug naar de winkel",
+    "back": "Terug naar de winkel",
     "title": "Bestellingen, betalingen en levering",
     "withdrawal": "Informatie over herroeping en modelformulier",
     "body": "Verkoper: Philipp Dobrinski / ULTIMATE, eenmanszaak, Ansbacher Straße 4a, 91452 Wilhermsdorf, Duitsland. Contact: ultimatehikingleague@gmail.com.\n\nDe contracttaal is Duits. De productpresentatie is een uitnodiging om een bestelling te plaatsen. Vóór betaling kunt u uw gegevens controleren en corrigeren en het totaalbedrag controleren. U plaatst uw bestelling bij de laatste stap met betalingsverplichting bij de betaaldienst. Wij aanvaarden de bestelling met de bevestiging dat de betaling is gelukt. Als het totaal € 0 is, plaatst u de bestelling met de knop ‘Gratis bestellen’. Wij aanvaarden deze met de bestelbevestiging. U ontvangt per e-mail de contractbevestiging met de bestelgegevens en informatie over herroeping. Na bevestiging van de bestelling is de factuur ook als pdf beschikbaar op de bestelbevestigingspagina. Sla uw documenten op: de lokale toegang tot de bestelling is beperkt in de tijd.\n\nAlle prijzen zijn in EUR. Overeenkomstig § 19 UStG wordt geen btw afzonderlijk vermeld. De vóór betaling getoonde verzendkosten komen boven op de prijs van het product. Wij brengen productie-, betaaldienst- en andere interne verwerkingskosten niet afzonderlijk in rekening. U betaalt bij de bestelling via PayPal of met een creditcard of betaalkaart. Wij leveren op het bevestigde afleveradres in Duitsland, Oostenrijk of Zwitserland. De geschatte productie- en levertijd voor de gekozen verzendmethode gaat in zodra de betaling is bevestigd. De wettelijke rechten bij gebreken zijn van toepassing.\n\nDe standaardwandelkalender wordt na bestelling gedrukt, maar wordt niet op maat van de klant gepersonaliseerd. Het herroepingsrecht blijft van toepassing. Stuur retourzendingen naar het hierboven vermelde adres van de verkoper en niet naar de productielocatie."
   },
   "withdrawal": {
-    "back": "← Terug naar de winkel",
+    "back": "Terug naar de winkel",
     "title": "Herroeping en retourneren",
     "start": "Overeenkomst herroepen",
     "body": "Informatie over het herroepingsrecht voor goederen\n\nU hebt het recht om deze overeenkomst binnen veertien dagen zonder opgave van redenen te herroepen. De herroepingstermijn verstrijkt veertien dagen na de dag waarop u of een door u aangewezen derde die niet de vervoerder is, het laatste goed fysiek in bezit heeft genomen.\n\nOm uw herroepingsrecht uit te oefenen, moet u ons (Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Duitsland, e-mail: ultimatehikingleague@gmail.com) via een ondubbelzinnige verklaring, bijvoorbeeld een brief per post of een e-mail, informeren dat u de overeenkomst wilt herroepen. U kunt het bijgevoegde modelformulier voor herroeping gebruiken. Dat is niet verplicht. U kunt de overeenkomst ook elektronisch herroepen via de herroepingsknop op onze website. Als u die functie gebruikt, sturen wij u onverwijld een ontvangstbevestiging per e-mail.\n\nVoor het naleven van de herroepingstermijn volstaat het dat u de herroepingsverklaring verzendt voordat de termijn verstrijkt.\n\nGevolgen van herroeping\nAls u deze overeenkomst herroept, vergoeden wij alle betalingen die wij van u hebben ontvangen, inclusief leveringskosten, met uitzondering van de extra kosten doordat u een andere leveringsmethode heeft gekozen dan onze goedkoopste standaardlevering. Wij betalen zonder onnodige vertraging terug en uiterlijk veertien dagen nadat wij uw herroepingsverklaring ontvangen. Wij gebruiken hetzelfde betaalmiddel als bij de oorspronkelijke transactie, tenzij uitdrukkelijk anders met u is overeengekomen. Wij brengen voor de terugbetaling geen kosten in rekening.\n\nWij mogen wachten met terugbetalen totdat wij de goederen hebben ontvangen of totdat u heeft aangetoond dat u de goederen hebt teruggezonden, afhankelijk van wat het eerst gebeurt.\n\nU moet de goederen zonder onnodige vertraging en uiterlijk binnen veertien dagen nadat u ons over de herroeping hebt geïnformeerd terugzenden of overhandigen aan Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Duitsland. U bent op tijd als u de goederen vóór het verstrijken van de termijn van veertien dagen verzendt.\n\nU draagt de rechtstreekse kosten van de retourzending.\nU bent alleen aansprakelijk voor waardevermindering van de goederen die het gevolg is van verdergaand gebruik dan nodig is om de aard, de kenmerken en de werking van de goederen vast te stellen.\n\nModelformulier voor herroeping\n(Wilt u de overeenkomst herroepen, vul dit formulier dan in en stuur het terug.)\nAan: Philipp Dobrinski / ULTIMATE, Ansbacher Straße 4a, 91452 Wilhermsdorf, Duitsland, ultimatehikingleague@gmail.com\nIk/wij (*) deel/delen (*) u hierbij mee dat ik/wij (*) onze overeenkomst betreffende de verkoop van de volgende goederen herroep/herroepen (*): ...\nBesteld op (*) / ontvangen op (*): ...\nNaam van de consument(en): ...\nAdres van de consument(en): ...\nHandtekening van de consument(en) (alleen wanneer het formulier op papier wordt verstuurd): ...\nDatum: ...\n(*) Doorhalen wat niet van toepassing is.\n\nDe wettelijke rechten bij gebreken blijven gelden. Neem contact met ons op als u een gebrekkig product ontvangt. De verkoper draagt de kosten die nodig zijn voor de wettelijke oplossing."

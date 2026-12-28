@@ -100,7 +100,7 @@ export default async function HikerPage({
 
           <Link
             href="/leaderboard/overall"
-            className="mb-6 inline-block text-sm text-stone-400 transition hover:text-white"
+            className="mb-6 uhl-action"
           >
             {t('back')}
           </Link>
@@ -139,7 +139,7 @@ export default async function HikerPage({
 
             <Link
               href="/leaderboard/overall"
-              className="mb-6 inline-block text-sm text-stone-400 transition hover:text-white"
+              className="mb-6 uhl-action"
             >
               {t('back')}
             </Link>
@@ -160,7 +160,7 @@ export default async function HikerPage({
 
           <Link
             href="/leaderboard/overall"
-            className="mb-6 inline-block text-sm text-stone-400 transition hover:text-white"
+            className="mb-6 uhl-action"
           >
             {t('back')}
           </Link>
@@ -288,7 +288,7 @@ const elevationPerKm =
 
         <Link
           href="/leaderboard/overall"
-          className="text-sm text-stone-400 transition hover:text-white"
+          className="mb-6 uhl-action"
         >
           {t('back')}
         </Link>
