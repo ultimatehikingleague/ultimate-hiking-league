@@ -3,18 +3,18 @@ import Unit from '../Unit'
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import s from './info.module.css'
-import type { guide } from '../guide'
-import type { labels } from '../labels'
 type Score = { parts: number[]; points: number; annual: number; speed: number }
 const start = { km: '50', gain: '500', pace: '5', actual: '50', hours: '10', minutes: '0' }
 export default function Calculator({
   locale,
+  seasonLimit,
   g,
   t,
 }: {
   locale: string
-  g: ReturnType<typeof guide>
-  t: ReturnType<typeof labels>
+  seasonLimit: string
+  g: typeof import('../../../../messages/en.json')['hotyGuide']
+  t: typeof import('../../../../messages/en.json')['hoty']
 }) {
   const [values, set] = useState(start)
   const [timed, toggle] = useState(false)
@@ -122,7 +122,7 @@ export default function Calculator({
         <span>{g.per}</span>
         <div>
           <strong>{score ? fmt(score.points) : '–'}</strong> / 100
-          <Unit locale={locale} />
+          <Unit points={t.points} unit={g.unit} />
         </div>
         {!valid ? <p>{g.invalid}</p> : score === null ? <p>{t.error}</p> : null}
         {names.map((n, i) => (
@@ -131,7 +131,7 @@ export default function Calculator({
               {n}
               <b>
                 {score ? fmt(score.parts[i]) : '–'} / {i ? 25 : 50}
-                <Unit locale={locale} />
+                <Unit points={t.points} unit={g.unit} />
               </b>
             </div>
             <progress aria-label={n} max={i ? 25 : 50} value={score?.parts[i] ?? 0} />
@@ -141,8 +141,8 @@ export default function Calculator({
           {g.annual}
           <br />
           <b>
-            {score ? fmt(score.annual) : '–'} / {Number(1200).toLocaleString(locale)}
-            <Unit locale={locale} />
+            {score ? fmt(score.annual) : '–'} / {seasonLimit}
+            <Unit points={t.points} unit={g.unit} />
           </b>
         </div>
         <small>{g.note}</small>

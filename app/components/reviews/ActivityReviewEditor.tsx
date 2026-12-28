@@ -1,19 +1,18 @@
 'use client'
 
+import { useMessages } from 'next-intl'
 import { notifyReviewChange } from '@/app/lib/review-refresh'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '@/app/lib/supabase'
-import { reviewCopy } from '@/app/lib/review-copy'
-import { reviewPolicyCopy } from '@/app/lib/review-policy-copy'
-import ReviewFields, { emptyReviewDraft, reviewOptIn } from './ReviewFields'
+import ReviewFields, { emptyReviewDraft } from './ReviewFields'
 
 type OwnReview = { id: number; status: string; stars: number[]; comments: (string | null)[]; show_name: boolean; pending_revision: boolean; editable: boolean }
 
-export default function ActivityReviewEditor({ recordId, locale }: { recordId: number; locale: string }) {
+export default function ActivityReviewEditor({ recordId }: { recordId: number }) {
   const router = useRouter()
-  const copy = reviewCopy(locale)
-  const policy = reviewPolicyCopy(locale)
+  const copy = useMessages().reviews
+  const policy = useMessages().reviewPolicy
   const [eventId, setEventId] = useState<number>()
   const [eligible, setEligible] = useState(false)
   const [own, setOwn] = useState<OwnReview>()
@@ -87,10 +86,10 @@ export default function ActivityReviewEditor({ recordId, locale }: { recordId: n
       </div>}
     </> : <label className="flex items-center gap-3 font-semibold">
       <input type="checkbox" className="accent-amber-300" checked={open} onChange={event => toggle(event.target.checked)} />
-      {reviewOptIn(locale)}
+      {policy.optIn}
     </label>}
     {open && <form onSubmit={submit} className="space-y-4">
-      <ReviewFields locale={locale} value={draft} onChange={setDraft} />
+      <ReviewFields value={draft} onChange={setDraft} />
       <div className="flex flex-wrap gap-3">
         <button disabled={busy} className="rounded-xl bg-amber-300 px-4 py-2 font-semibold text-black">{copy.send}</button>
         <button type="button" disabled={busy} onClick={() => toggle(false)} className="underline">{policy.cancel}</button>

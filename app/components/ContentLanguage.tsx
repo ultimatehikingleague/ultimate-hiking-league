@@ -2,19 +2,15 @@
 
 import type { ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
-import { splitLanguagePath } from '../../i18n/public-paths'
+import { isPublicLanguagePath, splitLanguagePath } from '../../i18n/public-paths'
 import { useLocale } from 'next-intl'
 import BackToHomeButton from './BackToHomeButton'
 import LeaderboardSubnav from './LeaderboardSubnav'
 import LanguageSwitcher from './LanguageSwitcher'
 
 const translated = new Set([
-  '/', '/search', '/skyscraper', '/kontakt', '/logout', '/cookie-einstellungen', '/shop',
-  '/shop/checkout', '/shop/bestellung', '/shop/schorschys-wanderkalender-2027', '/milestone-shop', '/rules', '/faq', '/events', '/login', '/reset-password', '/leaderboard', '/leaderboard/overall', '/leaderboard/country',
-  '/milestone-shop/regeln', '/datenschutz', '/impressum', '/disclaimer',
-  '/shop/bestellinformationen', '/shop/widerruf', '/shop/widerruf/erklaeren',
-  '/account', '/account/calendar', '/account/rewards', '/garmin/return',
-  '/division', '/division/silver', '/division/gold', '/division/platinum',
+  '/logout', '/shop/checkout', '/shop/bestellung', '/milestone-shop', '/login', '/reset-password',
+  '/milestone-shop/regeln', '/account', '/account/calendar', '/account/rewards', '/garmin/return',
 ])
 
 export default function ContentLanguage({ children }: { children: ReactNode }) {
@@ -28,6 +24,6 @@ export default function ContentLanguage({ children }: { children: ReactNode }) {
       <LanguageSwitcher compact />
     </header>}
     <LeaderboardSubnav key={pathname} pathname={pathname} />
-    <main className="flex-1" lang={translated.has(pathname) || pathname.startsWith('/leaderboard/') || pathname.startsWith('/organizers/') || /^\/(events|challenges)\//.test(pathname) || /^\/\d+$/.test(pathname) ? locale : 'de'}>{children}</main>
+    <main className="flex-1" lang={translated.has(pathname) || isPublicLanguagePath(pathname) ? locale : 'de'}>{children}</main>
   </>
 }

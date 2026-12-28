@@ -8,10 +8,10 @@ import { BrandPlacement } from '../components/PartnerPlacements'
 import { getPartnerAds } from '../lib/partnerBookings'
 import { garminAttribution } from '../lib/activity/garmin-attribution'
 import Link from '@/i18n/prototype/LocalizedLink'
-import { formatDistanceKm, formatElevationMeters, formatElapsedTime } from '../lib/activity/display'
+import { formatElapsedTime } from '../lib/activity/display'
 import { supabase } from '../lib/supabase'
 import CorrectionRequestForm from '../components/CorrectionRequestForm'
-import { formatRankingDistance } from '@/i18n/display'
+import { formatRankingDistance, formatProfileDate, formatProfileSpeed } from '@/i18n/display'
 import { getSeasonYear, SEASON_RANKINGS_START } from '../lib/season'
 import { fetchProfileRanking } from '../lib/rankings'
 import SeasonRefresh from '../components/SeasonRefresh'
@@ -45,17 +45,6 @@ function getRecordStatusClass(status: string | null) {
   }
 
   return 'border border-stone-300/20 bg-stone-300/5 text-stone-300'
-}
-
-function formatSpeed(speed: number | null) {
-  if (speed === null || speed === undefined) return '—'
-  return `${speed} km/h`
-}
-
-function formatDate(dateText: string | null) {
-  if (!dateText) return '—'
-  const date = new Date(dateText)
-  return date.toLocaleDateString('de-DE')
 }
 
 
@@ -391,10 +380,10 @@ const elevationPerKm =
               division={hikerData.division}
               icon={Trophy}
             />
-            <ProfileStatCard label={t('averageSpeed')} value={formatSpeed(hikerData.avg_speed)} division={hikerData.division} icon={Gauge} />
-            <ProfileStatCard label={t('averageEventSpeed')} value={eventAvgSpeed !== null ? `${eventAvgSpeed.toFixed(2)} km/h` : '-'} division={hikerData.division} icon={Gauge} />
-            <ProfileStatCard label={t('elevation')} value={`${Math.round(totalElevation).toLocaleString('de-DE')} hm`} division={hikerData.division} icon={Mountain} />
-            <ProfileStatCard label={t('elevationPerKm')} value={elevationPerKm !== null ? `${elevationPerKm.toFixed(1)} hm/km` : '-'} division={hikerData.division} icon={TrendingUp} />
+            <ProfileStatCard label={t('averageSpeed')} value={formatProfileSpeed(hikerData.avg_speed, locale) + " km/h"} division={hikerData.division} icon={Gauge} />
+            <ProfileStatCard label={t('averageEventSpeed')} value={eventAvgSpeed !== null ? `${formatRankingDistance(eventAvgSpeed, locale)} km/h` : '-'} division={hikerData.division} icon={Gauge} />
+            <ProfileStatCard label={t('elevation')} value={`${Math.round(totalElevation).toLocaleString(locale)} hm`} division={hikerData.division} icon={Mountain} />
+            <ProfileStatCard label={t('elevationPerKm')} value={elevationPerKm !== null ? `${elevationPerKm.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hm/km` : '-'} division={hikerData.division} icon={TrendingUp} />
             <ProfileStatCard
               label="Skyscraper"
               value={ranks.skyscraper ? `#${ranks.skyscraper}` : ranks.skyscraperUnavailable ? ui('rankingUnavailable') : t('pending')}
@@ -442,7 +431,7 @@ const elevationPerKm =
                     <div className={profileStyles.recordHeader}>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm text-stone-500">
-                          {formatDate(event?.event_date ?? record.activity_date)}
+                          {formatProfileDate(event?.event_date ?? record.activity_date, locale)}
                         </div>
 
                         <div className={profileStyles.recordTitle}>
@@ -507,17 +496,17 @@ const elevationPerKm =
 
                     <div className={`${profileStyles.recordMetrics} grid-cols-2 [overflow-wrap:anywhere]`}>
                       <ProfileRecordMetric label={t('distance')}>
-                        {formatDistanceKm(record.distance_km) ?? '—'} km
+                        {formatRankingDistance(record.distance_km, locale) ?? '—'} km
                       </ProfileRecordMetric>
                       <ProfileRecordMetric label={t('time')}>
                         {formatElapsedTime(record.time_text, record.time_hours) ?? '—'}
                       </ProfileRecordMetric>
                       <ProfileRecordMetric label={t('speed')}>
-                        {formatSpeed(record.avg_speed)}
+                        {formatProfileSpeed(record.avg_speed, locale) + " km/h"}
                       </ProfileRecordMetric>
                       <ProfileRecordMetric label={t('elevation')}>
                         {typeof record.elevation_gain === 'number'
-                          ? `${formatElevationMeters(record.elevation_gain)} hm`
+                          ? `${record.elevation_gain.toLocaleString(locale, { maximumFractionDigits: 0 })} hm`
                           : '—'}
                       </ProfileRecordMetric>
                       <ProfileRecordMetric label={t('dailyForm')}>

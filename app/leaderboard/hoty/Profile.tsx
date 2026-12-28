@@ -1,10 +1,9 @@
+import { getMessages } from 'next-intl/server'
 import Unit from './Unit'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { ChevronDown, Trophy } from 'lucide-react'
 import { getSeasonYear, underReview } from '../../lib/season'
 import { firstYear, formatter, standings } from './data'
-import { guide } from './guide'
-import { labels } from './labels'
 import s from './hoty.module.css'
 
 export default async function HotyProfile({
@@ -21,8 +20,8 @@ export default async function HotyProfile({
   const y = Number(requested)
   const year = Number.isInteger(y) && y >= firstYear && y <= current ? y : current
   const rows = await standings(year, id)
+  const { hotyGuide: g, hoty: t } = await getMessages()
   const a = rows?.[0],
-    t = labels(locale),
     fmt = formatter(locale)
   const date = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', timeZone: 'UTC' })
   return (
@@ -31,7 +30,7 @@ export default async function HotyProfile({
         <div>
           <span className={s.eyebrow}>
             <Trophy size={16} /> HOTY · {year}
-            {year < current ? ' · ' + (underReview(year) ? guide(locale).provisional : guide(locale).closed) : ''}
+            {year < current ? ' · ' + (underReview(year) ? g.provisional : g.closed) : ''}
           </span>
         </div>
         <Link className={s.secondary} href={'/leaderboard/hoty?year=' + year}>
@@ -50,7 +49,7 @@ export default async function HotyProfile({
             <span>
               <small>{t.points}</small>
               {fmt(a.points)}
-              <Unit locale={locale} />
+              <Unit points={t.points} unit={g.unit} />
             </span>
             <span>
               <small>{t.count}</small>
@@ -65,7 +64,7 @@ export default async function HotyProfile({
                 <strong>{e.title}</strong>
                 <b>
                   {fmt(e.points)}
-                  <Unit locale={locale} />
+                  <Unit points={t.points} unit={g.unit} />
                 </b>
               </div>
               <div className={s.split}>
@@ -73,21 +72,21 @@ export default async function HotyProfile({
                   {t.distance}{' '}
                   <b>
                     {fmt(e.distance)}
-                    <Unit locale={locale} />
+                    <Unit points={t.points} unit={g.unit} />
                   </b>
                 </span>
                 <span>
                   {t.speed}{' '}
                   <b>
                     {fmt(e.speed)}
-                    <Unit locale={locale} />
+                    <Unit points={t.points} unit={g.unit} />
                   </b>
                 </span>
                 <span>
                   {t.ascent}{' '}
                   <b>
                     {fmt(e.ascent)}
-                    <Unit locale={locale} />
+                    <Unit points={t.points} unit={g.unit} />
                   </b>
                 </span>
               </div>
@@ -97,7 +96,7 @@ export default async function HotyProfile({
           {a.count === 12 && a.events && (
             <p className={s.floor}>
               {t.minimum} · {fmt(a.events[11].points)}
-              <Unit locale={locale} />
+              <Unit points={t.points} unit={g.unit} />
             </p>
           )}
         </details>

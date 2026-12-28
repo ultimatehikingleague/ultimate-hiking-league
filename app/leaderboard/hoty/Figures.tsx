@@ -1,7 +1,7 @@
-import { guide } from './guide'
+import { useMessages } from 'next-intl'
 import s from './hoty.module.css'
 export default function Figures({ locale }: { locale: string }) {
-  const g = guide(locale)
+  const g = useMessages().hotyGuide
   return (
     <dl className={s.figures}>
       {[g.performances, g.eventMax, g.seasonMax].map((label, i) => (

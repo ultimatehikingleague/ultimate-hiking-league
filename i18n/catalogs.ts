@@ -1,5 +1,4 @@
-import type { PilotLocale, PublishedLocale } from './language-register'
-import type { Wave1Locale } from './wave1'
+import type { PilotLocale, CatalogLanguage } from './language-register'
 
 export const catalogs = {
   de: () => import('../messages/de.json').then(module => module.default),
@@ -10,7 +9,34 @@ export const catalogs = {
   it: () => import('../messages/it.json').then(module => module.default),
   es: () => import('../messages/es.json').then(module => module.default),
   cs: () => import('../messages/cs.json').then(module => module.default),
-} satisfies Record<PublishedLocale | Wave1Locale, () => Promise<typeof import('../messages/en.json')>>
+  da: () => import('../messages/da.json').then(module => module.default),
+  nb: () => import('../messages/nb.json').then(module => module.default),
+  hu: () => import('../messages/hu.json').then(module => module.default),
+  sv: () => import('../messages/sv.json').then(module => module.default),
+  is: () => import('../messages/is.json').then(module => module.default),
+  pt: () => import('../messages/pt.json').then(module => module.default),
+  el: () => import('../messages/el.json').then(module => module.default),
+  fi: () => import('../messages/fi.json').then(module => module.default),
+  sl: () => import('../messages/sl.json').then(module => module.default),
+  sk: () => import('../messages/sk.json').then(module => module.default),
+  et: () => import('../messages/et.json').then(module => module.default),
+  lt: () => import('../messages/lt.json').then(module => module.default),
+  lv: () => import('../messages/lv.json').then(module => module.default),
+  sr: () => import('../messages/sr.json').then(module => module.default),
+  ro: () => import('../messages/ro.json').then(module => module.default),
+  bg: () => import('../messages/bg.json').then(module => module.default),
+  hr: () => import('../messages/hr.json').then(module => module.default),
+  ca: () => import('../messages/ca.json').then(module => module.default),
+  lb: () => import('../messages/lb.json').then(module => module.default),
+  ga: () => import('../messages/ga.json').then(module => module.default),
+  mt: () => import('../messages/mt.json').then(module => module.default),
+  tr: () => import('../messages/tr.json').then(module => module.default),
+  rm: () => import('../messages/rm.json').then(module => module.default),
+  cnr: () => import('../messages/cnr.json').then(module => module.default),
+  nn: () => import('../messages/nn.json').then(module => module.default),
+  uk: () => import('../messages/uk.json').then(module => module.default),
+  ru: () => import('../messages/ru.json').then(module => module.default),
+} satisfies Record<CatalogLanguage, () => Promise<typeof import('../messages/en.json')>>
 
 export const pilotCatalogs = {
   fr: () => import('../messages/pilot/fr.json').then(module => module.default),

@@ -1,20 +1,16 @@
 'use client'
 
+import { useMessages } from 'next-intl'
 import { useId } from 'react'
-import { reviewCategories, reviewCopy } from '@/app/lib/review-copy'
-import { reviewPolicyCopy } from '@/app/lib/review-policy-copy'
+import { reviewCategories } from '@/app/lib/review-copy'
 import Link from '@/i18n/prototype/LocalizedLink'
 
 export type ReviewDraft = { stars: number[]; comments: string[]; named: boolean }
 export const emptyReviewDraft = () => ({ stars: Array<number>(7).fill(0), comments: Array<string>(7).fill(''), named: false })
 
-export function reviewOptIn(locale: string) {
-  return ({ de: 'Ich möchte diese Veranstaltung bewerten.', en: 'I would like to review this event.', fr: 'Je souhaite évaluer cet événement.', nl: 'Ik wil dit evenement beoordelen.', it: 'Vorrei recensire questo evento.', es: 'Quiero valorar este evento.', pl: 'Chcę ocenić to wydarzenie.', cs: 'Chci ohodnotit tuto akci.' })[locale] ?? 'I would like to review this event.'
-}
-
-export default function ReviewFields({ locale, value, onChange }: { locale: string; value: ReviewDraft; onChange: (next: ReviewDraft) => void }) {
-  const copy = reviewCopy(locale)
-  const policy = reviewPolicyCopy(locale)
+export default function ReviewFields({ value, onChange }: { value: ReviewDraft; onChange: (next: ReviewDraft) => void }) {
+  const copy = useMessages().reviews
+  const policy = useMessages().reviewPolicy
   const fieldId = useId()
   return <div className="space-y-4">
     <details className="text-sm text-stone-300">

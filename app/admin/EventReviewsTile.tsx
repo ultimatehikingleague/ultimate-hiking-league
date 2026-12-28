@@ -4,14 +4,13 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { useReviewRefresh } from '../lib/review-refresh'
-import { reviewUiCopy } from '../lib/review-copy'
 import { supabase } from '../lib/supabase'
 
 const queuePageSize = 30
 
 export default function EventReviewsTile() {
   const locale = useLocale()
-  const copy = reviewUiCopy(locale)
+  const copy = { pending: 'Ausstehende Bewertungsfreigaben', loading: 'Wird geladen', unavailable: 'Anzahl konnte nicht geladen werden' }
   const [pending, setPending] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
   const label = pending === null ? (failed ? copy.unavailable : copy.loading) : copy.pending

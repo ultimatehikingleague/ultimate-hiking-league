@@ -1,8 +1,7 @@
+import { getLocale, getMessages } from 'next-intl/server'
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
-import { getLocale } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { supabase } from '@/app/lib/supabase'
-import { reviewCopy } from '@/app/lib/review-copy'
 import Rating from './Rating'
 import s from './Ratings.module.css'
 import ReviewRankingHero from './ReviewRankingHero'
@@ -29,7 +28,7 @@ export default async function RankingPage({
   searchParams,
 }: RankingProps & { kind: 'series' | 'organizer' }) {
   const [locale, query] = await Promise.all([getLocale(), searchParams])
-  const copy = reviewCopy(locale)
+  const copy = (await getMessages()).reviews
   const page = rankingPageNumber(query.page)
   const route = kind === 'series' ? '/leaderboard/event-reviews' : '/leaderboard/organizer-reviews'
   const { data, error } = await supabase.rpc('uhl_review_rankings', {
@@ -78,7 +77,7 @@ export default async function RankingPage({
             </Link>
           )}
         </nav>
-        <GuestReviewInvite locale={locale} />
+        <GuestReviewInvite />
       </div>
     </main>
   )

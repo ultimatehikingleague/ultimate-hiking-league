@@ -1,5 +1,5 @@
 import EventCalendarMessages from '../events/scoped-layout'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatDistanceKm } from '../lib/activity/display'
 import { supabase } from '../lib/supabase'
@@ -43,7 +43,7 @@ type EventResult = {
   event_distances?: EventDistanceResult[]
 }
 
-function formatDistances(distances: EventDistanceResult[] | undefined) {
+function formatDistances(distances: EventDistanceResult[] | undefined, locale: string) {
   const labels = (distances ?? [])
     .slice()
     .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
@@ -53,7 +53,7 @@ function formatDistances(distances: EventDistanceResult[] | undefined) {
       }
 
       if (typeof distance.distance_km === 'number') {
-        return `${formatDistanceKm(distance.distance_km) ?? '—'} km`
+        return `${formatDistanceKm(distance.distance_km, true, locale) ?? '—'} km`
       }
 
       return null
@@ -65,8 +65,8 @@ function formatDistances(distances: EventDistanceResult[] | undefined) {
 export default async function SearchPage({
   searchParams,
 }: SearchPageProps) {
-  const [t, ui, pagination] = await Promise.all([
-    getTranslations('publicSearch'), getTranslations('ui'), getTranslations('skyscraper'),
+  const [t, ui, pagination, locale] = await Promise.all([
+    getTranslations('publicSearch'), getTranslations('ui'), getTranslations('skyscraper'), getLocale(),
   ])
   const params = await searchParams
   const query = typeof params.q === 'string' ? params.q.trim() : ''
@@ -172,7 +172,7 @@ export default async function SearchPage({
                             {hiker.display_name ?? t('unknown')}
                           </div>
                           <div className="mt-1 text-sm text-stone-400">
-                            {formatDistanceKm(hiker.total_km ?? 0)} km
+                            {formatDistanceKm(hiker.total_km ?? 0, true, locale)} km
                             {hiker.division ? ` · ${hiker.division}` : ''}
                           </div>
                         </div>
@@ -190,7 +190,7 @@ export default async function SearchPage({
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-xl font-bold text-white">{t('events')}</h2>
                   <div className="text-sm text-stone-500">
-                    {total} {ui('eventSearchResult')}
+                    {ui('found', { count: total })}
                   </div>
                 </div>
 
@@ -207,7 +207,7 @@ export default async function SearchPage({
                             country: event.country ?? '—',
                             countryCode: event.country_code ?? '',
                             date: event.event_date ?? '',
-                            distances: formatDistances(event.event_distances),
+                            distances: formatDistances(event.event_distances, locale),
                             brand: event.brand ?? '',
                             photo: photos.get(event.slug),
                           }}>

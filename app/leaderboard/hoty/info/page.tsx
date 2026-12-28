@@ -1,23 +1,19 @@
+import { getLocale, getMessages } from 'next-intl/server'
 import Banner from '../Banner'
 import Figures from '../Figures'
 import { getSeasonYear } from '../../../lib/season'
 import { firstYear } from '../data'
 import Unit from '../Unit'
-import { getLocale } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { supabase } from '../../../lib/supabase'
-import { guide } from '../guide'
-import { labels } from '../labels'
 import { formatter } from '../data'
 import Calculator from './Calculator'
 import base from '../hoty.module.css'
 import s from './info.module.css'
 export const dynamic = 'force-dynamic'
 export default async function Info() {
-  const locale = await getLocale(),
-    g = guide(locale),
-    t = labels(locale),
-    fmt = formatter(locale)
+  const [locale, { hotyGuide: g, hoty: t }] = await Promise.all([getLocale(), getMessages()])
+  const fmt = formatter(locale)
   const { data } = await supabase.rpc('uhl_hoty_rules')
   const curves = data as [number[], number[]][] | null
   const categories = [t.distance, t.speed, t.ascent]
@@ -50,7 +46,7 @@ export default async function Info() {
         <h2 className={s.heading} id="calculator">
           {g.calc}
         </h2>
-        <Calculator locale={locale} g={g} t={t} />
+        <Calculator seasonLimit={Number(1200).toLocaleString(locale)} locale={locale} g={g} t={t} />
         <h2 className={s.heading}>{g.examples}</h2>
         <div className={s.cards}>
           <article>
@@ -88,7 +84,7 @@ export default async function Info() {
                     <td>{v.toLocaleString(locale)}</td>
                     <td>
                       {points[j]}
-                      <Unit locale={locale} />
+                      <Unit points={t.points} unit={g.unit} />
                     </td>
                   </tr>
                 ))}

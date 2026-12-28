@@ -101,7 +101,7 @@ export default function FullSportRanking({
   const leader = page === 1 ? visible[0] : undefined
   const rest = leader ? visible.slice(1) : visible
   const titleText = title ?? identities[identity].name
-  const number = (value: number) => unit === 'hm' ? formatElevationMeters(value) : formatRankingDistance(value, locale)
+  const number = (value: number) => unit === 'hm' ? formatElevationMeters(value, true, locale) : formatRankingDistance(value, locale)
   const start = normalized ? undefined : rows[0]?.movement?.start
   const detail = (row: SportRankedProfile) => {
     const code = rankingCountryCode(row.country)

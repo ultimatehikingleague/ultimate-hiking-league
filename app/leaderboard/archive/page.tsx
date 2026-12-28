@@ -1,7 +1,6 @@
-import { guide } from '../hoty/guide'
+import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import { getSeasonYear, underReview } from '../../lib/season'
 import EventCalendarMessages from '../../events/scoped-layout'
-import { getLocale, getTranslations } from 'next-intl/server'
 import { LiveBrandPlacement } from '../../components/PartnerPlacements'
 import { formatRankingDistance } from '../../../i18n/display'
 import BrandHeader from '../../components/BrandHeader'
@@ -113,7 +112,7 @@ export default async function EventArchive() {
           <h1 className="text-3xl font-bold tracking-tight md:text-5xl">{t('pastRankings')}</h1>
           {underReview(getSeasonYear() - 1) && (
             <p className="mt-2 text-amber-200">
-              {getSeasonYear() - 1} · {guide(locale).provisional}
+              {getSeasonYear() - 1} · {(await getMessages()).hotyGuide.provisional}
             </p>
           )}
           <p className="mt-3 text-stone-300">{t('pastRankingsDescription')}</p>

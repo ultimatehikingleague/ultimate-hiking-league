@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { useLocale } from 'next-intl'
+import { useMessages } from 'next-intl'
 import { invalidateOwnRankingProfile } from '../lib/own-ranking-profile'
 import { supabase } from '../lib/supabase'
-import { notificationLabels, type DecisionKind } from '../lib/notificationLabels'
+import { type DecisionKind } from '../lib/notificationLabels'
 
 type Message = {
   id: string
@@ -42,7 +42,7 @@ async function importLegacyClosures() {
 }
 
 export default function MemberNotifications() {
-  const labels = notificationLabels(useLocale())
+  const labels = useMessages().memberAlerts
   const [message, setMessage] = useState<Message | null>(null)
   const [canResume, setCanResume] = useState(false)
   const [closing, setClosing] = useState(false)
@@ -185,7 +185,7 @@ export default function MemberNotifications() {
         </div>
       </header>
       <h2 className="break-words text-2xl font-bold" id="uhl-message-title">
-        {message.kind === 'manual' ? message.subject : labels.decisions[message.kind]}
+        {message.kind === 'manual' ? message.subject : labels[message.kind]}
       </h2>
       {message.kind !== 'manual' && message.subject && <p className="mt-3 break-words text-stone-300">{message.subject}</p>}
       {message.body && <p id="uhl-message-body" className="mt-3 whitespace-pre-wrap break-words text-stone-200">{message.body}</p>}

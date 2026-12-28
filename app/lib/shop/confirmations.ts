@@ -1,20 +1,22 @@
+import { createTranslator } from 'next-intl'
+import { communication } from '../../../i18n/communication'
 import { Resend } from 'resend'
 import { required } from './config'
 import { orderDB, type ShopOrder } from './orders'
 import { invoiceForOrder } from './invoices'
-import { confirmationText, renderConsumerInformation } from './confirmation-content'
+import { orderMail, renderConsumerInformation } from './confirmation-content'
 const from='ULTIMATE Outdoor Store <welcome@mail.ultimatehikingleague.com>'
 export async function sendOrderConfirmation(order:ShopOrder){
  if(order.mode!=='live'||process.env.SHOP_CONFIRMATIONS_ENABLED!=='true')return
  const db=orderDB(),{invoice,pdf}=await invoiceForOrder(order)
  const consumerInformation=await renderConsumerInformation(invoice)
+ const content=await orderMail(invoice,order.address.mailLocale)
  const claim=await db.from('shop_invoices').update({confirmation_started_at:new Date().toISOString()}).eq('order_id',order.id).is('confirmation_started_at',null).is('confirmation_sent_at',null).select('order_id')
  if(claim.error)throw Error('Confirmation queue unavailable')
  if(!claim.data?.length)return
  const result=await new Resend(required('RESEND_API_KEY')).emails.send({
   from, to:order.address.email, replyTo:'ultimatehikingleague@gmail.com',
-  subject:`Bestellbestätigung · ULTIMATE Outdoor Store`,
-  text:confirmationText(invoice),
+  ...content,
   attachments:[
    {filename:`Rechnung-${invoice.number}.pdf`,content:pdf.toString("base64")},
    {filename:'Verbraucherinformationen.pdf',content:consumerInformation.toString("base64")},
@@ -24,9 +26,13 @@ export async function sendOrderConfirmation(order:ShopOrder){
  const saved=await db.from('shop_invoices').update({confirmation_sent_at:new Date().toISOString()}).eq('order_id',order.id)
  if(saved.error)throw Error('Confirmation status needs review')
 }
-export async function sendWithdrawalReceipt(entry:{id:string;name:string;email:string;contract_reference:string;received_at:string}){
- const text=`Eingangsbestätigung Ihres Widerrufs\n\nIhr Widerruf ist am ${new Date(entry.received_at).toLocaleString('de-DE',{timeZone:'Europe/Berlin'})} Uhr (Europe/Berlin) bei uns eingegangen.\nReferenz: ${entry.id}\nName: ${entry.name}\nE-Mail: ${entry.email}\nVertrag/Vertragsteil: ${entry.contract_reference}\nErklärung: Hiermit widerrufe ich den bezeichneten Vertrag/Vertragsteil.\n\nPhilipp Dobrinski / ULTIMATE\nAnsbacher Straße 4a\n91452 Wilhermsdorf\nDeutschland\nultimatehikingleague@gmail.com`
- const result=await new Resend(required('RESEND_API_KEY')).emails.send({from,to:entry.email,replyTo:'ultimatehikingleague@gmail.com',subject:'Eingangsbestätigung deines Widerrufs bei ULTIMATE',text},{idempotencyKey:`withdrawal-${entry.id}`})
+export async function sendWithdrawalReceipt(entry:{id:string;name:string;email:string;contract_reference:string;received_at:string;mail_locale?:string}){
+ const {tag,messages}=await communication(entry.mail_locale)
+ const t=createTranslator({locale:tag,messages,namespace:'withdrawalForm'})
+ const date=new Date(entry.received_at).toLocaleString(tag,{timeZone:'Europe/Berlin'})
+ const text=t('receiptText',{id:entry.id,date,name:entry.name,email:entry.email,reference:entry.contract_reference})
+   + '\n\nPhilipp Dobrinski / ULTIMATE\nAnsbacher Straße 4a\n91452 Wilhermsdorf\n'+messages.checkoutForm.germany+'\nultimatehikingleague@gmail.com'
+ const result=await new Resend(required('RESEND_API_KEY')).emails.send({from,to:entry.email,replyTo:'ultimatehikingleague@gmail.com',subject:t('received')+' · ULTIMATE',text},{idempotencyKey:`withdrawal-${entry.id}`})
  if(result.error)throw Error('Withdrawal receipt delivery failed')
  const saved=await orderDB().from('shop_withdrawals').update({confirmation_sent_at:new Date().toISOString()}).eq('id',entry.id)
  if(saved.error)throw Error('Withdrawal receipt status not persisted')

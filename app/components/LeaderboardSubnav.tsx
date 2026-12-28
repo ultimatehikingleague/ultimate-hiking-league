@@ -1,26 +1,13 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useMessages, useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
-import { reviewCopy } from '@/app/lib/review-copy'
 import { ChevronDown, Trophy } from 'lucide-react'
 import Link from '@/i18n/prototype/LocalizedLink'
 
-const labels: Record<string, string[]> = {
-  de: ['Länder', 'Events', 'Veranstalter', 'Eventarchiv'],
-  en: ['Countries', 'Events', 'Organizers', 'Event archive'],
-  fr: ['Pays', 'Événements', 'Organisateurs', 'Archives'],
-  nl: ['Landen', 'Evenementen', 'Organisatoren', 'Archief'],
-  it: ['Paesi', 'Eventi', 'Organizzatori', 'Archivio'],
-  pl: ['Kraje', 'Wydarzenia', 'Organizatorzy', 'Archiwum'],
-  es: ['Países', 'Eventos', 'Organizadores', 'Archivo'],
-  cs: ['Země', 'Akce', 'Pořadatelé', 'Archiv'],
-}
-
 export default function LeaderboardSubnav({ pathname }: { pathname: string }) {
-  const locale = useLocale()
   const t = useTranslations('ui')
-  const [country, events, organizers, archive] = labels[locale] ?? labels.en
+  const { rankNav: { country, events, organizers, archive }, reviews } = useMessages()
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     const close = (e: PointerEvent) => {
@@ -49,9 +36,9 @@ export default function LeaderboardSubnav({ pathname }: { pathname: string }) {
     <Link
       aria-label={
         href === '/leaderboard/event-reviews'
-          ? reviewCopy(locale).events
+          ? reviews.events
           : href === '/leaderboard/organizer-reviews'
-            ? reviewCopy(locale).organizers
+            ? reviews.organizers
             : undefined
       }
       key={href}

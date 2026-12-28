@@ -75,13 +75,11 @@ function getBrand(event: EventRow, fallback: string) {
   return fallback
 }
 
-function mapEventToCard(event: EventRow, locale: string): EventCardItem {
-  const italian = locale === 'it'
-  const spanish = locale === 'es'
+function mapEventToCard(event: EventRow, locale: string, generic: string, international: string): EventCardItem {
   const distances = event.event_distances
     ?.slice()
     .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
-    .map((d) => d.label ?? `${formatDistanceKm(d.distance_km) ?? '—'} km`)
+    .map((d) => d.label ?? `${formatDistanceKm(d.distance_km, true, locale) ?? '—'} km`)
 
   return {
     id: event.id,
@@ -93,15 +91,8 @@ function mapEventToCard(event: EventRow, locale: string): EventCardItem {
     date: event.event_date ?? '',
     km: event.event_distances?.flatMap((d) => (d.distance_km == null ? [] : [d.distance_km])),
     distances: distances?.length ? distances : ['—'],
-    brand: getBrand(event, italian || spanish ? 'Evento' : 'Event'),
-    special:
-      event.country_code && event.country_code !== 'DE'
-        ? italian
-          ? 'Internazionale'
-          : spanish
-            ? 'Internacional'
-            : 'International'
-        : undefined,
+    brand: getBrand(event, generic),
+    special: event.country_code && event.country_code !== 'DE' ? international : undefined,
   }
 }
 
@@ -136,7 +127,10 @@ function ExplorerLoading({ label }: { label: string }) {
 async function Explorer({ locale, empty }: { locale: string; empty: string }) {
   const [events, partnerAds] = await Promise.all([getEvents(calendarToday()), getPartnerAds('events')])
 
-  const upcomingEvents = events.map((event) => mapEventToCard(event, locale))
+  const t = await getTranslations('eventList')
+  const generic = t('genericEvent')
+  const international = t('internationalEvent')
+  const upcomingEvents = events.map(event => mapEventToCard(event, locale, generic, international))
   type Info = {
     event_id: number
     organizer_id: number | null
@@ -249,7 +243,7 @@ export default async function EventsPage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 md:px-10">
-        <ReviewRankingCards locale={locale} placement="calendar" />
+        <ReviewRankingCards placement="calendar" />
         <section className="mb-12">
           <div className="mb-6 flex items-center justify-between">
             <div>

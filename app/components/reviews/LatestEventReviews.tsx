@@ -1,6 +1,6 @@
+import { getMessages } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import type { LatestEventReview } from '@/app/lib/event-reviews'
-import { reviewCopy } from '@/app/lib/review-copy'
 import Rating from './Rating'
 import { getCalendarPhotos } from '@/app/lib/event-calendar-photos'
 import { countryToFlag } from '@/app/lib/event-country'
@@ -8,49 +8,6 @@ import EventPhotoCredits from '../EventPhotoCredits'
 import EventPhotoBackdrop from '../EventPhotoBackdrop'
 import CalendarMessages from '@/app/events/scoped-layout'
 import s from './Ratings.module.css'
-
-const messages: Record<string, { title: string; subtitle: string; ranking: string }> = {
-  de: {
-    title: 'Neueste Bewertungen',
-    subtitle: 'Echte Erfahrungen aus unserer Hiking Community.',
-    ranking: 'Zum Veranstaltungsranking',
-  },
-  en: {
-    title: 'Latest reviews',
-    subtitle: 'Real experiences from our hiking community.',
-    ranking: 'View event rankings',
-  },
-  fr: {
-    title: 'Derniers avis',
-    subtitle: 'Des expériences authentiques de notre communauté de randonnée.',
-    ranking: 'Voir le classement des événements',
-  },
-  nl: {
-    title: 'Nieuwste beoordelingen',
-    subtitle: 'Echte ervaringen uit onze wandelcommunity.',
-    ranking: 'Naar het evenementenklassement',
-  },
-  pl: {
-    title: 'Najnowsze opinie',
-    subtitle: 'Prawdziwe doświadczenia naszej społeczności piechurów.',
-    ranking: 'Zobacz ranking wydarzeń',
-  },
-  it: {
-    title: 'Ultime recensioni',
-    subtitle: 'Esperienze autentiche della nostra comunità di escursionisti.',
-    ranking: 'Vai alla classifica degli eventi',
-  },
-  es: {
-    title: 'Últimas reseñas',
-    subtitle: 'Experiencias reales de nuestra comunidad senderista.',
-    ranking: 'Ver la clasificación de eventos',
-  },
-  cs: {
-    title: 'Nejnovější hodnocení',
-    subtitle: 'Skutečné zkušenosti naší turistické komunity.',
-    ranking: 'Zobrazit žebříček akcí',
-  },
-}
 
 export default async function LatestEventReviews({
   rows,
@@ -60,7 +17,7 @@ export default async function LatestEventReviews({
   locale: string
 }) {
   if (!rows.length) return null
-  const copy = messages[locale] ?? messages.en
+  const { reviewHeadings: copy, reviews } = await getMessages()
   const photos = await getCalendarPhotos([...new Set(rows.map((row) => row.event_slug))])
   return (
     <section aria-labelledby="latest-event-reviews" className={s.latest}>
@@ -84,7 +41,7 @@ export default async function LatestEventReviews({
                   </h3>
                   <p>{row.organizer_name}</p>
                   <span className={s.verified}>
-                    <span aria-hidden>✓</span> {reviewCopy(locale).verified}
+                    <span aria-hidden>✓</span> {reviews.verified}
                   </span>
                 </Link>
                 {photo && <EventPhotoCredits photo={photo} />}

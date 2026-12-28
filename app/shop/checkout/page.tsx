@@ -1,17 +1,15 @@
-import { useLocale, useTranslations } from 'next-intl'
-import { getLocale, getTranslations } from 'next-intl/server'
-import { calendarImageAlt } from '@/i18n/polish-store'
+import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { checkoutEnabled } from '../../lib/shop/config'
 import CheckoutForm from './CheckoutForm'
 export const dynamic = 'force-dynamic'
 export async function generateMetadata() {
-  const locale = await getLocale()
-  const title = (locale === 'pl' || locale === 'it' || locale === 'es' || locale === 'cs') ? (await getTranslations('outdoorStore'))('order') : 'Kalender bestellen'
+  const title = (await getTranslations('outdoorStore'))('order')
   return { title: `${title} | ULTIMATE OUTDOOR STORE`, robots: { index: false, follow: false } }
 }
 export default function CheckoutPage() {
-  const locale = useLocale()
+  const store = useTranslations('outdoorStore')
   const t = useTranslations('checkoutPage')
   return <main className="min-h-screen bg-[#141312] px-5 py-12 text-stone-100"><div className="mx-auto max-w-6xl">
     <Link className="text-sm text-stone-300 underline" href="/shop/schorschys-wanderkalender-2027">{t('back')}</Link>
@@ -19,7 +17,7 @@ export default function CheckoutPage() {
     <div className="mt-8 grid items-start overflow-hidden rounded-2xl bg-[#f8f6f0] text-[#242b24] shadow-2xl lg:grid-cols-[320px_1fr]">
       <aside className="bg-[#e9e5dc] p-8 lg:sticky lg:top-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/shop/wanderkalender-2027/cover-final.webp" alt={calendarImageAlt(locale, { src: '/shop/wanderkalender-2027/cover-final.webp', alt: 'Schorschys Wanderkalender 2027' })} className="mx-auto w-full max-w-56 shadow-xl" />
+        <img src="/shop/wanderkalender-2027/cover-final.webp" alt={store('calendarCover')} className="mx-auto w-full max-w-56 shadow-xl" />
         <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-[#527052]">ULTIMATE COLLECTION · 2027</p>
         <h2 className="mt-3 text-2xl font-bold">Schorschy&apos;s Wanderkalender 2027</h2>
         <p className="mt-3 text-sm text-stone-600">{t('calendarSpec')}</p>

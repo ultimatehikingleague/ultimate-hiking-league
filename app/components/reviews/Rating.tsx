@@ -1,5 +1,5 @@
+import { useTranslations } from 'next-intl'
 import { Star } from 'lucide-react'
-import { formatReviewCount, reviewCopy } from '@/app/lib/review-copy'
 import s from './Ratings.module.css'
 
 export function Stars({ score }: { score: number }) {
@@ -18,16 +18,17 @@ export function Stars({ score }: { score: number }) {
 }
 
 export default function Rating({ score, locale, count }: { score: number; locale: string; count?: number }) {
+  const t = useTranslations('reviews')
   const value = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(score)
   return (
     <span className={s.rating}>
       <span className={s.value}>
-        <span className="sr-only">{reviewCopy(locale).score} </span>
+        <span className="sr-only">{t('score')} </span>
         {value}
         <small>/5</small>
       </span>
       <Stars score={score} />
-      {count !== undefined && <span className={s.count}>{formatReviewCount(count, locale)}</span>}
+      {count !== undefined && <span className={s.count}>{t('quantity', { count })}</span>}
     </span>
   )
 }

@@ -1,3 +1,4 @@
+import { shellMessages } from '@/i18n/client-messages'
 import MemberNotifications from '../../app/components/MemberNotifications'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
@@ -18,7 +19,7 @@ export async function PrototypeLayout({ children, locale }: { children: ReactNod
   return (
     <html lang={locale}>
       <body className={`${geist.variable} ${mono.variable} antialiased bg-[#141312] text-stone-100`}>
-        <NextIntlClientProvider locale={locale} messages={{ ui: messages.ui }}>
+        <NextIntlClientProvider locale={locale} messages={shellMessages(messages)}>
           <div className="flex min-h-screen flex-col">
             <ContentLanguage>{children}</ContentLanguage>
             <CookieConsentBanner />

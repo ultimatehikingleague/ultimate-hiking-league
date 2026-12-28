@@ -1,3 +1,4 @@
+import { shellMessages } from '@/i18n/client-messages'
 import BackToHomeButton from './components/BackToHomeButton'
 import MemberNotifications from './components/MemberNotifications'
 import { NextIntlClientProvider } from 'next-intl'
@@ -54,9 +55,11 @@ export default async function RootLayout({
   children: React.ReactNode;
   admin?: boolean;
 }>) {
-  const [resolved, messages, cookieStore, requestHeaders] = await Promise.all([getLocale(), getMessages(), cookies(), headers()])
+  const [resolved, messages, cookieStore, requestHeaders] = await Promise.all([
+    admin ? 'de' : getLocale(), admin ? getMessages({ locale: 'de' }) : getMessages(), cookies(), headers(),
+  ])
   const locale = isLocale(resolved) ? resolved : fallbackLocale
-  const clientMessages = { ui: messages.ui }
+  const clientMessages = shellMessages(messages)
   const manual = isLocale(cookieStore.get(languageCookie)?.value)
   const contextual = !manual && isLocale(cookieStore.get(authLanguageCookie)?.value)
   const browser = resolveLocale(null, requestHeaders.get('accept-language'))

@@ -1,9 +1,9 @@
 'use client'
 
+import { useLocale, useMessages, useTranslations } from 'next-intl'
 import { readEventPages } from '../lib/event-query-pages'
 
-import ReviewFields, { emptyReviewDraft, reviewOptIn } from './reviews/ReviewFields'
-import { useLocale, useTranslations } from 'next-intl'
+import ReviewFields, { emptyReviewDraft } from './reviews/ReviewFields'
 import type { UiFeedback } from '../../i18n/feedback'
 import { garminIssueKeys } from '../../i18n/activity-display-messages'
 import { formatDistanceKm, formatElevationMeters, formatElapsedTime } from '../lib/activity/display'
@@ -14,17 +14,6 @@ import { isLocalActivityImport } from '../lib/activity/development'
 import { activityDateInBerlin } from '../lib/activity/compare'
 import { ActivitySummary, type ActivityPreview } from './ActivityImportPreview'
 import { type GarminInboxActivity } from '../lib/activity/garmin-metrics'
-
-const reviewInvitationCopy: Record<string, [title: string, description: string]> = {
-  de: ['Deine Erfahrung zählt!', 'Bewerte diese Veranstaltung und hilf anderen Hikern bei der Wahl ihrer nächsten Herausforderung.'],
-  en: ['Your experience counts!', 'Review this event and help other hikers choose their next challenge.'],
-  fr: ['Ton expérience compte !', 'Donne ton avis sur cet événement et aide les autres randonneurs à choisir leur prochain défi.'],
-  nl: ['Jouw ervaring telt!', 'Beoordeel dit evenement en help andere wandelaars hun volgende uitdaging te kiezen.'],
-  it: ['La tua esperienza conta!', 'Recensisci questo evento e aiuta gli altri escursionisti a scegliere la loro prossima sfida.'],
-  es: ['¡Tu experiencia cuenta!', 'Valora este evento y ayuda a otros senderistas a elegir su próximo reto.'],
-  pl: ['Twoje doświadczenie ma znaczenie!', 'Oceń to wydarzenie i pomóż innym piechurom wybrać kolejne wyzwanie.'],
-  cs: ['Na tvé zkušenosti záleží!', 'Ohodnoť tuto akci a pomoz ostatním turistům vybrat si další výzvu.'],
-}
 
 const eventSelectClass = 'mt-2 min-h-11 w-full rounded-xl border border-white/15 bg-stone-900 px-3 text-sm text-white'
 
@@ -73,7 +62,7 @@ export default function RecordSubmissionForm({
   const ui = useTranslations('ui')
   const garminText = useTranslations('garminDisplay')
   const locale = useLocale()
-  const [reviewTitle, reviewDescription] = reviewInvitationCopy[locale] ?? reviewInvitationCopy.en
+  const { inviteTitle: reviewTitle, inviteDescription: reviewDescription, optIn } = useMessages().reviewPolicy
   const errorText = (feedback: UiFeedback<'recordSubmission'>) => {
     if (locale === 'de' && feedback.key === 'importFailed' && feedback.detail) return feedback.detail
     return t(feedback.key, { message: locale === 'de' ? feedback.detail ?? t('unknown') : '' })
@@ -108,7 +97,7 @@ export default function RecordSubmissionForm({
   const activeRead = useRef(false)
   const [focusedMetric, setFocusedMetric] = useState<string | null>(null)
   function displayNumber(input: string, format: typeof formatDistanceKm) {
-    return input.trim() ? format(Number(input.trim().replace(',', '.')), false) ?? input : input
+    return input.trim() ? format(Number(input.trim().replace(',', '.')), false, locale) ?? input : input
   }
   const gpsEnabled = !garminActivity && activityGpsImportEnabled()
   const garminReady = garminActivity?.publishable
@@ -676,7 +665,7 @@ if (isOfficialEvent) {
       </label>
       <input
         type="text"
-        value={garminActivity ? formatDistanceKm(garminActivity.distanceKm, false) ?? '' : focusedMetric === 'actualDistanceKm' ? actualDistanceKm : displayNumber(actualDistanceKm, formatDistanceKm)}
+        value={garminActivity ? formatDistanceKm(garminActivity.distanceKm, false, locale) ?? '' : focusedMetric === 'actualDistanceKm' ? actualDistanceKm : displayNumber(actualDistanceKm, formatDistanceKm)}
         onFocus={() => setFocusedMetric('actualDistanceKm')}
         onBlur={() => setFocusedMetric(null)}
               readOnly={Boolean(garminActivity)}
@@ -693,7 +682,7 @@ if (isOfficialEvent) {
     </label>
     <input
       type="text"
-      value={garminActivity ? formatDistanceKm(garminActivity.distanceKm, false) ?? '' : focusedMetric === 'actualDistanceKm' ? actualDistanceKm : displayNumber(actualDistanceKm, formatDistanceKm)}
+      value={garminActivity ? formatDistanceKm(garminActivity.distanceKm, false, locale) ?? '' : focusedMetric === 'actualDistanceKm' ? actualDistanceKm : displayNumber(actualDistanceKm, formatDistanceKm)}
       onFocus={() => setFocusedMetric('actualDistanceKm')}
       onBlur={() => setFocusedMetric(null)}
               readOnly={Boolean(garminActivity)}
@@ -733,7 +722,7 @@ if (isOfficialEvent) {
             </label>
             <input
               type="text"
-              value={garminActivity ? formatElevationMeters(garminActivity.ascent, false) ?? '' : focusedMetric === 'elevationGain' ? elevationGain : displayNumber(elevationGain, formatElevationMeters)}
+              value={garminActivity ? formatElevationMeters(garminActivity.ascent, false, locale) ?? '' : focusedMetric === 'elevationGain' ? elevationGain : displayNumber(elevationGain, formatElevationMeters)}
               onFocus={() => setFocusedMetric('elevationGain')}
               onBlur={() => setFocusedMetric(null)}
               readOnly={Boolean(garminActivity)}
@@ -874,9 +863,9 @@ if (isOfficialEvent) {
           </div>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-black/15 px-3 py-2.5 text-sm font-medium text-stone-100 transition hover:border-amber-300/25 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-amber-300">
             <input type="checkbox" className="size-4 shrink-0 accent-amber-300" checked={reviewEnabled} onChange={event => setReviewEnabled(event.target.checked)} />
-            {reviewOptIn(locale)}
+            {optIn}
           </label>
-          {reviewEnabled && <ReviewFields locale={locale} value={reviewDraft} onChange={setReviewDraft} />}
+          {reviewEnabled && <ReviewFields value={reviewDraft} onChange={setReviewDraft} />}
         </div>}
 
         {errorMessage ? (

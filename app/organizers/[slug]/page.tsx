@@ -1,8 +1,7 @@
+import { getLocale, getMessages } from 'next-intl/server'
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import { notFound, redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
 import { supabase } from '@/app/lib/supabase'
-import { reviewCopy } from '@/app/lib/review-copy'
 import { reviewCursor, type PublicReview, type ReviewSummary, type ReviewQuery } from '@/app/lib/event-reviews'
 import ReviewPanel from '@/app/components/reviews/ReviewPanel'
 import ReviewRankingHero from '@/app/components/reviews/ReviewRankingHero'
@@ -17,7 +16,7 @@ export default async function OrganizerPage({ params, searchParams }: { params: 
   if (typeof canonical === 'string' && canonical !== slug) {
     redirect(`/${locale}/organizers/${encodeURIComponent(canonical)}${cursor ? `?before=${cursor}` : ''}`)
   }
-  const copy = reviewCopy(locale)
+  const copy = (await getMessages()).reviews
   const [overview, entries] = await Promise.all([
     supabase.rpc('uhl_organizer_review_summary', { p_slug: slug }),
     supabase.rpc('uhl_public_reviews', { p_organizer: slug, p_event: null, p_before: cursor }),

@@ -1,3 +1,4 @@
+import { registeredLanguages } from '../../i18n/language-register'
 import aliases from './calendar-event-aliases.json'
 
 export function calendarEventAlias(slug: string): string | undefined {
@@ -5,8 +6,10 @@ export function calendarEventAlias(slug: string): string | undefined {
 }
 
 export function calendarEventRedirect(pathname: string): string | undefined {
-  const match = /^((?:\/(?:de|en|fr|nl|it|es|pl|cs))?\/events\/)([^/]+)\/?$/.exec(pathname)
+  const match = /^((?:\/[a-z]{2,3})?\/events\/)([^/]+)\/?$/.exec(pathname)
   if (!match) return
+  const prefix = match[1].split('/')[1]
+  if (prefix !== 'events' && !registeredLanguages.some(code => code === prefix)) return
   try {
     const target = calendarEventAlias(decodeURIComponent(match[2]))
     if (target) return match[1] + encodeURIComponent(target)

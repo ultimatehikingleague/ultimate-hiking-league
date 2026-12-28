@@ -1,15 +1,17 @@
+import { useMessages, useTranslations } from 'next-intl'
 import { Stars } from './Rating'
-import { formatReviewCount, reviewCategories, reviewCopy } from '@/app/lib/review-copy'
+import { reviewCategories } from '@/app/lib/review-copy'
 import type { PublicReview, ReviewSummary } from '@/app/lib/event-reviews'
 
 export function ReviewBadge({ score, review_count, locale, stacked = false }: ReviewSummary & { locale: string; stacked?: boolean }) {
+  const copy = useMessages().reviews
+  const t = useTranslations('reviews')
   if (score === null || !review_count) return null
-  const copy = reviewCopy(locale)
   const rating = Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(score)
   return (
     <span className={`inline-flex items-center text-sm text-stone-300 ${stacked ? "flex-col gap-y-1 text-center" : "flex-wrap gap-x-2"}`}>
       <span className="font-semibold text-amber-300"><span aria-hidden="true">★</span> {rating}/5 <span className="sr-only">{copy.score}</span></span>
-      <span>{formatReviewCount(review_count, locale)}</span>
+      <span>{t('quantity', { count: review_count })}</span>
     </span>
   )
 }
@@ -19,7 +21,7 @@ export function ReviewScore({ score, locale }: { score: number; locale: string }
 }
 
 export function ReviewEntries({ rows, locale, organizer = false }: { rows: PublicReview[]; locale: string; organizer?: boolean }) {
-  const copy = reviewCopy(locale)
+  const copy = useMessages().reviews
   const categories = organizer ? reviewCategories.slice(6) : reviewCategories.slice(0, 6)
   return <div className="grid gap-4">{rows.map(row => {
     const score = organizer ? Number(row.stars[0]) : row.stars.reduce((sum, value) => sum + Number(value), 0) / 6

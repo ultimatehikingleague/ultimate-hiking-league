@@ -49,7 +49,7 @@ test('Stripe and PayPal order confirmations keep the invoice and attach consumer
         assert.ok(pdf.getPageCount() >= 2)
         return Response.json({ id: 'mock-message' })
       }
-      await sendOrderConfirmation({ id, mode: 'live', status: 'paid', provider, address } as ShopOrder)
+      await sendOrderConfirmation({ id, mode: 'live', status: 'paid', provider, address: { ...address, mailLocale: 'de' } } as ShopOrder)
       assert.deepEqual(calls, ['/rest/v1/rpc/shop_issue_invoice', '/rest/v1/shop_invoices', '/emails', '/rest/v1/shop_invoices'])
     }
   } finally {

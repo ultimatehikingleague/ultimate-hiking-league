@@ -20,3 +20,12 @@ export async function setLanguage(choice: string) {
     maxAge: 365 * 24 * 60 * 60,
   })
 }
+
+export async function restoreAccountLanguage(language: string) {
+  if (!isLocale(language)) return
+  const store = await cookies()
+  if (isLocale(store.get(languageCookie)?.value)) return
+  store.set(authLanguageCookie, language, {
+    path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production',
+  })
+}
