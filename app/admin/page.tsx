@@ -1417,6 +1417,12 @@ export default function AdminPage() {
                 Veranstaltungen verwalten
               </Link>
               <Link
+                href="/admin/bildbibliothek"
+                className="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 transition hover:bg-white/10"
+              >
+                Bildbibliothek
+              </Link>
+              <Link
                 href="/admin/partners"
                 className="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 transition hover:bg-white/10"
               >

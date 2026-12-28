@@ -14,6 +14,8 @@ type Status = 'draft' | 'approved' | 'disabled'
 type Kind = 'place' | 'region' | 'landscape' | 'standard'
 type Tag = { kind: Kind; country: string; city: string; region: string; category: string; season: string }
 type Asset = {
+  prefer_local?: boolean
+  webp_hash?: string | null
   id: string
   title: string
   author: string
@@ -30,6 +32,9 @@ const kinds: Record<Kind,string> = { place: 'Ort', region: 'Region', landscape: 
 const seasons = { '': 'Ganzjährig', spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' }
 const newTag: Tag = { kind: 'place', country: '', city: '', region: '', category: '', season: '' }
 const newAsset: Asset = { id: '', title: '', author: '', license: 'CC0 1.0', source_url: '', rights_evidence: '', edits: '', status: 'draft', tags: [] }
+
+const ownAsset: Asset = { ...newAsset, status:'approved',license:'UHL',prefer_local:true,tags:[newTag],rights_evidence:'UHL-Eigenaufnahme' }
+const regionNames = new Intl.DisplayNames(['de'],{type:'region'})
 
 async function optimizePhoto(file: File) {
   if (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) || file.size > 20 * 1024 * 1024) {
@@ -61,7 +66,23 @@ export default function BildbibliothekPage() {
   const [loaded,setLoaded] = useState(false)
   const [assets,setAssets] = useState<Asset[]>([])
   const [coverage,setCoverage] = useState<Coverage[]>([])
-  const [asset,setAsset] = useState<Asset>(newAsset)
+  const [asset,setAsset] = useState<Asset>(ownAsset)
+  const own = asset.license.startsWith('UHL')
+  const tag = asset.tags[0] ?? newTag
+  const countries = [...new Set(coverage.map(r=>r.country_code).filter(c=>/^[A-Z]{2}$/.test(c)))].sort((a,b)=>regionNames.of(a)!.localeCompare(regionNames.of(b)!,'de'))
+  const cities = coverage.filter(r=>r.country_code===tag.country)
+  const matches = cities.filter(r=>normalized(r.city)===normalized(tag.city))
+  const [reset,setReset]=useState(0)
+  function start(next: Asset) {
+    previewRevision.current++
+    setAsset(next)
+    setFile(null)
+    setReset(x=>x+1)
+    setMessage('')
+    setRightsConfirmed(false)
+    setPreview('')
+    document.getElementById('editor')?.scrollIntoView({block:'start'})
+  }
   const [file,setFile] = useState<File | null>(null)
   const [preview,setPreview] = useState('')
   const [query,setQuery] = useState('')
@@ -133,11 +154,8 @@ export default function BildbibliothekPage() {
   }
 
   async function edit(entry: Asset) {
-    const revision = ++previewRevision.current
-    setAsset(entry)
-    setRightsConfirmed(false)
-    setFile(null)
-    setPreview('')
+    start(entry)
+    const revision = previewRevision.current
     const { data } = await supabase.storage.from(bucket).createSignedUrl(`${entry.id}.webp`, 60)
     if (data && revision === previewRevision.current) setPreview(data.signedUrl)
   }
@@ -149,17 +167,23 @@ export default function BildbibliothekPage() {
     setMessage('')
     const id = asset.id || crypto.randomUUID()
     const object = `${id}.webp`
+    let hash = asset.webp_hash
+    let optimized: Blob | undefined
     let uploaded = false
     let committed = false
     try {
+      if (own && matches.length>1 && !tag.region) throw Error('Bitte die Region des Orts auswählen.')
       if (!asset.id) {
         if (!file) throw Error('Bitte eine Bilddatei auswählen.')
-        const image = await optimizePhoto(file)
+        const image = optimized = await optimizePhoto(file)
+        hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await image.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
+        const duplicate = assets.find(a=>a.webp_hash===hash)
+        if(duplicate) throw Error('Bild bereits vorhanden: '+duplicate.title+' – bitte die vorhandene Zuordnung bearbeiten.')
         const {error} = await supabase.storage.from(bucket).upload(object,image,{contentType:'image/webp',upsert:false})
         if (error) throw Error(error.message)
         uploaded = true
       }
-      const source = new URL(asset.source_url)
+      const source = new URL(own ? 'https://www.ultimatehikingleague.com/' : asset.source_url)
       if (source.protocol!=='https:' || source.username || source.password) throw Error('Bitte eine öffentliche HTTPS-Originalquelle ohne Zugangsdaten eintragen.')
       const publicStorage = supabase.storage.from(calendarPublicImageBucket)
       if (asset.id && asset.status !== 'approved') {
@@ -167,14 +191,13 @@ export default function BildbibliothekPage() {
         if (error) throw Error(error.message)
       }
       const { tags, ...fields } = asset
-      const {error} = await supabase.rpc('calendar_image_save',{p_id:id,p_asset:{...fields,rights_confirmed:rightsConfirmed},p_tags:tags})
+      const {error} = await supabase.rpc('calendar_image_save',{p_id:id,p_asset:{...fields,source_url:source.href,webp_hash:hash,rights_confirmed:rightsConfirmed},p_tags:tags})
       if (error) throw Error(error.message)
       committed = true
       if (asset.status === 'approved') {
-        const published = await publicStorage.exists(object)
-        if (published.error) throw Error(published.error.message)
-        if (!published.data) {
-          const original = await supabase.storage.from(bucket).download(object)
+        const published = uploaded ? false : (await publicStorage.exists(object)).data
+        if (!published) {
+          const original = optimized ? {data:optimized,error:null} : await supabase.storage.from(bucket).download(object)
           if (original.error) throw Error(original.error.message)
           const {error} = await publicStorage.upload(object, original.data, {
             contentType: 'image/webp',
@@ -185,7 +208,7 @@ export default function BildbibliothekPage() {
         }
       }
       await loadLibrary()
-      await edit({ ...asset,id })
+      await edit({ ...asset,id,webp_hash:hash,source_url:source.href })
       setMessage('Bild und Zuordnungen gespeichert.')
     } catch (error) {
       // Storage policy preserves files if an uncertain database response was actually committed.
@@ -223,7 +246,7 @@ export default function BildbibliothekPage() {
           <h1 className="text-3xl font-bold">Bildbibliothek</h1>
           <Link href="/admin" className={button}>Zur Administration</Link>
         </header>
-        {message && <p role="status" className="text-amber-100">{message}</p>}
+
         <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           <section className="min-w-0 space-y-3">
             <h2 className="text-xl font-semibold">Bilder und Freigaben</h2>
@@ -233,22 +256,47 @@ export default function BildbibliothekPage() {
               <label>Zuordnung<select className={field} value={kind} onChange={e=>setKind(e.target.value)}><option value="">Alle Zuordnungen</option>{Object.entries(kinds).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
               <label>Jahreszeit<select className={field} value={season} onChange={e=>setSeason(e.target.value)}><option value="">Alle Jahreszeiten</option>{Object.entries(seasons).filter(([k])=>k).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
             </div>
-            <button type="button" className={button} onClick={()=>{previewRevision.current++;setAsset(newAsset);setRightsConfirmed(false);setFile(null);setPreview('')}}>Bild hinzufügen</button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={busy} className={button+' text-amber-200'} onClick={()=>start(ownAsset)}>+ UHL-Bild</button>
+              <button type="button" disabled={busy} className={button} onClick={()=>start(newAsset)}>Externes Bild</button>
+            </div>
             <ul className="max-h-[34rem] divide-y divide-white/10 overflow-auto">
-              {visible.map(entry=><li key={entry.id}><button type="button" onClick={()=>void edit(entry)} className="w-full px-2 py-3 text-left hover:bg-white/5">
+              {visible.map(entry=><li key={entry.id}><button type="button" disabled={busy} onClick={()=>void edit(entry)} className="flow-root w-full px-2 py-3 text-left hover:bg-white/5">
+                 {entry.status==='approved' && <img loading="lazy" alt="" className="float-left mr-3 h-12 w-16 rounded-lg object-cover" src={supabase.storage.from(calendarPublicImageBucket).getPublicUrl(entry.id+'.webp').data.publicUrl}/>}
                 <strong className="break-words">{entry.title}</strong><span className="block text-sm text-stone-300">{states[entry.status]} · {entry.license} · {entry.tags.length} Zuordnungen</span>
               </button></li>)}
             </ul>
             {!visible.length && <p className="text-sm text-stone-300">Keine Bilder für diese Auswahl.</p>}
           </section>
-          <form onSubmit={save} className="min-w-0 space-y-4 rounded-2xl border border-white/10 p-4 sm:p-5">
-            <h2 className="text-xl font-semibold">{asset.id?'Bild bearbeiten':'Neues Bild'}</h2>
+          <form id="editor" onSubmit={save} className="order-first lg:order-last scroll-mt-4 min-w-0 space-y-4 rounded-2xl border border-white/10 p-4 sm:p-5">
+            <fieldset disabled={busy} className="min-w-0 space-y-4">
+            <h2 className="text-xl font-semibold">{asset.id?'Bild bearbeiten':own?'UHL-Bild hochladen':'Externes Bild'}</h2>
             {preview && <img src={preview} alt={asset.title || 'Bildvorschau'} className="max-h-56 w-full rounded-xl object-contain" />}
-            {!asset.id && <label className="block">Bilddatei<input required type="file" accept="image/jpeg,image/png,image/webp,image/avif" className={field} onChange={e=>{setPreview('');setFile(e.target.files?.[0]??null)}} /></label>}
+            {!asset.id && <label className="block">Bilddatei<input key={reset} required type="file" accept="image/jpeg,image/png,image/webp,image/avif" className={field} onChange={e=>{setPreview('');setFile(e.target.files?.[0]??null)}} /></label>}
+            {own ? <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label>Land<input className={field} required list="countries" placeholder="DE" pattern="[A-Z]{2}" maxLength={2} value={tag.country} onChange={e=>updateTag(0,{...newTag,country:e.target.value.toUpperCase()})}/></label>
+                <datalist id="countries">{countries.map(c=><option key={c} value={c}>{regionNames.of(c)}</option>)}</datalist>
+                <label>Ort<input className={field} required maxLength={160} list="cities" placeholder="Ort wählen oder eingeben" value={tag.city} onChange={e=>{
+                  const city=e.target.value
+                  const rows=cities.filter(r=>normalized(r.city)===normalized(city))
+                  updateTag(0,{...tag,city,region:rows.length===1?rows[0].region:''})
+                }}/></label>
+                <datalist id="cities">{cities.map((r,i)=><option key={i} value={r.city}>{r.region}</option>)}</datalist>
+                {(matches.length>1||tag.region)&&<label>Region<input className={field} required list="regions" value={tag.region} onChange={e=>updateTag(0,{...tag,region:e.target.value})}/><datalist id="regions">{matches.map(r=><option key={r.region}>{r.region}</option>)}</datalist></label>}
+                <label>Fotograf / Urheber<input required className={field} maxLength={300} value={asset.author} onChange={e=>setAsset({...asset,author:e.target.value})}/></label>
+                <label>Bildnachweis / Titel<input required className={field} maxLength={300} value={asset.title} onChange={e=>setAsset({...asset,title:e.target.value})}/></label>
+                <label>Bildrechte<select className={field} value={asset.license} onChange={e=>setAsset({...asset,license:e.target.value as Asset['license'],rights_evidence:e.target.value==='UHL'?'UHL-Eigenaufnahme':''})}><option value="UHL">Eigene Aufnahme</option><option value="UHL Rights">Nutzungsrechte vorhanden</option></select></label>
+                {asset.id && <label>Status<select className={field} value={asset.status} onChange={e=>setAsset({...asset,status:e.target.value as Status})}>{Object.entries(states).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>}
+              </div>
+              {asset.license==='UHL Rights'&&<label className="block">Interner Rechtenachweis<textarea className={field} required maxLength={4000} value={asset.rights_evidence} onChange={e=>setAsset({...asset,rights_evidence:e.target.value})}/></label>}
+              <label className="block text-sm text-amber-200"><input type="checkbox" checked={!!asset.prefer_local} onChange={e=>setAsset({...asset,prefer_local:e.target.checked})}/> Bei passendem Ort bevorzugen</label>
+              {asset.status==='approved'&&<label className="block text-sm"><input type="checkbox" required checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/> Kommerzielle Nutzung und Bildbearbeitung sind erlaubt.</label>}
+            </> : <>
             <div className="grid gap-3 sm:grid-cols-2">
               <label>Bildtitel<input required maxLength={300} className={field} value={asset.title} onChange={e=>setAsset({...asset,title:e.target.value})} /></label>
               <label>Urheber<input required maxLength={300} className={field} value={asset.author} onChange={e=>setAsset({...asset,author:e.target.value})} /></label>
-              <label>Lizenz<select className={field} value={asset.license} onChange={e=>setAsset({...asset,license:e.target.value as Asset['license']})}>{Object.keys(calendarPhotoLicenses).map(license=><option key={license}>{license}</option>)}</select></label>
+              <label>Lizenz<select className={field} value={asset.license} onChange={e=>setAsset({...asset,license:e.target.value as Asset['license']})}>{Object.keys(calendarPhotoLicenses).filter(k=>!k.startsWith("UHL")).map(license=><option key={license}>{license}</option>)}</select></label>
               <label>Freigabestatus<select className={field} value={asset.status} onChange={e=>setAsset({...asset,status:e.target.value as Status})}>{Object.entries(states).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
             </div>
             <a className="block text-sm underline" href={calendarPhotoLicenses[asset.license]}>Lizenzbedingungen öffnen</a>
@@ -273,7 +321,11 @@ export default function BildbibliothekPage() {
               </fieldset>)}
               <button type="button" className={button} disabled={asset.tags.length>=100} onClick={()=>setAsset({...asset,tags:[...asset.tags,{...newTag}]})}>Zuordnung hinzufügen</button>
             </div>
-            <button disabled={busy} className={button}>{busy?'Wird gespeichert …':'Speichern'}</button>
+            </>}
+            <button disabled={busy} className={button+' w-full bg-gradient-to-b from-amber-100 to-amber-300 text-stone-950'}>{busy?'Wird gespeichert …':own&&!asset.id?'Bild hochladen':'Speichern'}</button>
+            {asset.id&&<button type="button" className={button} onClick={()=>start(ownAsset)}>Weiteres UHL-Bild</button>}
+            {message && <p role="status" className="text-amber-100">{message}</p>}
+            </fieldset>
           </form>
         </div>
         <section className="space-y-3">

@@ -51,7 +51,7 @@ export default function EventPhotoCredits({ photo }: { photo: CalendarPhoto }) {
           </div>
           <div>
             <dt className="font-semibold">{t('photoLicense')}</dt>
-            <dd className="mt-0.5 text-stone-300"><a href={calendarPhotoLicenses[photo.license]} className={creditLinkClass}>{photo.license}</a></dd>
+            <dd className="mt-0.5 text-stone-300">{photo.license.startsWith('UHL') ? <>© {photo.author} · UHL</> : <a href={calendarPhotoLicenses[photo.license]} className={creditLinkClass}>{photo.license}</a>}</dd>
           </div>
           <div>
             <dt className="font-semibold">{t('photoSource')}</dt>
