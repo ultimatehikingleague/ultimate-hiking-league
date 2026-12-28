@@ -2,8 +2,7 @@
 
 import { readEventPages } from '../lib/event-query-pages'
 
-import EventImageSelection, { emptyEventImageSelection, manualEventSlug } from './EventImageSelection'
-
+import DashboardEvents from './events/DashboardEvents'
 import PrivateScreenshotProof from '../components/PrivateScreenshotProof'
 import { privateScreenshotPaths, privateScreenshotPrefix } from '../lib/activity/screenshot-proof'
 import { screenshotProofPrefix, screenshotProofUrls } from '../lib/activity/screenshot'
@@ -12,19 +11,12 @@ import { eligibility } from '../lib/activity/normalize'
 
 
 import Link from 'next/link'
-import { useLocale } from 'next-intl'
-import Papa from 'papaparse'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import ProfileBrandBar from '../components/ProfileBrandBar'
 import GarminMonitoring from './GarminMonitoring'
 import MemberMessages from './MemberMessages'
 import EventReviewsTile from './EventReviewsTile'
-import { EventDuplicateMatches } from './EventDuplicateMatches'
-import type { EventMatch } from './event-duplicate-matching'
-import { calendarMinimumDistanceError, calendarMinimumDistanceMessage, meetsCalendarMinimumDistance } from './calendar-event-distance'
-import { insertCalendarEvent, previewCalendarDuplicates, previewEventOfficialUrls } from './event-actions'
-
 type AdminUserRow = {
   user_id: string
   email: string | null
@@ -127,29 +119,6 @@ type EventDistanceMatch = {
   event_id: number
   distance_km: number
   label: string | null
-}
-
-type EventCsvImportRow = {
-  rowNumber: number
-  title: string
-  event_date: string
-  city: string
-  country: string
-  brand: string
-  distancesRaw: string
-  description: string
-  official_url: string | null
-  officialUrlWarning: string | null
-  distances: number[]
-  normalizedCountry: string | null
-  normalizedCountryCode: string | null
-  errors: string[]
-}
-
-type EventCsvImportResult = {
-  created: number
-  skipped: number
-  failed: number
 }
 
 type CurrentCorrectionRecord = {
@@ -357,58 +326,9 @@ function normalizeCountryForEvent(input: string | null | undefined) {
   }
 }
 
-function buildSlugPart(value: string) {
-  return normalizeText(value)
-    .replace(/\s+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-function buildEventSlug(title: string, city: string, eventDate: string) {
-  const titlePart = buildSlugPart(title)
-  const cityPart = buildSlugPart(city)
-  const datePart = eventDate.trim()
-
-  return [titlePart, cityPart, datePart].filter(Boolean).join('-')
-}
-
-function isValidIsoDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const date = new Date(value)
-  return !Number.isNaN(date.getTime())
-}
-
-function parseDistanceList(input: string) {
-  return input
-    .split(/[;,/|]+/g)
-    .map((part) => part.trim().replace(',', '.'))
-    .filter(Boolean)
-    .map((part) => Number(part))
-    .filter((value) => Number.isFinite(value) && value > 0)
-}
-
 function isSameDate(a: string | null | undefined, b: string | null | undefined) {
   if (!a || !b) return false
   return a.slice(0, 10) === b.slice(0, 10)
-}
-
-function downloadEventCsvTemplate() {
-  const csv = [
-    'title,event_date,city,country,brand,distances,description,official_url',
-    '"Ultramarsch Potsdam","2026-04-18","Potsdam","Deutschland","Ultramarsch","55;100","Offizielles Ultramarsch Event 2026","https://example.com/event"',
-    '"Mammutmarsch Madrid 2026","2026-11-21","Madrid","Spanien","Mammutmarsch","30;50;100","Offizielles Mammutmarsch Event 2026","https://example.com/event"',
-  ].join('\n')
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = window.URL.createObjectURL(blob)
-  const link = document.createElement('a')
-
-  link.href = url
-  link.setAttribute('download', 'ultimate-events-template.csv')
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-
-  window.URL.revokeObjectURL(url)
 }
 
 async function findOrCreateEventMaster(
@@ -677,7 +597,6 @@ function createSubmissionDraft(
 }
 
 export default function AdminPage() {
-  const minimumDistanceMessage = calendarMinimumDistanceMessage(useLocale())
   const [loading, setLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
   const [claims, setClaims] = useState<ClaimRequest[]>([])
@@ -694,31 +613,6 @@ export default function AdminPage() {
   const [showResolvedClaims, setShowResolvedClaims] = useState(false)
   const [showResolvedSubmissions, setShowResolvedSubmissions] = useState(false)
   const [showResolvedCorrections, setShowResolvedCorrections] = useState(false)
-
-  const [eventImage, setEventImage] = useState(emptyEventImageSelection)
-  const [eventTitle, setEventTitle] = useState('')
-  const [eventDate, setEventDate] = useState('')
-  const [eventCity, setEventCity] = useState('')
-  const [eventCountry, setEventCountry] = useState('')
-  const [eventBrand, setEventBrand] = useState('')
-  const [eventDistances, setEventDistances] = useState('')
-  const [eventDescription, setEventDescription] = useState('')
-  const [eventOfficialUrl, setEventOfficialUrl] = useState('')
-  const [manualDuplicateReview, setManualDuplicateReview] = useState<{ signature: string; matches: EventMatch[] }>()
-  const [csvDuplicateReview, setCsvDuplicateReview] = useState<Record<number, EventMatch[]> | null>(null)
-  const [csvApproved, setCsvApproved] = useState<Record<number, boolean>>({})
-  const manualSignature = JSON.stringify([eventTitle, eventDate, eventCity, eventCountry, eventBrand, eventDistances, eventOfficialUrl])
-  const manualMatches = manualDuplicateReview?.signature === manualSignature ? manualDuplicateReview.matches : []
-  const [eventCreateLoading, setEventCreateLoading] = useState(false)
-  const [eventCreateMessage, setEventCreateMessage] = useState('')
-
-  const eventCsvInputRef = useRef<HTMLInputElement | null>(null)
-  const [eventCsvRows, setEventCsvRows] = useState<EventCsvImportRow[]>([])
-  const [eventCsvFileName, setEventCsvFileName] = useState('')
-  const [eventCsvLoading, setEventCsvLoading] = useState(false)
-  const [eventCsvImportLoading, setEventCsvImportLoading] = useState(false)
-  const [eventCsvMessage, setEventCsvMessage] = useState('')
-  const [eventCsvDragActive, setEventCsvDragActive] = useState(false)
 
   useEffect(() => {
     async function loadAdminPage() {
@@ -1411,322 +1305,6 @@ export default function AdminPage() {
       }
     }
 
-  async function handleCreateEvent() {
-    setEventCreateLoading(true)
-    setEventCreateMessage('')
-
-    try {
-      if (!eventTitle.trim() || !eventDate.trim()) {
-        setEventCreateMessage('Bitte Name und Datum angeben.')
-        return
-      }
-
-      const slug = manualEventSlug(eventTitle, eventDate)
-
-      const { name: normalizedCountry, code: normalizedCountryCode } =
-        normalizeCountryForEvent(eventCountry)
-
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        setEventCreateMessage('Bitte erneut anmelden.')
-        return
-      }
-      const distances = eventDistances.split(',').map(d => Number(d.trim())).filter(d => Number.isFinite(d) && d > 0)
-      if (!meetsCalendarMinimumDistance(distances)) {
-        setEventCreateMessage(minimumDistanceMessage)
-        return
-      }
-      const { data: createdEvent, error: eventError, warning, matches } = await insertCalendarEvent(
-        session.access_token,
-        {
-          slug,
-          title: eventTitle.trim(),
-          city: eventCity.trim() || null,
-          country: normalizedCountry,
-          country_code: normalizedCountryCode,
-          event_date: eventDate,
-          brand: eventBrand.trim() || null,
-          description: eventDescription.trim() || null,
-          official_url: eventOfficialUrl,
-        },
-        distances,
-        manualMatches.map(match => match.key),
-      )
-
-      if (matches) {
-        setManualDuplicateReview({ signature: manualSignature, matches })
-        return
-      }
-
-      if (eventError || !createdEvent) {
-        setEventCreateMessage(eventError === calendarMinimumDistanceError
-          ? minimumDistanceMessage
-          : `Fehler: ${eventError ?? 'Event konnte nicht erstellt werden.'}`)
-        return
-      }
-
-      const eventId = createdEvent.id
-
-      setManualDuplicateReview(undefined)
-
-      let imageWarning = ''
-      if (eventImage.imageId || eventImage.region.trim() || eventImage.category.trim()) {
-        const normalized = (value: string) => value.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase()
-        const { error: imageError } = await supabase.from('calendar_event_image_context').upsert({
-          event_id: eventId,
-          image_id: eventImage.imageId || null,
-          region: normalized(eventImage.region),
-          category: normalized(eventImage.category),
-        })
-        if (imageError) imageWarning = 'Die optionale Bildauswahl konnte nicht gespeichert werden. Die automatische Zuordnung wird verwendet.'
-      }
-      setEventImage(emptyEventImageSelection)
-
-      setEventTitle('')
-      setEventDate('')
-      setEventCity('')
-      setEventCountry('')
-      setEventBrand('')
-      setEventDistances('')
-      setEventDescription('')
-      setEventOfficialUrl('')
-
-      setEventCreateMessage(['Event erfolgreich erstellt.', warning, imageWarning].filter(Boolean).join(' '))
-    } catch (err: any) {
-      setEventCreateMessage(err.message ?? 'Unbekannter Fehler')
-    } finally {
-      setEventCreateLoading(false)
-    }
-  }
-
-  async function parseEventCsvFile(file: File) {
-    setEventCsvLoading(true)
-    setEventCsvMessage('')
-    setEventCsvFileName(file.name)
-    setCsvDuplicateReview(null)
-    setCsvApproved({})
-
-    try {
-      const text = await file.text()
-
-      const parsed = await new Promise<Papa.ParseResult<Record<string, string>>>(
-        (resolve, reject) => {
-          Papa.parse<Record<string, string>>(text, {
-            header: true,
-            skipEmptyLines: 'greedy',
-            transformHeader: (header) => header.trim(),
-            complete: (results) => resolve(results),
-            error: (error: unknown) => reject(error),
-          })
-        }
-      )
-
-      const rawRows = parsed.data ?? []
-      const officialUrls: Awaited<ReturnType<typeof previewEventOfficialUrls>> = []
-      for (let start = 0; start < rawRows.length; start += 100) {
-        const batch = rawRows.slice(start, start + 100)
-        officialUrls.push(...await previewEventOfficialUrls(
-          batch.map((row) => String(row.official_url ?? '')),
-        ))
-      }
-      const rows = rawRows.map((rawRow, index) => {
-        const title = String(rawRow.title ?? '').trim()
-        const event_date = String(rawRow.event_date ?? '').trim()
-        const city = String(rawRow.city ?? '').trim()
-        const country = String(rawRow.country ?? '').trim()
-        const brand = String(rawRow.brand ?? '').trim()
-        const distancesRaw = String(rawRow.distances ?? '').trim()
-        const description = String(rawRow.description ?? '').trim()
-        const officialUrl = officialUrls[index]
-
-        const errors: string[] = []
-
-        if (!title) errors.push('Titel fehlt')
-        if (!event_date) errors.push('Datum fehlt')
-        if (event_date && !isValidIsoDate(event_date)) {
-          errors.push('Datum muss YYYY-MM-DD sein')
-        }
-
-        if (!city) errors.push('Stadt fehlt')
-        if (!country) errors.push('Land fehlt')
-        if (!brand) errors.push('Brand fehlt')
-        if (!distancesRaw) errors.push('Distanzen fehlen')
-
-        const distances = parseDistanceList(distancesRaw)
-        if (distancesRaw && distances.length === 0) {
-          errors.push('Distanzen konnten nicht gelesen werden')
-        } else if (distances.length && !meetsCalendarMinimumDistance(distances)) {
-          errors.push(minimumDistanceMessage)
-        }
-
-        if (officialUrl.error) {
-          errors.push(officialUrl.error)
-        }
-
-        const { name: normalizedCountry, code: normalizedCountryCode } =
-          normalizeCountryForEvent(country)
-
-        return {
-          rowNumber: index + 2,
-          title,
-          event_date,
-          city,
-          country,
-          brand,
-          distancesRaw,
-          description,
-          official_url: officialUrl.url,
-          officialUrlWarning: officialUrl.warning,
-          distances,
-          normalizedCountry,
-          normalizedCountryCode,
-          errors,
-        } satisfies EventCsvImportRow
-      })
-
-      setEventCsvRows(rows)
-
-      if (rows.length === 0) {
-        setEventCsvMessage('Die CSV ist leer oder konnte nicht gelesen werden.')
-        return
-      }
-
-      const validCount = rows.filter((row) => row.errors.length === 0).length
-      const invalidCount = rows.filter((row) => row.errors.length > 0).length
-      const httpCount = rows.filter((row) => row.officialUrlWarning).length
-
-      setEventCsvMessage(
-        `CSV geladen: ${rows.length} Zeilen erkannt. ${validCount} gültig, ${invalidCount} mit Fehlern.` +
-          (httpCount ? ` ${httpCount} Zeile(n) verwenden unverschlüsseltes HTTP.` : ''),
-      )
-    } catch (error: any) {
-      setEventCsvRows([])
-      setEventCsvMessage(
-        `CSV konnte nicht gelesen werden: ${error?.message ?? 'Unbekannt'}`
-      )
-    } finally {
-      setEventCsvLoading(false)
-    }
-  }
-
-  async function handleEventCsvFileSelect(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const file = e.target.files?.[0]
-
-    if (!file) return
-
-    if (!file.name.toLowerCase().endsWith('.csv')) {
-      setEventCsvMessage('Bitte eine CSV-Datei auswählen.')
-      return
-    }
-
-    await parseEventCsvFile(file)
-  }
-
-  const validEventCsvRows = useMemo(
-    () => eventCsvRows.filter((row) => row.errors.length === 0),
-    [eventCsvRows]
-  )
-
-  async function handleEventCsvImport() {
-    if (validEventCsvRows.length === 0) {
-      setEventCsvMessage('Es gibt keine gültigen CSV-Zeilen zum Importieren.')
-      return
-    }
-
-    setEventCsvImportLoading(true)
-    setEventCsvMessage('')
-
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        setEventCsvMessage('Bitte erneut anmelden.')
-        return
-      }
-      if (!csvDuplicateReview) {
-        const preview = await previewCalendarDuplicates(session.access_token, validEventCsvRows.map(row => ({
-          ...row, country: row.normalizedCountry, country_code: row.normalizedCountryCode,
-        })))
-        setCsvDuplicateReview(Object.fromEntries(preview.map(({ rowNumber, matches }) => [rowNumber, matches])))
-        setEventCsvMessage('Prüfung abgeschlossen. Verdachtszeilen können einzeln zur Anlage ausgewählt werden.')
-        return
-      }
-
-      const result: EventCsvImportResult = { created: 0, skipped: 0, failed: 0 }
-      const completed = new Set<number>()
-      const belowMinimum = new Set<number>()
-      const createdByRow = new Map<string, string>()
-      const updatedReview = { ...csvDuplicateReview }
-
-      for (const row of validEventCsvRows) {
-        const reviewed = updatedReview[row.rowNumber] ?? []
-        if (reviewed.length && !csvApproved[row.rowNumber]) {
-          result.skipped += 1
-          continue
-        }
-
-        const slug = buildEventSlug(row.title, row.city, row.event_date)
-        const { data: createdEvent, error: createEventError, matches } = await insertCalendarEvent(
-          session.access_token,
-          {
-            slug,
-            title: row.title,
-            city: row.city,
-            country: row.normalizedCountry,
-            country_code: row.normalizedCountryCode,
-            event_date: row.event_date,
-            brand: row.brand,
-            description: row.description || null,
-            official_url: row.official_url,
-            status: 'upcoming',
-            is_featured: false,
-          },
-          row.distances,
-          reviewed.map(match => createdByRow.get(match.key) ?? match.key),
-          'csv',
-        )
-
-        if (matches) {
-          updatedReview[row.rowNumber] = matches
-          result.skipped += 1
-          continue
-        }
-
-        if (createEventError || !createdEvent) {
-          if (createEventError === calendarMinimumDistanceError) belowMinimum.add(row.rowNumber)
-          result.failed += 1
-          continue
-        }
-
-        createdByRow.set(`CSV-Zeile ${row.rowNumber}`, String(createdEvent.id))
-        completed.add(row.rowNumber)
-        result.created += 1
-      }
-
-      setEventCsvMessage(
-        `Import abgeschlossen. Erstellt: ${result.created}, übersprungen: ${result.skipped}, fehlgeschlagen: ${result.failed}.`
-      )
-
-      setCsvDuplicateReview(updatedReview)
-      setCsvApproved({})
-      setEventCsvRows(rows => rows.filter(row => !completed.has(row.rowNumber)).map(row => (
-        belowMinimum.has(row.rowNumber) ? { ...row, errors: [...row.errors, minimumDistanceMessage] } : row
-      )))
-      if (completed.size === eventCsvRows.length) {
-        setEventCsvFileName('')
-
-        if (eventCsvInputRef.current) {
-          eventCsvInputRef.current.value = ''
-        }
-      }
-    } catch (error: any) {
-      setEventCsvMessage(`Importfehler: ${error?.message ?? 'Unbekannt'}`)
-    } finally {
-      setEventCsvImportLoading(false)
-    }
-  }
-
   const pendingClaims = useMemo(
     () => claims.filter((claim) => claim.status === 'pending'),
     [claims]
@@ -1769,11 +1347,6 @@ export default function AdminPage() {
     () =>
       recordCorrections.filter((correction) => correction.status !== 'pending'),
     [recordCorrections]
-  )
-
-  const invalidEventCsvRows = useMemo(
-    () => eventCsvRows.filter((row) => row.errors.length > 0),
-    [eventCsvRows]
   )
 
   if (loading) {
@@ -1827,6 +1400,7 @@ export default function AdminPage() {
           ← Zurück zur Startseite
         </Link>
 
+        <DashboardEvents />
         <GarminMonitoring />
         <MemberMessages />
 
@@ -1848,6 +1422,13 @@ export default function AdminPage() {
             {/* SHOP-ADMINISTRATION */}
             <div className="mt-6 flex flex-wrap gap-3">
               <EventReviewsTile />
+              <Link
+                href="/admin/events"
+                className="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 transition hover:bg-white/10"
+              >
+                <span className="text-lg">↗</span>
+                Veranstaltungen verwalten
+              </Link>
               <Link
                 href="/admin/partners"
                 className="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-semibold text-stone-100 transition hover:bg-white/10"
@@ -2065,373 +1646,6 @@ export default function AdminPage() {
               ))
             )}
           </div>
-        </section>
-
-        <section className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-xl shadow-black/10">
-          <div className="mb-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold text-white">Event manuell anlegen</h2>
-              <a href="/admin/bildbibliothek" className="rounded-xl border border-white/15 px-3 py-2 text-sm hover:bg-white/10">Bildbibliothek</a>
-            </div>
-            <p className="mt-1 text-sm text-stone-400">
-              Für zukünftige offizielle Events mit Veranstalter, Distanzen, Beschreibung und Buchungslink.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-stone-200">
-                Eventname *
-              </label>
-              <input
-                type="text"
-                value={eventTitle}
-                onChange={(e) => setEventTitle(e.target.value)}
-                placeholder="z. B. Ultramarsch Potsdam"
-                className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-stone-200">
-                Datum *
-              </label>
-              <input
-                type="date"
-                value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-stone-200">
-                Ort / Stadt
-              </label>
-              <input
-                type="text"
-                value={eventCity}
-                onChange={(e) => setEventCity(e.target.value)}
-                placeholder="z. B. Potsdam"
-                className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-stone-200">
-                Land
-              </label>
-              <input
-                type="text"
-                value={eventCountry}
-                onChange={(e) => setEventCountry(e.target.value)}
-                placeholder="z. B. DE"
-                className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-stone-200">
-                Veranstalter
-              </label>
-              <input
-                type="text"
-                value={eventBrand}
-                onChange={(e) => setEventBrand(e.target.value)}
-                placeholder="z. B. Ultramarsch"
-                className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-stone-200">
-                Distanzen
-              </label>
-              <input
-                type="text"
-                value={eventDistances}
-                onChange={(e) => setEventDistances(e.target.value)}
-                placeholder="z. B. 50,75,120"
-                className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-              />
-              <p className="mt-1 text-xs text-stone-500">
-                Mehrere Distanzen mit Komma trennen.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <label className="mb-2 block text-sm font-medium text-stone-200">
-              Beschreibung
-            </label>
-            <textarea
-              value={eventDescription}
-              onChange={(e) => setEventDescription(e.target.value)}
-              rows={4}
-              placeholder="Kurzbeschreibung des Events"
-              className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-            />
-          </div>
-
-          <div className="mt-4">
-            <label className="mb-2 block text-sm font-medium text-stone-200">
-              Offizielle Eventseite / Buchungslink
-            </label>
-            <input
-              type="text"
-              value={eventOfficialUrl}
-              onChange={(e) => setEventOfficialUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none"
-            />
-          </div>
-
-          <EventImageSelection title={eventTitle} city={eventCity} country={normalizeCountryForEvent(eventCountry).code}
-            date={eventDate} value={eventImage} onChange={setEventImage} />
-
-          <EventDuplicateMatches matches={manualMatches} />
-          {eventCreateMessage ? (
-            <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-stone-200">
-              {eventCreateMessage}
-            </div>
-          ) : null}
-
-          <div className="mt-5">
-            <button
-              type="button"
-              onClick={handleCreateEvent}
-              disabled={eventCreateLoading}
-              className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-stone-100 transition hover:-translate-y-0.5 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {eventCreateLoading ? 'Wird geprüft…' : manualMatches.length ? 'Als eigenständiges Event anlegen' : 'Event anlegen'}
-            </button>
-          </div>
-        </section>
-
-        <section className="mt-10 rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 shadow-xl shadow-black/10">
-          <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-white">Events per CSV importieren</h2>
-              <p className="mt-1 text-sm text-stone-400">
-                Für kommende Events von Veranstaltern oder deine eigene Massenpflege.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={downloadEventCsvTemplate}
-              className="rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-stone-100 transition hover:bg-white/10"
-            >
-              CSV-Template herunterladen
-            </button>
-          </div>
-
-          <div className="rounded-2xl border border-dashed border-white/15 bg-black/10 p-5">
-            <div className="mb-3 text-sm font-medium text-white">
-              CSV hochladen
-            </div>
-
-            <div className="mb-4 text-xs leading-6 text-stone-400">
-              Pflichtspalten: <span className="text-stone-200">title</span>,{' '}
-              <span className="text-stone-200">event_date</span>,{' '}
-              <span className="text-stone-200">city</span>,{' '}
-              <span className="text-stone-200">country</span>,{' '}
-              <span className="text-stone-200">brand</span>,{' '}
-              <span className="text-stone-200">distances</span>. Optional:{' '}
-              <span className="text-stone-200">description</span>,{' '}
-              <span className="text-stone-200">official_url</span>.
-            </div>
-
-            <div
-              onDragOver={(e) => {
-                e.preventDefault()
-                setEventCsvDragActive(true)
-              }}
-              onDragLeave={() => setEventCsvDragActive(false)}
-              onDrop={async (e) => {
-                e.preventDefault()
-                setEventCsvDragActive(false)
-
-                const file = e.dataTransfer.files?.[0]
-                if (!file) return
-
-                if (!file.name.toLowerCase().endsWith('.csv')) {
-                  setEventCsvMessage('Bitte eine CSV-Datei droppen.')
-                  return
-                }
-
-                await parseEventCsvFile(file)
-              }}
-              className={`rounded-2xl border px-4 py-6 text-center transition ${
-                eventCsvDragActive
-                  ? 'border-white/30 bg-white/[0.08]'
-                  : 'border-white/10 bg-white/[0.03]'
-              }`}
-            >
-              <div className="text-sm font-medium text-white">
-                CSV hier hineinziehen
-              </div>
-              <div className="mt-1 text-sm text-stone-400">
-                oder Datei manuell auswählen
-              </div>
-
-              <div className="mt-4">
-                <input
-                  ref={eventCsvInputRef}
-                  type="file"
-                  accept=".csv"
-                  onChange={handleEventCsvFileSelect}
-                  className="hidden"
-                  id="event-csv-upload"
-                />
-
-                <label
-                  htmlFor="event-csv-upload"
-                  className="inline-block cursor-pointer rounded-2xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-stone-100 transition hover:bg-white/10"
-                >
-                  CSV auswählen
-                </label>
-              </div>
-
-              {eventCsvFileName ? (
-                <div className="mt-4 text-sm text-stone-300">
-                  Geladen: {eventCsvFileName}
-                </div>
-              ) : null}
-            </div>
-
-            {eventCsvMessage ? (
-              <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-stone-200">
-                {eventCsvMessage}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                CSV-Zeilen
-              </div>
-              <div className="mt-2 text-2xl font-bold text-white">
-                {eventCsvRows.length}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                Gültig
-              </div>
-              <div className="mt-2 text-2xl font-bold text-emerald-200">
-                {validEventCsvRows.length}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                Fehlerhaft
-              </div>
-              <div className="mt-2 text-2xl font-bold text-red-200">
-                {invalidEventCsvRows.length}
-              </div>
-            </div>
-          </div>
-
-          {eventCsvRows.length > 0 ? (
-            <div className="mt-6">
-              <div className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-stone-400">
-                Vorschau
-              </div>
-
-              <div className="max-h-[40rem] space-y-3 overflow-y-auto">
-                {eventCsvRows.map((row) => (
-                  <div
-                    key={`${row.rowNumber}-${row.title}-${row.event_date}`}
-                    className="rounded-2xl border border-white/8 bg-black/10 p-4"
-                  >
-                    <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                      <div className="min-w-0">
-                        <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                          Zeile {row.rowNumber}
-                        </div>
-
-                        <div className="mt-1 text-lg font-semibold text-white">
-                          {row.city} · {row.brand}
-                        </div>
-
-                        <div className="mt-1 text-sm text-stone-400">
-                          {row.title}
-                        </div>
-
-                        <div className="mt-2 flex flex-wrap gap-2 text-xs text-stone-300">
-                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1">
-                            {row.event_date}
-                          </span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1">
-                            {row.country}
-                          </span>
-                          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1">
-                            {row.distances.join(' / ') || row.distancesRaw}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div
-                        className={`inline-flex rounded-full px-3 py-1 text-xs ${
-                          row.errors.length === 0
-                            ? 'border border-emerald-400/30 bg-emerald-400/12 text-emerald-200'
-                            : 'border border-red-400/30 bg-red-400/12 text-red-200'
-                        }`}
-                      >
-                        {row.errors.length === 0 ? 'Importierbar' : 'Fehler'}
-                      </div>
-                    </div>
-
-                    {row.errors.length === 0 ? (
-                      <div className="mt-3 break-all text-sm text-stone-300">
-                        Offizielle URL: {row.official_url ?? 'Keine URL'}
-                      </div>
-                    ) : null}
-                    <EventDuplicateMatches matches={csvDuplicateReview?.[row.rowNumber] ?? []} />
-                    {!!csvDuplicateReview?.[row.rowNumber]?.length && (
-                      <label className="mt-2 flex items-center gap-2 text-sm text-stone-100">
-                        <input type="checkbox" checked={!!csvApproved[row.rowNumber]} disabled={eventCsvImportLoading}
-                          onChange={event => {
-                            const checked = event.target.checked
-                            setCsvApproved(previous => ({ ...previous, [row.rowNumber]: checked }))
-                          }} />
-                        Als eigenständiges Event importieren
-                      </label>
-                    )}
-                    {row.officialUrlWarning ? (
-                      <div className="mt-2 text-sm text-amber-200">{row.officialUrlWarning}</div>
-                    ) : null}
-                    {row.errors.length > 0 ? (
-                      <div className="mt-3 rounded-2xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">
-                        {row.errors.join(' · ')}
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5">
-                <button
-                  type="button"
-                  onClick={handleEventCsvImport}
-                  disabled={
-                    eventCsvImportLoading || eventCsvLoading || validEventCsvRows.length === 0
-                  }
-                  className="rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-stone-100 transition hover:-translate-y-0.5 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {eventCsvImportLoading ? 'Prüfung läuft…' : csvDuplicateReview ? 'Freigegebene CSV-Zeilen importieren' : 'CSV auf mögliche Dubletten prüfen'}
-                </button>
-              </div>
-            </div>
-          ) : null}
         </section>
 
         <section className="mt-12">
