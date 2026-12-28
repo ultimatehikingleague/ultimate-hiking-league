@@ -1,10 +1,21 @@
 'use client'
 
+import { rememberAccountLanguage } from '../../i18n/account-language'
+import { restoreAccountLanguage } from '../../i18n/actions'
 import { useLocale, useTranslations } from 'next-intl'
-import { isWave1Locale } from '@/i18n/wave1'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { blockRegistrationAnalytics } from '../components/GoogleAnalyticsLoader'
+
+async function restoreLanguage(locale: string) {
+  try {
+    const language = await rememberAccountLanguage(locale)
+    if (language) await restoreAccountLanguage(language)
+  } catch {
+    // A preference failure must never block successful authentication.
+    console.warn('Account language unavailable')
+  }
+}
 
 const milestoneShopPath = '/milestone-shop'
 const authCallback = 'https://www.ultimatehikingleague.com/login'
@@ -35,9 +46,9 @@ async function postLoginDestination() {
 type Mode = 'login' | 'register' | 'forgot_password'
 
 export default function LoginPage() {
+  const locale = useLocale()
   const t = useTranslations('login')
   const ui = useTranslations('ui')
-  const locale = useLocale()
   const [mode, setMode] = useState<Mode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -45,7 +56,6 @@ export default function LoginPage() {
   const [message, setMessage] = useState<'' | 'blockedLogin' | 'blockedRegistration' | 'loginUnavailable' | 'registered' | 'registrationUnavailable' | 'resetRequested' | 'signedIn' | { providerError: string; code?: string }>('')
   function displayMessage() {
     if (typeof message !== 'object') return message ? t(message) : ''
-    if (!isWave1Locale(locale)) return t('providerError', { message: message.providerError })
     return ui(message.code === 'invalid_credentials' ? 'authInvalidCredentials' : 'authProviderIssue')
   }
 
@@ -84,6 +94,7 @@ export default function LoginPage() {
           return
         }
 
+        await restoreLanguage(locale)
         if (milestoneReturnPath()) window.location.replace(await postLoginDestination())
       } catch (error) {
         console.error('OAuth ban enforcement failed:', error)
@@ -91,7 +102,7 @@ export default function LoginPage() {
     }
 
     checkOAuthBan()
-  }, [])
+  }, [locale])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -126,7 +137,7 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        ...(destination && { options: { emailRedirectTo: milestoneAuthCallback() } }),
+        options: { data: { uhl_language: locale }, ...(destination && { emailRedirectTo: milestoneAuthCallback() }) },
       })
 
       if (error) {
@@ -197,6 +208,7 @@ export default function LoginPage() {
       if (error) {
         setMessage({ providerError: error.message, code: error.code })
       } else {
+        await restoreLanguage(locale)
         setMessage('signedIn')
         window.location.assign(await postLoginDestination())
       }

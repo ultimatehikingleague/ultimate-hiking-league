@@ -1,3 +1,4 @@
+import { requestLanguage } from '@/i18n/communication'
 import { CALENDAR_SKU, getProduct } from '../../../lib/shop/catalog'
 import { NextResponse } from 'next/server'
 import { assertEnabled, assertSameOrigin, paymentMode, required } from '../../../lib/shop/config'
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     const mode = paymentMode(), access = accessToken(quote.id)
     let order = await getOrder(quote.id)
     if (!order) {
-      const row = { id: quote.id, access_token_hash: tokenHash(access), provider, mode, sku: product.sku, product_name: product.name, quantity: quote.quantity, unit_price_cents: product.unit_price_cents, shipping_cents: method.shippingCents, total_cents: total, currency: 'EUR', address: quote.address, shipping_method_uid: method.uid, status: 'pending', file_url: product.file_url, file_sha256: product.file_sha256, product_uid: product.gelato_product_uid, page_count: product.page_count }
+      const row = { id: quote.id, access_token_hash: tokenHash(access), provider, mode, sku: product.sku, product_name: product.name, quantity: quote.quantity, unit_price_cents: product.unit_price_cents, shipping_cents: method.shippingCents, total_cents: total, currency: 'EUR', address: { ...quote.address, mailLocale: requestLanguage(request) }, shipping_method_uid: method.uid, status: 'pending', file_url: product.file_url, file_sha256: product.file_sha256, product_uid: product.gelato_product_uid, page_count: product.page_count }
       if (quote.voucherCode) {
         const { error } = await orderDB().rpc('shop_reserve_voucher_order', {
           p_order: row, p_code: quote.voucherCode, p_expected_discount: discount,

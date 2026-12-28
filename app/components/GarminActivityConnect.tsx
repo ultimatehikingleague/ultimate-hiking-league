@@ -286,7 +286,7 @@ export default function GarminActivityConnect({ onSelect }: { onSelect?: (activi
                 new Date(activity.startTimeInSeconds * 1000).toLocaleDateString(locale === 'de' ? 'de-DE' : locale === 'en' ? 'en-GB' : locale, { timeZone: 'Europe/Berlin' })} ·{' '}
               {attribution}
             </p>
-            <p>{formatDistanceKm(activity.distanceKm) ?? '—'} km · {formatElevationMeters(activity.ascent) ?? '—'} hm · {elapsed ? t('elapsed', { time: elapsed }) : t('elapsedTimeMissing')}</p>
+            <p>{formatDistanceKm(activity.distanceKm, true, locale) ?? '—'} km · {formatElevationMeters(activity.ascent, true, locale) ?? '—'} hm · {elapsed ? t('elapsed', { time: elapsed }) : t('elapsedTimeMissing')}</p>
             {activity.publicationIssue && <p className="text-stone-300">{locale === 'de' ? activity.publicationIssue : t(garminIssueKeys.get(activity.publicationIssue) ?? 'insufficientData')}</p>}
             {onSelect && (
               <button type="button" className={button} disabled={busy || Boolean(loadError)} onClick={() => onSelect(activity, connection.submissionEnabled === true)}>

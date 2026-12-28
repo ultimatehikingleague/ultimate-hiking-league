@@ -1,7 +1,5 @@
+import { useMessages, useTranslations } from 'next-intl'
 import hotyStyles from '../leaderboard/hoty/hoty.module.css'
-import {guide} from '../leaderboard/hoty/guide'
-import {labels} from '../leaderboard/hoty/labels'
-import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import BrandHeader from '../components/BrandHeader'
 
@@ -36,8 +34,7 @@ function RuleList({ items }: { items: React.ReactNode[] }) {
 }
 
 export default function RulesPage() {
-  const locale=useLocale()
-  const g=guide(locale), hoty=labels(locale)
+  const { hotyGuide: g, hoty } = useMessages()
   const t = useTranslations('leagueRules')
   const ui = useTranslations('ui')
   return (

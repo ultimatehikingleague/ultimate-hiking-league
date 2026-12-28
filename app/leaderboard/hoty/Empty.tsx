@@ -1,8 +1,6 @@
-import { getNow } from 'next-intl/server'
+import { getMessages, getNow } from 'next-intl/server'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { nextSeasonStart } from '../../lib/season'
-import { guide } from './guide'
-import { labels } from './labels'
 import { firstYear } from './data'
 import Countdown from './Countdown'
 import Figures from './Figures'
@@ -19,8 +17,7 @@ export default async function Empty({
   current: number
   compact?: boolean
 }) {
-  const g = guide(locale),
-    t = labels(locale)
+  const { hotyGuide: g, hoty: t } = await getMessages()
   const before = current < firstYear
   if (year < current) return <p className={s.empty}>{t.empty}</p>
   return (

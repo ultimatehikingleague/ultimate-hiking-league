@@ -1,6 +1,6 @@
 'use client'
+import Link from '@/i18n/prototype/LocalizedLink'
 import { useLocale, useTranslations } from 'next-intl'
-import { isWave1Locale } from '@/i18n/wave1'
 import { useState, type FormEvent } from 'react'
 export default function WithdrawalForm(){
   const t = useTranslations('withdrawalForm')
@@ -37,15 +37,14 @@ export default function WithdrawalForm(){
  }
  const field='mt-2 block w-full rounded-lg border border-white/20 bg-white/5 p-3'
  if (receipt && details) {
-  const localized = isWave1Locale(locale)
-  const date = new Intl.DateTimeFormat(localized ? locale : 'de-DE', {
+  const date = new Intl.DateTimeFormat(locale, {
     timeZone: 'Europe/Berlin',
     year: 'numeric', month: 'numeric', day: 'numeric',
     hour: 'numeric', minute: 'numeric', second: 'numeric',
   }).format(new Date(receipt.receivedAt))
-  const text = localized ? t('receiptText', { id: receipt.id, date, name: details.name, email: details.email, reference: details.contractReference }) : `Eingangsbestätigung Ihres Widerrufs\nPhilipp Dobrinski / ULTIMATE\nReferenz: ${receipt.id}\nEingang: ${new Date(receipt.receivedAt).toLocaleString('de-DE',{timeZone:'Europe/Berlin'})} (Europe/Berlin)\nName: ${details.name}\nE-Mail: ${details.email}\nWiderrufener Vertrag/Vertragsteil: ${details.contractReference}\nHiermit widerrufe ich den oben bezeichneten Vertrag/Vertragsteil.\n`
-  const filename = localized ? t('receiptFilename') : 'Widerrufs-Eingangsbestätigung.txt'
-  const displayedDate = localized ? date : new Date(receipt.receivedAt).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })
+  const text = t('receiptText', { id: receipt.id, date, name: details.name, email: details.email, reference: details.contractReference })
+  const filename = t('receiptFilename')
+  const displayedDate = date
   return (
     <div className="mt-8 rounded-xl border border-emerald-400/30 p-6">
       <h2 className="text-xl font-semibold">{t('received')}</h2>
@@ -56,5 +55,5 @@ export default function WithdrawalForm(){
     </div>
   )
  }
- return <div className="mt-7">{details?<section className="rounded-xl border border-white/20 p-6"><h2 className="text-xl font-semibold">{t('review')}</h2><dl className="mt-5 space-y-4"><div><dt>{t('name')}</dt><dd>{details.name}</dd></div><div><dt>{t('email')}</dt><dd>{details.email}</dd></div><div><dt>{t('reference')}</dt><dd className="whitespace-pre-wrap break-words">{details.contractReference}</dd></div></dl><p className="mt-6">{t('confirmNotice')}</p><button disabled={busy} onClick={submit} className="mt-5 rounded-lg bg-emerald-800 px-5 py-3 font-semibold">{busy?t('busy'):t('confirm')}</button><button disabled={busy} onClick={()=>{sessionStorage.removeItem('ultimate-withdrawal-id');setDetails(null);setError('')}} className="ml-5 underline">{t('edit')}</button></section>:<form onSubmit={review} className="space-y-5"><label className="block">{t('fullName')}<input required name="name" maxLength={120} autoComplete="name" className={field}/></label><label className="block">{t('email')}<input required name="email" type="email" maxLength={254} autoComplete="email" className={field}/></label><label className="block">{t('contractDetails')}<textarea required name="reference" maxLength={2000} rows={4} className={field}/><span className="mt-2 block text-sm text-stone-400">{t('help')}</span></label><button className="rounded-lg bg-emerald-800 px-5 py-3 font-semibold">{t('review')}</button></form>}{error&&<p role="alert" className="mt-4 text-red-300">{error}</p>}<p className="mt-6 text-sm text-stone-400">{t('alternative')} <a href="/datenschutz" className="underline">{t('privacy')}</a></p></div>
+ return <div className="mt-7">{details?<section className="rounded-xl border border-white/20 p-6"><h2 className="text-xl font-semibold">{t('review')}</h2><dl className="mt-5 space-y-4"><div><dt>{t('name')}</dt><dd>{details.name}</dd></div><div><dt>{t('email')}</dt><dd>{details.email}</dd></div><div><dt>{t('reference')}</dt><dd className="whitespace-pre-wrap break-words">{details.contractReference}</dd></div></dl><p className="mt-6">{t('confirmNotice')}</p><button disabled={busy} onClick={submit} className="mt-5 rounded-lg bg-emerald-800 px-5 py-3 font-semibold">{busy?t('busy'):t('confirm')}</button><button disabled={busy} onClick={()=>{sessionStorage.removeItem('ultimate-withdrawal-id');setDetails(null);setError('')}} className="ml-5 underline">{t('edit')}</button></section>:<form onSubmit={review} className="space-y-5"><label className="block">{t('fullName')}<input required name="name" maxLength={120} autoComplete="name" className={field}/></label><label className="block">{t('email')}<input required name="email" type="email" maxLength={254} autoComplete="email" className={field}/></label><label className="block">{t('contractDetails')}<textarea required name="reference" maxLength={2000} rows={4} className={field}/><span className="mt-2 block text-sm text-stone-400">{t('help')}</span></label><button className="rounded-lg bg-emerald-800 px-5 py-3 font-semibold">{t('review')}</button></form>}{error&&<p role="alert" className="mt-4 text-red-300">{error}</p>}<p className="mt-6 text-sm text-stone-400">{t('alternative')} <Link href="/datenschutz" className="underline">{t('privacy')}</Link></p></div>
 }

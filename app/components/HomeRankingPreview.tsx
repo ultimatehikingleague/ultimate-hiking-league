@@ -1,5 +1,6 @@
+import { getMessages } from 'next-intl/server'
 import {Suspense, type ReactNode} from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useMessages, useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { formatRankingDistance } from '@/i18n/display'
 import { ArrowUpRight } from 'lucide-react'
@@ -9,18 +10,10 @@ import styles from './HomeRankingPreview.module.css'
 
 import { getSeasonYear } from '../lib/season'
 import { firstYear, formatter, standings } from '../leaderboard/hoty/data'
-import {labels} from '../leaderboard/hoty/labels'
-import {guide} from '../leaderboard/hoty/guide'
 import hotyStyles from '../leaderboard/hoty/hoty.module.css'
 import Unit from '../leaderboard/hoty/Unit'
 import Banner from '../leaderboard/hoty/Banner'
 import Empty from '../leaderboard/hoty/Empty'
-
-const fullRankingLabels = {
-  de: 'Vollständiges Ranking', en: 'Full ranking', fr: 'Classement complet',
-  nl: 'Volledig klassement', it: 'Classifica completa', es: 'Clasificación completa',
-  pl: 'Pełny ranking', cs: 'Úplný žebříček',
-} as const
 
 export type HomePreview = 'dashboard' | 'championship'
 
@@ -41,7 +34,7 @@ function Ranking({
 }) {
   const t = useTranslations('ui')
   const locale = useLocale()
-  const fullRanking = fullRankingLabels[locale as keyof typeof fullRankingLabels] ?? fullRankingLabels.en
+  const fullRanking = useMessages().rankNav.full
   const { name, href, style } = identities[identity]
   const heading = title ?? name
   const paired = identity === "all" && !title
@@ -77,28 +70,29 @@ function Ranking({
 async function HotyTop({locale,year,current}:{locale:string;year:number;current:number}){
  const rows=await standings(year)
  const fmt=formatter(locale)
- const t=labels(locale)
+ const { hoty: t, hotyGuide: g } = await getMessages()
  if(!rows)return <p className="p-5">{t.error}</p>
  if(!rows.length)return <Empty compact locale={locale} year={year} current={current}/>
  const [leader,...others]=rows.slice(0,10).map(a=>({
    id:a.id,display_name:a.name??'Hiker '+a.id,country:a.country,rank:a.rank,value:a.points
  }))
  return <div className={styles.rankingBody}>
-   <RankingLeader hiker={leader} compact rank={leader.rank} score={<>{fmt(leader.value)}<Unit locale={locale}/></>} />
+   <RankingLeader hiker={leader} compact rank={leader.rank} score={<>{fmt(leader.value)}<Unit points={t.points} unit={g.unit}/></>} />
    <ol className={styles.rows} start={2}>
-     {others.map(h=><RankingRow key={h.id} hiker={h} rank={h.rank} score={<>{fmt(h.value)}<Unit locale={locale}/></>} />)}
+     {others.map(h=><RankingRow key={h.id} hiker={h} rank={h.rank} score={<>{fmt(h.value)}<Unit points={t.points} unit={g.unit}/></>} />)}
    </ol>
  </div>
 }
 
 function TopPair({all}:{all:RankedProfile[]|null}){
+ const { hotyGuide: guideText, rankNav: { full } } = useMessages()
  const locale=useLocale(),current=getSeasonYear(),year=Math.max(firstYear,current)
  return <div className={styles.topPair} data-top-pair>
    <section data-home-ranking="hoty" className={styles.ranking+' '+styles.gold} aria-label="Hiker of the Year">
      <Banner compact year={year}/>
      <nav>
-       <Link className={hotyStyles.primary} href="/leaderboard/hoty">{fullRankingLabels[locale as keyof typeof fullRankingLabels]??fullRankingLabels.en}</Link>
-       <Link className={hotyStyles.secondary} href="/leaderboard/hoty/info">{guide(locale).how}</Link>
+       <Link className={hotyStyles.primary} href="/leaderboard/hoty">{full}</Link>
+       <Link className={hotyStyles.secondary} href="/leaderboard/hoty/info">{guideText.how}</Link>
      </nav>
      <Suspense fallback={null}><HotyTop locale={locale} current={current} year={year}/></Suspense>
    </section>

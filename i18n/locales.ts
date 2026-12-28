@@ -1,9 +1,12 @@
+import { registeredLanguages, publishedLanguages, type CatalogLanguage } from './language-register'
 
-import { publishedLanguages } from './language-register'
+import { wave1Enabled, wave1Languages } from './wave1'
 
-import { wave1Enabled, wave1Languages, type Wave1Locale } from './wave1'
+// The expansion is available only in the isolated local development environment.
+export const localExpansion = process.env.NODE_ENV === 'development' &&
+  process.env.NEXT_PUBLIC_UHL_F_LOCAL === '1' && wave1Enabled
 
-export const locales: readonly ((typeof publishedLanguages)[number] | Wave1Locale)[] =
+export const locales: readonly CatalogLanguage[] = localExpansion || (wave1Enabled && process.env.NODE_ENV === 'production') ? registeredLanguages :
   wave1Enabled ? [...publishedLanguages, ...wave1Languages] : publishedLanguages
 export type Locale = (typeof locales)[number]
 export const fallbackLocale: Locale = 'en'
@@ -25,9 +28,12 @@ export function resolveLanguage<T extends string>(preference: unknown, acceptLan
     .sort((a, b) => b.quality - a.quality)
   for (const { tag } of requested) {
     try {
-      const canonical = Intl.getCanonicalLocales(tag)[0]
-      const matched = new Intl.Locale(canonical).language
-      const supported = available.find(locale => locale === matched)
+      const requestedLocale = new Intl.Locale(/^no-NO-NY$/i.test(tag) ? 'nn' : tag)
+      const { language, region, script } = requestedLocale
+      const candidates = language === 'no' ? ['nb']
+        : language === 'sr' && region === 'ME' && script !== 'Cyrl' ? ['cnr', 'sr']
+        : [language]
+      const supported = candidates.map(code => available.find(locale => locale === code)).find(Boolean)
       if (supported) return supported
     } catch (error) {
       if (!(error instanceof RangeError)) throw error

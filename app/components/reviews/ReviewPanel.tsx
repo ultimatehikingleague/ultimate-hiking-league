@@ -1,8 +1,9 @@
 'use client'
 
+import { useMessages } from 'next-intl'
 import { useEffect, useState, type ReactNode } from 'react'
 import GuestReviewInvite from './GuestReviewInvite'
-import { reviewCategories, reviewCopy, reviewUiCopy } from '@/app/lib/review-copy'
+import { reviewCategories } from '@/app/lib/review-copy'
 import type { EventReviewSummary, PublicReview } from '@/app/lib/event-reviews'
 import { ReviewBadge, ReviewEntries } from './ReviewDisplay'
 import Link from '@/i18n/prototype/LocalizedLink'
@@ -25,7 +26,7 @@ export default function ReviewPanel({ locale, event, organizer, summary, initial
   pagePath: string
   paginated?: boolean
 }) {
-  const copy = reviewCopy(locale)
+  const copy = useMessages().reviews
   const [opened, setOpened] = useState(false)
   const [profileReturn, setProfileReturn] = useState<string | null>(null)
   const rows = initialRows
@@ -61,7 +62,7 @@ export default function ReviewPanel({ locale, event, organizer, summary, initial
   const content = <div className="space-y-5">
     {profileReturn && <a href={profileReturn}
       className="inline-flex rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm text-amber-200 hover:bg-white/10">
-      <span aria-hidden="true" className="me-2">←</span>{reviewUiCopy(locale).back}
+      <span aria-hidden="true" className="me-2">←</span>{copy.back}
     </a>}
     {summary && <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -87,7 +88,7 @@ export default function ReviewPanel({ locale, event, organizer, summary, initial
       {rows.length === 20 && <Link href={reviewsHref(rows.at(-1)?.id)}
         className="uhl-action">{copy.more}</Link>}
     </div>
-    <GuestReviewInvite locale={locale} />
+    <GuestReviewInvite />
   </div>
   const panel = 'my-6 rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 shadow-xl shadow-black/10 md:p-7'
   return event ? <details id="reviews" open={opened} onToggle={event => setOpened(event.currentTarget.open)} className={panel + ' scroll-mt-5'}>

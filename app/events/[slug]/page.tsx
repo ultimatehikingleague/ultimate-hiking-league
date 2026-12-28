@@ -1,3 +1,4 @@
+import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import BackToEvents from '../../components/BackToEvents'
 import EventCalendarMessages from '../scoped-layout'
 import { RankingHeader, RankingLeader, RankingRow } from '../../components/ChampionshipRanking'
@@ -13,8 +14,6 @@ import { isUpcomingOrToday } from '../../lib/event-calendar-date'
 import { eventReviewSummaries, reviewCursor, type PublicReview, type ReviewQuery } from '../../lib/event-reviews'
 import ReviewPanel, { ReviewOverviewLink } from '../../components/reviews/ReviewPanel'
 import { ReviewBadge } from '../../components/reviews/ReviewDisplay'
-import { reviewCopy } from '../../lib/review-copy'
-import { getLocale, getTranslations } from 'next-intl/server'
 import { EventSponsors } from '../../components/PartnerPlacements'
 import { eventAdIndex, getPartnerAds } from '../../lib/partnerBookings'
 import { garminAttribution, type GarminRecordAttribution } from '../../lib/activity/garmin-attribution'
@@ -226,7 +225,7 @@ export default async function EventDetailPage({
         })
 
       return {
-        distance: distance.label || `${formatDistanceKm(distance.distance_km) ?? '—'} km`,
+        distance: distance.label || `${formatDistanceKm(distance.distance_km, true, locale) ?? '—'} km`,
         timed,
         finishers,
       }
@@ -269,7 +268,7 @@ export default async function EventDetailPage({
             <div className="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-center">
               <h1 className="min-w-0 text-4xl font-bold tracking-tight text-white text-shadow-[0_1px_3px_#181a19,0_0_10px_#181a19] md:text-6xl">{event.title}</h1>
               {reviewSummary && <ReviewOverviewLink>
-                {reviewSummary.review_count ? <ReviewBadge {...reviewSummary} locale={locale} stacked /> : reviewCopy(locale).reviews}
+                {reviewSummary.review_count ? <ReviewBadge {...reviewSummary} locale={locale} stacked /> : (await getMessages()).reviews.reviews}
               </ReviewOverviewLink>}
               {isUpcomingOrToday(event.event_date) && (
                 <EventCalendarScope>

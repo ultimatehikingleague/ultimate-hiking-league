@@ -271,7 +271,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
                 special: event.is_featured ? t('featured') : undefined,
                 distances: (event.event_distances ?? []).slice()
                   .sort((a, b) => (a.distance_km ?? 0) - (b.distance_km ?? 0))
-                  .map(distance => distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`),
+                  .map(distance => distance.label ?? `${formatDistanceKm(distance.distance_km, true, locale) ?? '—'} km`),
                 km: (event.event_distances ?? []).flatMap(d => d.distance_km == null ? [] : [d.distance_km]),
                 ...media.get(event.id),
               }))} />

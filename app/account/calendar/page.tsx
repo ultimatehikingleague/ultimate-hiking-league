@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { formatDistanceKm } from '../../lib/activity/display'
 import { useEffect, useState } from 'react'
 import Link from '@/i18n/prototype/LocalizedLink'
@@ -81,8 +81,8 @@ function isVisibleCalendarEvent(item: CalendarEvent) {
 }
 
 export default function PersonalCalendarPage() {
+  const locale = useLocale()
   const t = useTranslations('accountCalendar')
-
 
 const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([])
 const [media, setMedia] = useState(new Map<number, CardMedia>())
@@ -255,7 +255,7 @@ const [submissionEventId, setSubmissionEventId] = useState<number | null>(null)
 
                                 const distances = event?.event_distances?.slice().sort((a, b) =>
                                     (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity)).map(distance =>
-                                    distance.label ?? `${formatDistanceKm(distance.distance_km) ?? '—'} km`
+                                    distance.label ?? `${formatDistanceKm(distance.distance_km, true, locale) ?? '—'} km`
                                 )
 
                                 return (

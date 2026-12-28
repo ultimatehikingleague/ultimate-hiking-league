@@ -1,6 +1,6 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useEffect, useState, type ReactNode } from 'react'
 import { getPartnerAds, type PartnerAd, type PartnerSurface } from '../lib/partnerBookings'
@@ -111,7 +111,6 @@ export function EventSponsors({ ads, detail = false }: { ads: PartnerAd[]; detai
 
 export function HomePartnerPlacements({ ads }: { ads: PartnerAd[] }) {
   const t = useTranslations('ui')
-  const locale = useLocale()
   const official = ads.filter(ad => ad.booking_type === 'brand_partner' && ad.package_code === 'F')
   const premium = ads.filter(ad => ad.booking_type === 'brand_partner' && ad.package_code === 'E').slice(0, 3)
   const events = ads.filter(ad => ad.booking_type === 'event_partner' && ad.package_code !== 'D')
@@ -133,7 +132,7 @@ export function HomePartnerPlacements({ ads }: { ads: PartnerAd[] }) {
       </>}
       {(mainEvents.length > 0 || events.length > 0) && (
         <div className={'grid gap-3' + (mainEvents.length > 0 && events.length > 0 ? ' md:grid-cols-2' : '')}>
-          <AdRotation count={mainEvents.length} label={(locale === 'pl' || locale === 'it' || locale === 'es' || locale === 'cs') ? t('officialEventPartner') : "Main Event Partner"} auto>
+          <AdRotation count={mainEvents.length} label={t('officialEventPartner')} auto>
             {index => <EventAd ad={mainEvents[index]} link />}
           </AdRotation>
           <AdRotation count={events.length} label={t('promotedEvents')} auto>

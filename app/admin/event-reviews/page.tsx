@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/app/lib/supabase'
-import { reviewCategories, reviewCopy } from '@/app/lib/review-copy'
+import { useMessages } from 'next-intl'
+import { reviewCategories } from '@/app/lib/review-copy'
 
 import AssignmentManager from './AssignmentManager'
 
@@ -33,9 +34,9 @@ type Review = {
 
 const input = 'rounded-lg border border-white/20 bg-stone-900 px-3 py-2 text-sm'
 const button = 'rounded-lg border border-white/20 bg-white/5 px-4 py-2 hover:bg-white/10 disabled:opacity-50'
-const copy = reviewCopy('de')
 
 export default function AdminReviews() {
+  const copy = useMessages().reviews
   const router = useRouter()
   const [allowed, setAllowed] = useState<boolean | null | 'error'>(null)
   const [filter, setFilter] = useState<Status>('pending')
@@ -52,7 +53,7 @@ export default function AdminReviews() {
     setAllowed(true)
     setMore(rows.length === 30)
     setReviews(current => before ? [...current, ...rows] : rows)
-  }, [])
+  }, [copy.error])
 
   useEffect(() => {
     void supabase.auth.getSession().then(({data}) => data.session ? load('pending') : setAllowed(false))

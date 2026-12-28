@@ -1,10 +1,8 @@
 'use client'
-import { useLocale, useTranslations } from 'next-intl'
-import { storeTagline } from '@/i18n/polish-store'
+import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useEffect, useState } from 'react'
-export default function OrderStatus() {
-  const locale = useLocale()
+export default function OrderStatus({ tagline }: { tagline: string }) {
   const t = useTranslations('orderStatus')
   const [status, setStatus] = useState('checking'), [message, setMessage] = useState<keyof typeof import('../../../messages/en.json')['orderStatus']>('checking'), [orderId, setOrderId] = useState('')
   useEffect(() => {
@@ -55,7 +53,7 @@ export default function OrderStatus() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/ultimate-logo-transparent-weiss.png" alt="ULTIMATE" className="h-16 w-16 object-contain sm:h-20 sm:w-20" />
         </Link>
-        <div><p className="text-xs font-semibold tracking-[0.18em] text-emerald-300 sm:text-sm">ULTIMATE OUTDOOR STORE</p><p className="mt-2 text-sm text-stone-400">{storeTagline(locale)}</p></div>
+        <div><p className="text-xs font-semibold tracking-[0.18em] text-emerald-300 sm:text-sm">ULTIMATE OUTDOOR STORE</p><p className="mt-2 text-sm text-stone-400">{tagline}</p></div>
       </header>
       <div className="p-6 sm:p-8">
         {status === 'paid' && <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-sm text-emerald-300"><span aria-hidden="true">✓</span> {t('confirmed')}</div>}

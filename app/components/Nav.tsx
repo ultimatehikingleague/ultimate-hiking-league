@@ -1,6 +1,6 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { usePathname } from 'next/navigation'
 import { splitLanguagePath } from '../../i18n/public-paths'
@@ -47,8 +47,6 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
   const t = useTranslations('ui')
   const eventsLabel = t('navEventsLabel')
   const faqLabel = t('navFaqLabel')
-  const locale = useLocale()
-  const localizeSubtitles = locale === 'pl' || locale === 'it' || locale === 'es' || locale === 'cs'
   const currentPath = usePathname()
   const pathname = splitLanguagePath(currentPath)?.pathname ?? currentPath
   const isShop = pathname === '/shop' || pathname.startsWith('/shop/')
@@ -77,7 +75,7 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
   if (isShop) return (
     <nav aria-label={t("shopNavigation")} className="flex w-full flex-wrap items-start justify-between gap-3">
       <div className="grid w-full max-w-[180px] shrink-0">
-        <NavItem href="/" title={t("home")} subtitle={localizeSubtitles ? undefined : "Home"} />
+        <NavItem href="/" title={t("home")} />
       </div>
       <LanguageSwitcher className="relative ml-auto shrink-0" compact />
     </nav>
@@ -93,7 +91,6 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
       <NavItem
         href="/"
         title={t("home")}
-        subtitle={localizeSubtitles ? undefined : "Home"}
         active={pathname === '/'}
       />
 
@@ -146,7 +143,7 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
         <NavItem
           href="/login"
           title={t("signInRegister")}
-          subtitle={localizeSubtitles ? t("myAccount") : "Account"}
+          subtitle={t("myAccount")}
           active={pathname === '/login'}
         />
       )}

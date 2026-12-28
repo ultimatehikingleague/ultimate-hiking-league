@@ -1,7 +1,6 @@
-import { Globe } from 'lucide-react'
 import type { Language } from '../../i18n/language-register'
 
-const flags: Partial<Record<Language, React.ReactNode>> = {
+const flags: Record<Language, React.ReactNode> = {
   de: <>
     <path fill="#000" d="M0 0h24v5H0z" />
     <path fill="#dd0000" d="M0 5h24v5H0z" />
@@ -42,11 +41,38 @@ const flags: Partial<Record<Language, React.ReactNode>> = {
     <path fill="#fff" d="M0 0h24v7.5H0z" />
     <path fill="#dc143c" d="M0 7.5h24V15H0z" />
   </>,
+  da: <image href="/languages/dk.svg" width="24" height="15" preserveAspectRatio="none" />,
+  nb: <image href="/languages/no.svg" width="24" height="15" preserveAspectRatio="none" />,
+  hu: <image href="/languages/hu.svg" width="24" height="15" preserveAspectRatio="none" />,
+  sv: <image href="/languages/se.svg" width="24" height="15" preserveAspectRatio="none" />,
+  is: <image href="/languages/is.svg" width="24" height="15" preserveAspectRatio="none" />,
+  pt: <image href="/languages/pt.svg" width="24" height="15" preserveAspectRatio="none" />,
+  el: <image href="/languages/gr.svg" width="24" height="15" preserveAspectRatio="none" />,
+  fi: <image href="/languages/fi.svg" width="24" height="15" preserveAspectRatio="none" />,
+  sl: <image href="/languages/si.svg" width="24" height="15" preserveAspectRatio="none" />,
+  sk: <image href="/languages/sk.svg" width="24" height="15" preserveAspectRatio="none" />,
+  et: <image href="/languages/ee.svg" width="24" height="15" preserveAspectRatio="none" />,
+  lt: <image href="/languages/lt.svg" width="24" height="15" preserveAspectRatio="none" />,
+  lv: <image href="/languages/lv.svg" width="24" height="15" preserveAspectRatio="none" />,
+  sr: <image href="/languages/rs.svg" width="24" height="15" preserveAspectRatio="none" />,
+  ro: <image href="/languages/ro.svg" width="24" height="15" preserveAspectRatio="none" />,
+  bg: <image href="/languages/bg.svg" width="24" height="15" preserveAspectRatio="none" />,
+  hr: <image href="/languages/hr.svg" width="24" height="15" preserveAspectRatio="none" />,
+  ca: <image href="/languages/es-ct.svg" width="24" height="15" preserveAspectRatio="none" />,
+  lb: <image href="/languages/lu.svg" width="24" height="15" preserveAspectRatio="none" />,
+  ga: <image href="/languages/ie.svg" width="24" height="15" preserveAspectRatio="none" />,
+  mt: <image href="/languages/mt.svg" width="24" height="15" preserveAspectRatio="none" />,
+  tr: <image href="/languages/tr.svg" width="24" height="15" preserveAspectRatio="none" />,
+  rm: <image href="/languages/ch.svg" width="24" height="15" preserveAspectRatio="none" />,
+  cnr: <image href="/languages/me.svg" width="24" height="15" preserveAspectRatio="none" />,
+  nn: <image href="/languages/no.svg" width="24" height="15" preserveAspectRatio="none" />,
+  uk: <image href="/languages/ua.svg" width="24" height="15" preserveAspectRatio="none" />,
+  ru: <image href="/languages/ru.svg" width="24" height="15" preserveAspectRatio="none" />,
 }
 
 export default function LanguageIcon({ locale }: { locale: Language }) {
   const flag = flags[locale]
-  if (!flag) return <Globe aria-hidden="true" className="h-4 w-5 shrink-0" />
+
 
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 15"

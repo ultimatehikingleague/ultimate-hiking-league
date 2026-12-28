@@ -371,7 +371,7 @@ export default function RecordEditRequestForm({
         </div>
       </div>
 
-      {isOfficialEvent && <ActivityReviewEditor recordId={recordId} locale={locale} />}
+      {isOfficialEvent && <ActivityReviewEditor recordId={recordId} />}
 
       {message ? (
         <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-stone-200">

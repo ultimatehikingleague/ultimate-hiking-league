@@ -1,7 +1,6 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
-import { isWave1Locale } from '@/i18n/wave1'
+import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -9,14 +8,12 @@ import { supabase } from '../lib/supabase'
 export default function ResetPasswordPage() {
   const t = useTranslations('resetPassword')
   const ui = useTranslations('ui')
-  const locale = useLocale()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<'' | 'expired' | 'invalid' | 'minLength' | 'mismatch' | 'updated' | { providerError: string }>('')
   function displayMessage() {
     if (typeof message !== 'object') return message ? t(message) : ''
-    if (!isWave1Locale(locale)) return t('providerError', { message: message.providerError })
     return ui('authSavePasswordFailed')
   }
 

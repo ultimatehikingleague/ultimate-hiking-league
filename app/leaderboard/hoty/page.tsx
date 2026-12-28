@@ -1,15 +1,13 @@
+import { getLocale, getMessages } from 'next-intl/server'
 import Unit from './Unit'
 import Banner from './Banner'
 import Empty from './Empty'
-import { guide } from './guide'
-import { getLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { getSeasonYear, underReview } from '../../lib/season'
 import { countryToFlag } from '../../lib/country'
 import SeasonRefresh from '../../components/SeasonRefresh'
 import { firstYear, formatter, standings } from './data'
-import { labels } from './labels'
 import s from './hoty.module.css'
 
 export const dynamic = 'force-dynamic'
@@ -19,9 +17,8 @@ export default async function HotyPage({ searchParams }: { searchParams: Promise
   const year = requested === undefined ? Math.max(current, firstYear) : Number(requested)
   if (!Number.isInteger(year) || year < firstYear || year > Math.max(firstYear, current)) notFound()
   const [locale, rows] = await Promise.all([getLocale(), standings(year)])
-  const t = labels(locale),
-    fmt = formatter(locale)
-  const g = guide(locale)
+  const { hotyGuide: g, hoty: t } = await getMessages()
+  const fmt = formatter(locale)
   return (
     <section className={s.page}>
       <SeasonRefresh />
@@ -83,7 +80,7 @@ export default async function HotyPage({ searchParams }: { searchParams: Promise
                   </td>
                   <td>
                     {fmt(a.points)}
-                    <Unit locale={locale} />
+                    <Unit points={t.points} unit={g.unit} />
                   </td>
                 </tr>
               ))}

@@ -34,11 +34,11 @@ function ActivitySummaryView({ activity, repeated, t, locale }: PreviewProps & {
     <p>{activity.name || t('recordedActivity')} · {activity.format.toUpperCase()}{activity.sport && ` · ${activity.sport}`}</p>
     <p>{activity.start && displayedDate(activity.start)}{activity.end && ' ' + t('until', { date: displayedDate(activity.end) })}</p>
     <dl className="grid grid-cols-2 gap-2">
-      <ActivityMetric label={t('distance')} value={activity.distanceKm === null ? t('unknown') : `${formatDistanceKm(activity.distanceKm)} km`}
+      <ActivityMetric label={t('distance')} value={activity.distanceKm === null ? t('unknown') : `${formatDistanceKm(activity.distanceKm, true, locale)} km`}
         source={activity.distanceSource === 'device' ? t('totalFromTheFile') : activity.distanceSource === 'gps' ? t('calculatedFromGpsPoints') : t('noReliableValue')} />
-      <ActivityMetric label={t('ascent')} value={activity.ascent === null ? t('unknown') : `${formatElevationMeters(activity.ascent)} m`}
+      <ActivityMetric label={t('ascent')} value={activity.ascent === null ? t('unknown') : `${formatElevationMeters(activity.ascent, true, locale)} m`}
         source={activity.ascentSource === 'device' ? t('totalFromTheFile') : activity.ascentSource === 'profile' ? t('estimatedFromTheElevationProfile') : t('noReliableValue')} />
-      <ActivityMetric label={t('descent')} value={activity.descent === null ? t('unknown') : `${formatElevationMeters(activity.descent)} m`}
+      <ActivityMetric label={t('descent')} value={activity.descent === null ? t('unknown') : `${formatElevationMeters(activity.descent, true, locale)} m`}
         source={activity.descentSource === 'device' ? t('totalFromTheFile') : activity.descentSource === 'profile' ? t('estimatedFromTheElevationProfile') : t('noReliableValue')} />
       <ActivityMetric label={t('elapsedTime')} value={formatElapsedTime(activity.elapsed) ?? t('unknown')}
         source={t('movingTime', { time: activity.moving ?? t('unknown').toLowerCase() })} />

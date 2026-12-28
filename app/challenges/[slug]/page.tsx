@@ -166,7 +166,7 @@ const challengeRanking = (participantHikers ?? [])
                 <div className="mt-8 max-w-4xl rounded-[2rem] border border-white/15 bg-black/35 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm md:p-8">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-amber-200">
                 <span className="text-base">✦</span>
-                {(locale === 'pl' || locale === 'it' || locale === 'es' || locale === 'cs') ? ui('christmasSpecial') : 'Christmas Special'}
+                {ui('christmasSpecial')}
                 </div>
 
                 <h1 className="mt-3 text-3xl font-bold text-white md:text-5xl">

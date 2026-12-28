@@ -9,12 +9,12 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { UiFeedback } from '../../i18n/feedback'
 import { LiveBrandPlacement } from '../components/PartnerPlacements'
 import { garminAttribution, type GarminRecordAttribution } from '../lib/activity/garmin-attribution'
-import { formatDistanceKm, formatElevationMeters, formatElapsedTime } from '../lib/activity/display'
+import { formatElapsedTime } from '../lib/activity/display'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { useMilestoneLaunch } from '../lib/useMilestoneLaunch'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { formatRankingDistance } from '@/i18n/display'
+import { formatRankingDistance, formatProfileDate, formatProfileSpeed } from '@/i18n/display'
 import { FIRST_SEASON_YEAR, getSeasonYear, SEASON_RANKINGS_START } from '../lib/season'
 import { fetchProfileRanking } from '../lib/rankings'
 import SeasonRefresh from '../components/SeasonRefresh'
@@ -216,13 +216,6 @@ function getVerifiedClass(verified: boolean | null) {
   return 'border border-stone-300/25 bg-stone-300/10 text-stone-200'
 }
 
-function formatDate(date: string | null) {
-  if (!date) return '—'
-  const [year, month, day] = date.split('-')
-  if (!year || !month || !day) return date
-  return `${day}.${month}.${year}`
-}
-
 function getRecordStatusLabel(status: string | null, t: ReturnType<typeof useTranslations<'account'>>) {
   switch (status) {
     case 'verified_admin_submission':
@@ -235,7 +228,6 @@ function getRecordStatusLabel(status: string | null, t: ReturnType<typeof useTra
       return status ?? '—'
   }
 }
-
 
 export default function AccountPage() {
   const t = useTranslations('account')
@@ -569,7 +561,7 @@ export default function AccountPage() {
 
       if (uploadError) {
         console.error('Upload error:', uploadError)
-        alert(locale === 'en' || locale === 'de' ? 'Upload fehlgeschlagen' : t('uploadFailed'))
+        alert(t('uploadFailed'))
         return
       }
 
@@ -918,7 +910,7 @@ export default function AccountPage() {
                 <img src="/images/milestone.png" alt="Milestone" className="h-10 w-8 shrink-0 object-contain" />
                 <div className="min-w-0">
                   <div className="text-2xl leading-tight font-bold text-[#67DCE8] tabular-nums [overflow-wrap:anywhere]">
-                    {milestoneBalance === null ? '–' : milestoneBalance.toLocaleString('de-DE')}
+                    {milestoneBalance === null ? '–' : milestoneBalance.toLocaleString(locale)}
                   </div>
                   <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-200">Milestones</div>
                 </div>
@@ -1215,25 +1207,25 @@ export default function AccountPage() {
 
             <ProfileStatCard
               label={t('averageSpeed')}
-              value={`${hiker.avg_speed ?? '—'} km/h`}
+              value={`${formatProfileSpeed(hiker.avg_speed, locale)} km/h`}
               division={hiker.division}
               icon={Gauge}
             />
             <ProfileStatCard
               label={t('averageEventSpeed')}
-              value={eventAvgSpeed !== null ? `${eventAvgSpeed.toFixed(2)} km/h` : '-'}
+              value={eventAvgSpeed !== null ? `${formatRankingDistance(eventAvgSpeed, locale)} km/h` : '-'}
               division={hiker.division}
               icon={Gauge}
             />
             <ProfileStatCard
               label={t('elevationGain')}
-              value={`${Math.round(hiker.total_elevation_gain ?? 0).toLocaleString('de-DE')} hm`}
+              value={`${Math.round(hiker.total_elevation_gain ?? 0).toLocaleString(locale)} hm`}
               division={hiker.division}
               icon={Mountain}
             />
             <ProfileStatCard
               label={t('elevationGainPerKm')}
-              value={elevationPerKm !== null ? `${elevationPerKm.toFixed(1)} hm/km` : '-'}
+              value={elevationPerKm !== null ? `${elevationPerKm.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hm/km` : '-'}
               division={hiker.division}
               icon={TrendingUp}
             />
@@ -1282,7 +1274,7 @@ export default function AccountPage() {
                   <div className={profileStyles.recordHeader}>
                     <div className="min-w-0">
                       <div className="text-sm text-stone-500">
-                        {formatDate(record.activity_date)}
+                        {formatProfileDate(record.activity_date, locale)}
                       </div>
 
                       <div className={profileStyles.recordTitle}>
@@ -1342,7 +1334,7 @@ export default function AccountPage() {
 
                   <div className={profileStyles.recordMetrics}>
                     <ProfileRecordMetric label={t('distance')}>
-                      {formatDistanceKm(record.distance_km) ?? '—'} km
+                      {formatRankingDistance(record.distance_km, locale) ?? '—'} km
                     </ProfileRecordMetric>
 
                     <ProfileRecordMetric label={t('time')}>
@@ -1350,12 +1342,12 @@ export default function AccountPage() {
                     </ProfileRecordMetric>
 
                     <ProfileRecordMetric label={locale === 'de' ? 'SPEED' : t('averageSpeed')}>
-                      {record.avg_speed ?? '—'} km/h
+                      {formatProfileSpeed(record.avg_speed, locale)} km/h
                     </ProfileRecordMetric>
 
                     <ProfileRecordMetric label={t('elevationGain')}>
                       {typeof record.elevation_gain === 'number'
-                        ? `${formatElevationMeters(record.elevation_gain)} hm`
+                        ? `${record.elevation_gain.toLocaleString(locale, { maximumFractionDigits: 0 })} hm`
                         : '—'}
                     </ProfileRecordMetric>
 

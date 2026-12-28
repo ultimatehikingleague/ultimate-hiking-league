@@ -1,5 +1,4 @@
-import { useLocale, useTranslations } from 'next-intl'
-import { storeTagline } from '@/i18n/polish-store'
+import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import Nav from '../components/Nav'
 import {
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react'
 
 export default function ShopPage() {
-  const locale = useLocale()
   const t = useTranslations('outdoorStore')
   const ui = useTranslations('ui')
   return (
@@ -62,7 +60,7 @@ export default function ShopPage() {
               </div>
 
               <h1 className="text-3xl font-bold tracking-tight text-white md:text-5xl">
-                {storeTagline(locale)}
+                {t('journey')}
               </h1>
 
               <p className="mx-auto mt-5 max-w-3xl text-lg font-medium text-stone-200">

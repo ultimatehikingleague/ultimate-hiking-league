@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl'
 import { useEffect, useState } from 'react'
-import { notificationLabels } from '../lib/notificationLabels'
+import { adminMessageLabels as t } from '../lib/notificationLabels'
 import { supabase } from '../lib/supabase'
 
 type Recipient = { profile_id: number; recipient_id: string; display_name: string; country: string | null }
@@ -14,7 +14,6 @@ const button = 'rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm f
 
 export default function MemberMessages() {
   const locale = useLocale()
-  const t = notificationLabels(locale)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<Recipient[] | null>(null)

@@ -1,5 +1,4 @@
-import { useLocale, useTranslations } from 'next-intl'
-import { storeTagline, calendarImageAlt } from '@/i18n/polish-store'
+import { useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { checkoutEnabled } from '../../lib/shop/config'
 export const dynamic = 'force-dynamic'
@@ -17,8 +16,13 @@ import {
 } from 'lucide-react'
 
 export default function CalendarProductPage() {
-  const locale = useLocale()
   const t = useTranslations('outdoorStore')
+  const labels: Record<string, string> = {
+    'cover-final.webp': t('calendarCover'),
+    'month-1-final.webp': t('calendarJanuary'),
+    'month-8-final.webp': t('calendarAugust'),
+    'month-12-final.webp': t('calendarDecember'),
+  }
   return (
     <main className="min-h-screen bg-[#141312] text-white">
 
@@ -56,7 +60,7 @@ export default function CalendarProductPage() {
               </div>
 
               <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
-                {storeTagline(locale)}
+                {t('journey')}
               </h1>
 
               <p className="mx-auto mt-5 text-lg text-stone-200">
@@ -93,7 +97,7 @@ export default function CalendarProductPage() {
             {/* PRODUKTGALERIE */}
             <div className="bg-[#E9E5DC] p-5 md:p-8">
 
-              <ProductGallery images={calendarPreviewImages.map(image => ({ ...image, alt: calendarImageAlt(locale, image) }))} />
+              <ProductGallery images={calendarPreviewImages.map(image => ({ ...image, alt: labels[image.src.split('/').at(-1) ?? ''] ?? image.alt }))} />
 
             </div>
 

@@ -1,11 +1,17 @@
 import createNextIntlPlugin from 'next-intl/plugin'
 import type { NextConfig } from 'next'
-import { publishedLanguages } from './i18n/language-register'
-import { wave1Enabled, wave1Languages, wave1ReleaseBuild } from './i18n/wave1'
+import { registeredLanguages } from './i18n/language-register'
+import { locales, localExpansion } from './i18n/locales'
+import publicPaths from './i18n/public-paths.json'
+import { wave1Enabled, wave1ReleaseBuild } from './i18n/wave1'
 
 const productionBuild = process.env.VERCEL_ENV === 'production'
 if (productionBuild && !wave1ReleaseBuild) {
   throw new Error('Building the FR/NL production release requires explicit release configuration.')
+}
+
+if (localExpansion && (process.env.VERCEL || process.env.VERCEL_ENV)) {
+  throw new Error('The language expansion requires local development.')
 }
 
 if (wave1Enabled) {
@@ -19,13 +25,21 @@ if (wave1Enabled) {
   }
 }
 
-const routedLanguages = wave1Enabled ? [...publishedLanguages, ...wave1Languages] : publishedLanguages
+const inactive = registeredLanguages.filter(code => !locales.some(active => active === code))
+const publicSegments = publicPaths.filter(path => /^\/[^/]+$/.test(path)).map(path => path.slice(1) + '$')
+const unavailable = '/language-route-unavailable/not-found'
 const nextConfig: NextConfig = {
   async headers() {
     return wave1Enabled && !wave1ReleaseBuild ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }] : []
   },
   async rewrites() {
-    return { beforeFiles: [{ source: `/:locale(${routedLanguages.join('|')})/:slug((?!rules$|faq$|search$|skyscraper$|events$|leaderboard$|division$|impressum$|datenschutz$|disclaimer$|kontakt$|cookie-einstellungen$|shop$|[1-9][0-9]*$)[^/]+)`, destination: '/language-route-unavailable/not-found' }], afterFiles: [], fallback: [] }
+    return { beforeFiles: [
+      // Only public language URLs may reach the shared tree. Keep /[hiker] independent.
+      { source: '/localized/:path*', destination: unavailable },
+      ...(inactive.length ? [{ source: `/:inactive(${inactive.join('|')})/:rest*`, destination: unavailable }] : []),
+      { source: `/:locale(${locales.join('|')})/:slug((?!${publicSegments.join('|')}|[1-9][0-9]*$)[^/]+)`, destination: unavailable },
+      { source: `/:locale(${locales.join('|')})/:rest*`, destination: '/localized/:locale/:rest*' },
+    ], afterFiles: [], fallback: [] }
   },
 }
 export default createNextIntlPlugin()(nextConfig)

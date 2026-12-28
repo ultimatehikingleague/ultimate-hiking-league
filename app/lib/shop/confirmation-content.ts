@@ -2,11 +2,13 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import type { Invoice } from './invoices'
 import { PURCHASE_TEXT, WITHDRAWAL_TEXT } from './legal'
 
-const currency = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
-const money = (cents: number) => currency.format(cents / 100)
-const countries: Record<string, string> = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' }
+import { communication } from '../../../i18n/communication'
 
-export function confirmationText(invoice: Invoice) {
+export async function orderMail(invoice: Invoice, language: unknown) {
+  const { tag, messages: { orderStatus: status, checkoutForm: form, mail } } = await communication(language)
+  const currency = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' })
+  const money = (cents: number) => currency.format(cents / 100)
+  const countries: Record<string, string> = { DE: form.germany, AT: form.austria, CH: form.switzerland }
   const { buyer, lines, shippingCents, discountCents, totalCents } = invoice.snapshot
   const address = [
     buyer.firstName + ' ' + buyer.lastName, buyer.addressLine1, buyer.addressLine2,
@@ -14,23 +16,16 @@ export function confirmationText(invoice: Invoice) {
   ].filter(Boolean).join('\n')
   const items = lines.map(line => `${line.quantity} × ${line.name} · ${money(line.total_cents)}`).join('\n')
 
-  return `Hallo ${buyer.firstName},
-
-vielen Dank für deine Bestellung beim ULTIMATE Outdoor Store! ${totalCents === 0 ? 'Wir haben deine Bestellung angenommen. Es ist keine Zahlung erforderlich.' : 'Deine Zahlung ist bestätigt und wir haben deine Bestellung angenommen.'}
-
-Bestellnummer: ${invoice.order_id}
-
-${items}
-${discountCents ? `Gutscheinrabatt: ${money(-discountCents)}\n` : ''}Versand: ${money(shippingCents)}
-Gesamtbetrag: ${money(totalCents)}
-
-Lieferadresse
-${address}
-
-Deine Rechnung und die Verbraucherinformationen mit Widerrufsbelehrung und Muster-Widerrufsformular findest du im Anhang. Bei Fragen kannst du direkt auf diese E-Mail antworten.
-
-Viele Grüße
-Dein ULTIMATE Outdoor Store`
+  return {
+    subject: mail.order + ' · ULTIMATE Outdoor Store',
+    text: [
+      ...(tag === 'de' ? [`Hallo ${buyer.firstName},`] : []), totalCents === 0 ? status.freeConfirmedMessage : status.confirmedMessage,
+      status.number + ': ' + invoice.order_id, '', items,
+      ...(discountCents ? [form.voucherDiscount + ': ' + money(-discountCents)] : []),
+      form.shipping + ': ' + money(shippingCents), form.total + ': ' + money(totalCents),
+      '', form.address.replace(/^1[.)]\s*/, ''), address, '', mail.attachments, status.contactSupport, 'ULTIMATE Outdoor Store',
+    ].join('\n'),
+  }
 }
 
 export async function renderConsumerInformation(invoice: Invoice): Promise<Buffer> {

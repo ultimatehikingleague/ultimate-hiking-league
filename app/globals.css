@@ -115,3 +115,12 @@ body {
 }
 .uhl-selected {color:#f7f6f2;border-color:#aaa69b99;background:linear-gradient(150deg,#474746,#282929);box-shadow:inset 0 1px #ffffff18}
 .uhl-action.uhl-store {color:#a1eddf;border-color:#68cdbb73;background:linear-gradient(145deg,#193837,#162624)}
+
+.uhl-language-list {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #595752 #191918;
+}
+.uhl-language-list::-webkit-scrollbar { width: 5px; }
+.uhl-language-list::-webkit-scrollbar-track { background: #191918; }
+.uhl-language-list::-webkit-scrollbar-thumb { background: #595752; border-radius: 6px; }

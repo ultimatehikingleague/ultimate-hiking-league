@@ -1,19 +1,13 @@
 import { fullMinutes, normalizeActivityDurationText } from './normalize'
 
-const distance = new Intl.NumberFormat('de-DE', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-const elevation = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 })
-
-export function formatDistanceKm(value: number | null | undefined, useGrouping = true) {
+export function formatDistanceKm(value: number | null | undefined, useGrouping = true, locale = 'de-DE') {
   if (value == null || !Number.isFinite(value)) return null
-  return useGrouping ? distance.format(value) : distance.format(value).replaceAll('.', '')
+  return value.toLocaleString(locale, { useGrouping, minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-export function formatElevationMeters(value: number | null | undefined, useGrouping = true) {
+export function formatElevationMeters(value: number | null | undefined, useGrouping = true, locale = 'de-DE') {
   if (value == null || !Number.isFinite(value)) return null
-  return useGrouping ? elevation.format(value) : elevation.format(value).replaceAll('.', '')
+  return value.toLocaleString(locale, { useGrouping, maximumFractionDigits: 0 })
 }
 
 export function formatElapsedTime(text: string | null | undefined, hours?: number | null) {

@@ -1,29 +1,17 @@
+import { useMessages } from 'next-intl'
 import { ArrowRight, Star, Trophy } from 'lucide-react'
 import Link from '@/i18n/prototype/LocalizedLink'
-import { reviewCopy } from '@/app/lib/review-copy'
-
-const headings = {
-  de: { hub: 'Veranstaltungen & Veranstalter', calendar: 'Die besten Events & Veranstalter' },
-  en: { hub: 'Events & organizers', calendar: 'The best events & organizers' },
-  fr: { hub: 'Événements et organisateurs', calendar: 'Les meilleurs événements et organisateurs' },
-  nl: { hub: 'Evenementen en organisatoren', calendar: 'De beste evenementen en organisatoren' },
-  it: { hub: 'Eventi e organizzatori', calendar: 'I migliori eventi e organizzatori' },
-  es: { hub: 'Eventos y organizadores', calendar: 'Los mejores eventos y organizadores' },
-  pl: { hub: 'Wydarzenia i organizatorzy', calendar: 'Najlepsze wydarzenia i organizatorzy' },
-  cs: { hub: 'Akce a pořadatelé', calendar: 'Nejlepší akce a pořadatelé' },
-}
 
 const rankings = [
   { href: '/leaderboard/event-reviews', label: 'events', Icon: Star },
   { href: '/leaderboard/organizer-reviews', label: 'organizers', Icon: Trophy },
 ] as const
 
-export default function ReviewRankingCards({ locale, placement }: {
-  locale: string
+export default function ReviewRankingCards({ placement }: {
   placement: 'hub' | 'calendar'
 }) {
-  const copy = reviewCopy(locale)
-  const heading = (headings[locale as keyof typeof headings] ?? headings.en)[placement]
+  const copy = useMessages().reviews
+  const heading = useMessages().reviewHeadings[placement]
   const headingId = 'review-ranking-cards-heading'
   const compact = placement === 'calendar'
 
