@@ -10,6 +10,8 @@ export type CalendarPhoto = {
 }
 
 export const calendarPhotoLicenses = {
+  UHL: '',
+  'UHL Rights': '',
   'PDM 1.0': 'https://creativecommons.org/publicdomain/mark/1.0/',
   'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
