@@ -1349,7 +1349,7 @@ export default function AccountPage() {
                       {formatElapsedTime(record.time_text, record.time_hours) ?? '—'}
                     </ProfileRecordMetric>
 
-                    <ProfileRecordMetric label={t('averageSpeed')}>
+                    <ProfileRecordMetric label={locale === 'de' ? 'SPEED' : t('averageSpeed')}>
                       {record.avg_speed ?? '—'} km/h
                     </ProfileRecordMetric>
 
