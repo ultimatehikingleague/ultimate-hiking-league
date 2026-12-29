@@ -4,9 +4,23 @@ import dynamic from 'next/dynamic'
 import { supabase } from '../lib/supabase'
 import { categories, copy } from './copy'
 import { line, owned, type Award, type Owned } from './api'
+import { badgeUrl, endurance } from './endurance'
 import { artwork } from './render'
 import { collectionLabels } from './collectionLabels'
 import css from './ui.module.css'
+function Emblem({award,season,locked}:{award:Award;season:number;locked:boolean}) {
+  const [src,set]=useState(award.emblem)
+  useEffect(()=>{
+    let active=true
+    const base=award.competition && season ? artwork(award.emblem,season):award.emblem
+    set(base)
+    if(endurance(award.code)?.year && season && season!==2026) {
+      badgeUrl(award.code,base,season).then(url=>{if(active)set(url)}).catch(()=>{if(active)set(base.replace('/badge.webp','/undated.webp'))})
+    }
+    return ()=>{active=false}
+  },[award.code,award.competition,award.emblem,season])
+  return <img loading="lazy" src={src} alt={award.text.title} className={locked?css.locked:undefined}/>
+}
 const Studio = dynamic(() => import('./Studio'), { ssr: false })
 export default function Library({
   lang,
@@ -45,7 +59,7 @@ export default function Library({
             ? []
             : (data ?? []).filter(
                 (entry: Award) =>
-                  entry.category === 'championship' &&
+                  (entry.category === 'endurance' && !!endurance(entry.code)) || entry.category === 'championship' &&
                   ['silver', 'gold', 'platinum', 'skyscraper'].includes(String(entry.competition)) &&
                   entry.code === 'champion-' + entry.competition,
               ),
@@ -157,16 +171,7 @@ export default function Library({
               <p>{a.text.requirements}</p>
             </>
           )
-          const image = (
-            <img
-              loading="lazy"
-              src={
-                profile && a.awards.length && a.competition ? artwork(a.emblem, a.awards[0].season) : a.emblem
-              }
-              alt={a.text.title}
-              className={library && !a.awards.length ? css.locked : undefined}
-            />
-          )
+          const image = <Emblem award={a} season={profile ? (a.awards[0]?.season ?? 0):0} locked={library && !a.awards.length}/>
           if (compact)
             return a.awards.map((w) => {
               const id = a.code + ':' + w.season
@@ -230,7 +235,7 @@ export default function Library({
           return (
             <article key={a.code}>
               {image}
-              <small>{name}</small>
+              <small>{name}{endurance(a.code) ? ' · '+['','I','II','III','IV','V'][a.difficulty]:''}</small>
               {description}
               {a.rarity != null && (
                 <p>

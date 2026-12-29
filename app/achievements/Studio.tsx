@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { copy } from './copy'
+import { badgeUrl, yearFor } from './endurance'
 import { artwork, paint } from './render'
 import { owned, type Owned } from './api'
 import css from './ui.module.css'
@@ -45,11 +46,11 @@ export default function Studio({ award, lang, close }: { award: Owned; lang: str
   }, [])
   useEffect(() => {
     let active = true
-    Promise.all(
-      [artwork(award.emblem, award.season), award.overlay.replace('/1920.webp', '/' + height + '.webp')].map(
-        load,
-      ),
-    )
+    art(undefined)
+    Promise.all([
+      badgeUrl(award.code,artwork(award.emblem,award.season),award.season).then(load),
+      load(award.overlay.replace('/1920.webp', '/' + height + '.webp')),
+    ])
       .then((images) => {
         if (active) art(images)
       })
@@ -94,7 +95,7 @@ export default function Studio({ award, lang, close }: { award: Owned; lang: str
       paint(target, fresh, lang, photo, layers, x, y, zoom)
       const blob = await new Promise<Blob | null>((resolve) => target.toBlob(resolve, 'image/png'))
       if (!blob) throw Error('Canvas')
-      const result = new File([blob], 'UHL-' + award.code + '-' + award.season + '-' + height + '.png', {
+      const result = new File([blob], 'UHL-' + award.code + '-' + yearFor(award) + '-' + height + '.png', {
         type: 'image/png',
       })
       prepare(result)
