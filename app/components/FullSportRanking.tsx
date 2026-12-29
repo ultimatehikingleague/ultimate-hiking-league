@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { formatRankingDistance } from '@/i18n/display'
 import { formatElevationMeters } from '../lib/activity/display'
@@ -70,7 +70,7 @@ export default function FullSportRanking({
   unit = 'km',
   countryNames = false,
   showDivision = false,
-  scoreDetail,
+  scoreDetail, personalBest,
 }: {
   identity: RankingIdentity
   title?: string
@@ -85,11 +85,23 @@ export default function FullSportRanking({
   countryNames?: boolean
   showDivision?: boolean
   scoreDetail?: string
+  personalBest?: { focus:number; format:(v:number)=>string }
 }) {
   const t = useTranslations('ui')
   const locale = useLocale()
   const [query, setQuery] = useState('')
-  const [currentPage, setCurrentPage] = useState(1)
+  const selected=personalBest?.focus
+  const index=selected?rows.findIndex(r=>r.id===selected):-1
+  const [currentPage, setCurrentPage] = useState(()=>index<0?1:1+Math.floor(index/PAGE_SIZE))
+  const container=useRef<HTMLElement>(null)
+  useEffect(()=>{
+    if(index<0||query||currentPage!==1+Math.floor(index/PAGE_SIZE))return
+    const el=container.current?.querySelectorAll<HTMLElement>('[data-rank-row]')[index%PAGE_SIZE]
+    if(!el)return
+    el.dataset.personalFocus='true'
+    el.scrollIntoView({block:'center'})
+    return ()=>{delete el.dataset.personalFocus}
+  },[index,selected,currentPage,query])
   const names = useMemo(() => new Intl.DisplayNames([locale], { type: 'region' }), [locale])
   const normalized = query.trim().toLowerCase()
   const filtered = useMemo(() => normalized
@@ -98,10 +110,10 @@ export default function FullSportRanking({
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const page = Math.min(currentPage, totalPages)
   const visible = normalized ? filtered : filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-  const leader = page === 1 ? visible[0] : undefined
+  const leader = page === 1 && (!personalBest || visible[0]?.rank===1) ? visible[0] : undefined
   const rest = leader ? visible.slice(1) : visible
   const titleText = title ?? identities[identity].name
-  const number = (value: number) => unit === 'hm' ? formatElevationMeters(value, true, locale) : formatRankingDistance(value, locale)
+  const number = (value: number) => personalBest ? personalBest.format(value) : unit === 'hm' ? formatElevationMeters(value, true, locale) : formatRankingDistance(value, locale)
   const start = normalized ? undefined : rows[0]?.movement?.start
   const detail = (row: SportRankedProfile) => {
     const code = rankingCountryCode(row.country)
@@ -112,7 +124,7 @@ export default function FullSportRanking({
   }
   const participant = (row: SportRankedProfile) => normalized ? { ...row, movement: undefined } : row
   const row = (entry: SportRankedProfile) => <RankingRow key={entry.id} hiker={participant(entry)}
-    rank={entry.rank} score={number(entry.value)} unit={unit} detail={detail(entry)} scoreDetail={scoreDetail} />
+    rank={entry.rank} score={number(entry.value)} unit={personalBest?undefined:unit} detail={detail(entry)} scoreDetail={scoreDetail} />
 
   return (
     <main className={styles.fullCanvas} data-full-sport-ranking={identity}>
@@ -122,7 +134,7 @@ export default function FullSportRanking({
           {extraNavigation}
         </div>
         <LiveBrandPlacement surface="rankings" />
-        <section className={`${styles.ranking} ${styles.spotlight} ${styles.fullRanking} ${identities[identity].style}`}>
+        <section ref={container} data-record-board={personalBest?true:undefined} className={`${styles.ranking} ${styles.spotlight} ${styles.fullRanking} ${identities[identity].style}`}>
           <RankingHeader title={titleText} fixed={!title} as="h1">
             <p className={styles.fullDescription}>{description}</p>
           </RankingHeader>
@@ -151,7 +163,7 @@ export default function FullSportRanking({
               {leader && (
                 <div className={styles.rankingBody}>
                   <RankingLeader hiker={participant(leader)} rank={leader.rank}
-                    score={number(leader.value)} unit={unit} compact={false} detail={detail(leader)} />
+                    score={number(leader.value)} unit={personalBest?undefined:unit} compact={false} detail={detail(leader)} />
                   {rest.length > 0 && <ol className={styles.rows} start={rest[0].rank}>{rest.slice(0, 9).map(row)}</ol>}
                 </div>
               )}

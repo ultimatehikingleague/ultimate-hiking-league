@@ -1,11 +1,20 @@
 'use client'
+import { boards } from '../personal-bests/metrics'
 
 import { useMessages, useTranslations } from 'next-intl'
-import { useEffect, useRef } from 'react'
+import {useSearchParams} from 'next/navigation'
+import { Suspense, useEffect, useRef } from 'react'
 import { ChevronDown, Trophy } from 'lucide-react'
 import Link from '@/i18n/prototype/LocalizedLink'
 
 export default function LeaderboardSubnav({ pathname }: { pathname: string }) {
+  return pathname==='/leaderboard/overall'? <Suspense fallback={null}><OverallNav/></Suspense>:<Nav pathname={pathname}/>
+}
+function OverallNav(){
+ const pb=Number(useSearchParams().get('pb'))
+ return <Nav pathname={boards.includes(pb)?'/personal-bests':'/leaderboard/overall'}/>
+}
+function Nav({pathname}:{pathname:string}){
   const t = useTranslations('ui')
   const { rankNav: { country, events, organizers, archive }, reviews } = useMessages()
   const menu = useRef<HTMLDetailsElement>(null)
@@ -30,7 +39,7 @@ export default function LeaderboardSubnav({ pathname }: { pathname: string }) {
     ['/leaderboard/archive', archive],
   ]
   const active = pathname.startsWith('/organizers/') ? '/leaderboard/organizer-reviews' : pathname
-  const current = entries.find(([url]) => active === url || active.startsWith(url + '/'))
+  const current = pathname === "/personal-bests" ? [pathname,"Personal Bests"] : entries.find(([url]) => active === url || active.startsWith(url + '/'))
   if (!current && pathname !== '/division') return null
   const links = entries.map(([href, title]) => (
     <Link

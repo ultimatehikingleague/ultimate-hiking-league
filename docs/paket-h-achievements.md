@@ -73,3 +73,7 @@ Der Release enthält vier Titel mit je drei Formaten und 35 Sprachfassungen. H1 
 ## H6.3 · Annual Awards
 
 [24 Jahresauszeichnungen und Vergaberegeln](h63-annual-awards.md). Vergaberegeln aller sechs Familien am 29.12.2026 abschließend freigegeben. 23 Awards ab Saison 2026, HOTY ab 2027. Alle 24 Embleme v001 am 29.12.2026 persönlich endgültig freigegeben. Alle 72 Overlays v002 technisch geprüft. Lokale Integration mit isolierten Daten. Keine Produktionsfreigabe.
+
+## H6.4 · Lokale Abnahme
+
+[Performance Collection](h64-performance.md) abgenommen. [Bis zu 14 Personal Bests und sechs europäische Rekordranglisten](h64-profile-personal-bests.md) lokal zur abschließenden [Funktionsabnahme](h64-lokale-abnahme.md). Keine Produktionsfreigabe.

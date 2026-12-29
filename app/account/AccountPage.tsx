@@ -21,6 +21,7 @@ import { FIRST_SEASON_YEAR, getSeasonYear, SEASON_RANKINGS_START } from '../lib/
 import { fetchProfileRanking } from '../lib/rankings'
 import SeasonRefresh from '../components/SeasonRefresh'
 import ProfileBrandBar from '../components/ProfileBrandBar'
+import { ProfileStats } from '../personal-bests/Stats'
 import { ProfileRecordMetric, ProfileStatCard, profileOverviewClass, profileStyles } from '../components/ProfilePresentation'
 import RecordSubmissionPanel from '../components/RecordSubmissionPanel'
 import GarminActivityConnect from '../components/GarminActivityConnect'
@@ -293,8 +294,8 @@ export default function AccountPage() {
   const selectedSeasonKm = selectedSeason?.season_km ?? 0
   const selectedSeasonElevation = selectedSeason?.season_elevation_gain ?? 0
 
-  const displayedRecords = useSeason
-    ? records.filter(record => record.activity_date?.slice(0, 4) === String(selectedSeasonYear))
+  const displayedRecords = useSeason && pickedSeasonYear!==0
+    ? records.filter(record => record.activity_date?.slice(0, 4) === String(pickedSeasonYear??selectedSeasonYear))
     : records
   const [elevationPerKm, setElevationPerKm] = useState<number | null>(null)
   const [skyscraperUnavailable, setSkyscraperUnavailable] = useState(false)
@@ -1127,6 +1128,7 @@ export default function AccountPage() {
             )}
           </div>
 
+          <ProfileStats person={hiker.id} division={hiker.division} divRank={divisionRank} sky={skyscraperRank} refresh={recordRefresh} selectYear={setPickedSeasonYear}>
           {seasonYears.length > 1 ? (
             <div className="mt-5">
               <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">
@@ -1239,9 +1241,11 @@ export default function AccountPage() {
               icon={Building2}
             />
           </div>
+        </ProfileStats>
         </section>
 
         <Library lang={locale} profile={hiker.id} library refresh={recordRefresh}/>
+        <div id="personal-records" />
         {openClaimRequests}
 
         <LiveBrandPlacement surface="account" />
@@ -1272,7 +1276,7 @@ export default function AccountPage() {
             ) : (
               displayedRecords.map((record) => (
                 <div
-                  key={record.id}
+                  id={'activity-'+record.id} key={record.id}
                   className={profileStyles.record}
                 >
                   <div className={profileStyles.recordHeader}>

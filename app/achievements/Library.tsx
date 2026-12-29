@@ -54,7 +54,7 @@ export default function Library({
                       !!entry.family?.key &&
                       !!entry.family.title &&
                       !!entry.emblem) ||
-                    (['endurance', 'mountaineering', 'annual'].includes(entry.category) && !!awardDesign(entry.code)) ||
+                    (['endurance', 'mountaineering', 'performance', 'annual'].includes(entry.category) && !!awardDesign(entry.code)) ||
                     (entry.category === 'championship' &&
                       ['silver', 'gold', 'platinum', 'skyscraper'].includes(String(entry.competition)) &&
                       entry.code === 'champion-' + entry.competition),
