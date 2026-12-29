@@ -5,8 +5,9 @@ import Image from 'next/image'
 import type { Language } from '@/i18n/language-register'
 import type { Award } from './api'
 import { line } from './api'
+import { familyLabels, familyName } from './families'
 import { categories, copy } from './copy'
-import { badgeUrl, endurance } from './endurance'
+import { badgeUrl, awardDesign } from './endurance'
 import { artwork } from './render'
 import css from './ui.module.css'
 
@@ -60,7 +61,7 @@ export function Emblem({
   large?: boolean
 }) {
   const historical = !!season && season !== 2026
-  const dynamic = historical && !!endurance(award.code)?.year
+  const dynamic = historical && !!awardDesign(award.code)?.year
   const src =
     historical && award.competition
       ? artwork(award.emblem, season)
@@ -104,6 +105,7 @@ export default function AchievementDetail({ award, lang, close, onShare }: Props
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const t = copy(lang)
+  const family = familyName(award, familyLabels(lang))
   const [season, select] = useState(award.awards[0]?.season ?? 0)
   const win = award.awards.find((w) => w.season === season)
   useLayoutEffect(() => {
@@ -144,7 +146,9 @@ export default function AchievementDetail({ award, lang, close, onShare }: Props
         <div className={css.contents} tabIndex={0}>
           <Emblem large key={season} award={award} season={season} />
           <h2 id={heading}>{award.text.title}</h2>
-          <small>{t.names[categories.indexOf(award.category)]}</small>
+          <small lang={lang}>
+            {[t.names[categories.indexOf(award.category)], family].filter(Boolean).join(' · ')}
+          </small>
           <p>{award.text.description}</p>
           <p>{award.text.requirements}</p>
           {award.awards.length > 1 && (

@@ -4,8 +4,8 @@ import dynamic from 'next/dynamic'
 import { supabase } from '../lib/supabase'
 import { categories, copy } from './copy'
 import { line, owned, type Award, type Owned } from './api'
-import { endurance } from './endurance'
-import { familyKey, familyLabels, groupAwards, localizedAward } from './families'
+import { awardDesign } from './endurance'
+import { familyName, familyLabels, groupAwards, localizedAward } from './families'
 import { collectionLabels } from './collectionLabels'
 import AchievementDetail, { Emblem } from './AchievementDetail'
 import css from './ui.module.css'
@@ -52,7 +52,7 @@ export default function Library({
                       !!entry.family?.key &&
                       !!entry.family.title &&
                       !!entry.emblem) ||
-                    (entry.category === 'endurance' && !!endurance(entry.code)) ||
+                    (['endurance', 'mountaineering'].includes(entry.category) && !!awardDesign(entry.code)) ||
                     (entry.category === 'championship' &&
                       ['silver', 'gold', 'platinum', 'skyscraper'].includes(String(entry.competition)) &&
                       entry.code === 'champion-' + entry.competition),
@@ -74,7 +74,7 @@ export default function Library({
           (!category || a.category === category) &&
           [
             a.text.title,
-            a.family?.title ?? families.names.get(familyKey(a)),
+            familyName(a, families),
             a.text.description,
             a.text.requirements,
             a.text.requirements.replace(/[.,’\s]/g, ''),
@@ -242,8 +242,7 @@ export default function Library({
               <div className={css.family} key={id}>
                 <div className={css.familyTitle}>
                   <h3>
-                    {entries[0].family?.title ?? families.names.get(id) ?? id}{' '}
-                    <span>· {number.format(count)}</span>
+                    {familyName(entries[0], families) ?? id} <span>· {number.format(count)}</span>
                   </h3>
                   {library && (
                     <div className={css.total}>
@@ -254,9 +253,7 @@ export default function Library({
                       <progress
                         max={count}
                         value={earned}
-                        aria-label={
-                          families.earned + ' · ' + (entries[0].family?.title ?? families.names.get(id) ?? id)
-                        }
+                        aria-label={families.earned + ' · ' + (familyName(entries[0], families) ?? id)}
                       />
                     </div>
                   )}

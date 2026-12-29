@@ -1,0 +1,120 @@
+{
+  "uhl-mo-a01": {
+    "color": "#d8aa70"
+  },
+  "uhl-mo-a02": {
+    "color": "#e0aa89"
+  },
+  "uhl-mo-a03": {
+    "color": "#91d3ff"
+  },
+  "uhl-mo-a04": {
+    "color": "#fbb750"
+  },
+  "uhl-mo-a05": {
+    "color": "#ffc753"
+  },
+  "uhl-mo-a06": {
+    "color": "#d9adfc"
+  },
+  "uhl-mo-a07": {
+    "color": "#f5cc61"
+  },
+  "uhl-mo-a08": {
+    "color": "#a57bff"
+  },
+  "uhl-mo-a09": {
+    "color": "#ffc451"
+  },
+  "uhl-mo-b01": {
+    "color": "#b77a4a"
+  },
+  "uhl-mo-b02": {
+    "color": "#8abeee"
+  },
+  "uhl-mo-b03": {
+    "color": "#f2ab45"
+  },
+  "uhl-mo-b04": {
+    "color": "#e66847"
+  },
+  "uhl-mo-b05": {
+    "color": "#ffc768"
+  },
+  "uhl-mo-b06": {
+    "color": "#86ceff"
+  },
+  "uhl-mo-b07": {
+    "color": "#d44747"
+  },
+  "uhl-mo-b08": {
+    "color": "#70d4fb"
+  },
+  "uhl-mo-c01": {
+    "color": "#ce9759",
+    "year": [
+      273,
+      48
+    ]
+  },
+  "uhl-mo-c02": {
+    "color": "#88cdac",
+    "year": [
+      273,
+      48
+    ]
+  },
+  "uhl-mo-c03": {
+    "color": "#e8ae43",
+    "year": [
+      266,
+      48
+    ]
+  },
+  "uhl-mo-c04": {
+    "color": "#74c4f6",
+    "year": [
+      262,
+      48
+    ]
+  },
+  "uhl-mo-c05": {
+    "color": "#eab454",
+    "year": [
+      258,
+      51
+    ]
+  },
+  "uhl-mo-c06": {
+    "color": "#47dac2",
+    "year": [
+      266,
+      45
+    ]
+  },
+  "uhl-mo-c07": {
+    "color": "#f8cb80",
+    "year": [
+      262,
+      46
+    ]
+  },
+  "uhl-mo-d01": {
+    "color": "#aacd55"
+  },
+  "uhl-mo-d02": {
+    "color": "#f58c44"
+  },
+  "uhl-mo-d03": {
+    "color": "#b379fc"
+  },
+  "uhl-mo-d04": {
+    "color": "#f7bf57"
+  },
+  "uhl-mo-d05": {
+    "color": "#45eac8"
+  },
+  "uhl-mo-d06": {
+    "color": "#ff456d"
+  }
+}
