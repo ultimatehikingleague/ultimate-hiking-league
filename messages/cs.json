@@ -125,7 +125,7 @@
     "backRanking": "Zpět na roční žebříček",
     "backList": "Zpět na žebříčky",
     "provisional": "Předběžné roční pořadí",
-    "end": "Sportovní sezóna končí uplynutím 31. prosince. Nová začíná 1. ledna. Od 1. do 7. ledna včetně liga kontroluje včas zaslané výkony. Všechna pořadí za předchozí rok jsou předběžná do 8. ledna 00:00 (Europe/Berlin). Poté jsou body, umístění a tituly konečné. Pozdní hlášení je nemění. Výslovně schválené a zdokumentované opravy včetně odebrání titulů jsou možné jen při prokázaném podvodu, manipulaci, administrativní chybě nebo technické chybě výpočtu či přiřazení.",
+    "end": "31.12. 23:00 – Uzávěrka přihlášek výkonů · 31.12. 24:00 – Konec sezóny · 01.01. 00:00 – Začátek nové sezóny · 01.01. 18:00 – Konečné pořadí a udělení titulů (Europe/Berlin). Pokud se ještě ověřují včas nahlášené výkony za danou sezónu, pořadí zůstává předběžné. Po posledním rozhodnutí se automaticky uzavře. Poté jsou body, umístění a tituly konečné. Pozdní hlášení je nemění. Výslovně schválené a zdokumentované opravy včetně odebrání titulů jsou možné jen při prokázaném podvodu, manipulaci, administrativní chybě nebo technické chybě výpočtu či přiřazení.",
     "rounding": "Sečtěte všechny tři hodnoty a teprve součet zaokrouhlete na dvě desetinná místa. Můžete získat až 100 bodů za akci a 1 200 za rok."
   },
   "memberAlerts": {

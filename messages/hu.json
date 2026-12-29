@@ -124,8 +124,8 @@
     "explore": "Események",
     "backRanking": "← Éves ranglista",
     "backList": "← Ranglisták",
-    "provisional": "Az átmeneti éves pozíciók",
-    "end": "A sportszezon december 31-én ér véget. Az új szezon január 1-jén kezdődik. Január 1-jétől július 7-ig a liga ügyvezetői időszerű beadványokat vizsgálnak. Az összes korábbi év rangsorolása ideiglenes marad, amíg 00:00 fel 8 január (Europe/Berlin). Scores, helyek és címek aztán válnak végleges. A késedelmes bejegyzések nem változtathatnak. A korrekciók, beleértve a cím visszavonását is, kifejezetten engedélyt és dokumentációkat igényelnek; ezek kizárólag bizonyított csalásra, manipulációra vagy adminisztratív hibákra, illetve műszaki számításra vagy eljegyzési hibare korlátozódnak.",
+    "provisional": "Ideiglenes éves rangsor",
+    "end": "12.31. 23:00 – Beküldési határidő · 12.31. 24:00 – A szezon vége · 01.01. 00:00 – Az új szezon kezdete · 01.01. 18:00 – Végleges rangsor és a címek odaítélése (Europe/Berlin). Ha a szezon határidőre beküldött eredményeinek ellenőrzése még tart, a rangsor ideiglenes marad. Az utolsó döntés után automatikusan véglegessé válik. Scores, helyek és címek aztán válnak végleges. A késedelmes bejegyzések nem változtathatnak. A korrekciók, beleértve a cím visszavonását is, kifejezetten engedélyt és dokumentációkat igényelnek; ezek kizárólag bizonyított csalásra, manipulációra vagy adminisztratív hibákra, illetve műszaki számításra vagy eljegyzési hibare korlátozódnak.",
     "rounding": "Add össze a három részpontszámot, és csak az összeget kerekítsd két tizedesjegyre. Rendezvényenként legfeljebb 100, évente 1 200 pontot szerezhetsz."
   },
   "memberAlerts": {

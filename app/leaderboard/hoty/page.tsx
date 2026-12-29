@@ -4,7 +4,8 @@ import Banner from './Banner'
 import Empty from './Empty'
 import { notFound } from 'next/navigation'
 import Link from '@/i18n/prototype/LocalizedLink'
-import { getSeasonYear, underReview } from '../../lib/season'
+import { getSeasonYear } from '../../lib/season'
+import { underReview } from '../../lib/season-review'
 import { countryToFlag } from '../../lib/country'
 import SeasonRefresh from '../../components/SeasonRefresh'
 import { firstYear, formatter, standings } from './data'
@@ -45,7 +46,7 @@ export default async function HotyPage({ searchParams }: { searchParams: Promise
             </Link>
           )}
         </div>
-        {year < current && <p className={s.eyebrow}>{underReview(year) ? g.provisional : g.closed}</p>}
+        {year < current && <p className={s.eyebrow}>{(await underReview(year)) ? g.provisional : g.closed}</p>}
         {!rows?.length ? (
           rows ? (
             <Empty locale={locale} year={year} current={current} />

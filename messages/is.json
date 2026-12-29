@@ -124,8 +124,8 @@
     "explore": "Viðburðir",
     "backRanking": "← Stigalisti ársins",
     "backList": "← Stigalistar",
-    "provisional": "Bráðabirgðastöður árlega",
-    "end": "Keppnistímabilinu lýkur í lok 31. desember. Nýtt tímabil hefst 1. janúar. Frá 1. til og með 7. janúar fer stjórn deildarinnar yfir árangur sem tilkynntur var innan frestsins. Allir árslistar fyrra árs eru til bráðabirgða til kl. 00:00 þann 8. janúar (Europe/Berlin). Þá liggja endanleg stig, sæti og titlar fyrir. Síðbúnar skráningar breyta þeim ekki. Aðeins má gera leiðréttingar með skýru samþykki og skráningu ef sannað er að um svik, hagræðingu, stjórnsýslumistök eða tæknilegar villur við útreikning eða úthlutun sé að ræða. Einnig má svipta þátttakendur titlum í slíkum tilvikum.",
+    "provisional": "Bráðabirgðastaða ársins",
+    "end": "31.12. 23:00 – Skilafrestur · 31.12. 24:00 – Tímabili lýkur · 01.01. 00:00 – Nýtt tímabil hefst · 01.01. 18:00 – Lokastaða og úthlutun titla (Europe/Berlin). Ef enn er verið að yfirfara árangur tímabilsins sem tilkynntur var innan frests er staðan til bráðabirgða. Hún verður sjálfkrafa endanleg eftir síðustu ákvörðun. Þá liggja endanleg stig, sæti og titlar fyrir. Síðbúnar skráningar breyta þeim ekki. Aðeins má gera leiðréttingar með skýru samþykki og skráningu ef sannað er að um svik, hagræðingu, stjórnsýslumistök eða tæknilegar villur við útreikning eða úthlutun sé að ræða. Einnig má svipta þátttakendur titlum í slíkum tilvikum.",
     "rounding": "Leggðu stigin úr öllum þremur þáttum saman og námundaðu aðeins summuna að tveimur aukastöfum. Þú getur fengið allt að 100 stig fyrir hvern viðburð og 1.200 stig á ári."
   },
   "memberAlerts": {

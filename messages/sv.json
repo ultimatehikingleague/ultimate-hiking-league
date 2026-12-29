@@ -124,8 +124,8 @@
     "explore": "Evenemang",
     "backRanking": "← Årsrankning",
     "backList": "← Rankningar",
-    "provisional": "Tillfälliga årliga ställningar",
-    "end": "Idrottssäsongen slutar i slutet av 31 december. Den nya säsongen börjar den 1 januari. Från 1 till 7 januari, ligaadministratörer granskar inlämnanden i tid. Alla föregående års rangordningar är fortfarande preliminära tills 00:00 på 8 Januari (Europe/Berlin). Scores, platser och titlar blir sedan final. Senare poster kan inte ändra dem. Rättelser, inklusive titelåterkallelse, kräver uttrycklig auktorisation och dokumentation och är begränsade till beprövade bedrägerier, manipulationer, administrativa fel eller tekniska beräkningar eller hängivandefel.",
+    "provisional": "Preliminär årsställning",
+    "end": "31.12. 23:00 – Sista inlämningstid · 31.12. 24:00 – Säsongsslut · 01.01. 00:00 – Ny säsong börjar · 01.01. 18:00 – Slutställning och tilldelning av titlar (Europe/Berlin). Om säsongsresultat som lämnats in i tid fortfarande granskas är ställningen preliminär. Den fastställs automatiskt efter det sista beslutet. Scores, platser och titlar blir sedan final. Senare poster kan inte ändra dem. Rättelser, inklusive titelåterkallelse, kräver uttrycklig auktorisation och dokumentation och är begränsade till beprövade bedrägerier, manipulationer, administrativa fel eller tekniska beräkningar eller hängivandefel.",
     "rounding": "Lägg ihop de tre delpoängen och avrunda bara summan till två decimaler. Du kan få högst 100 poäng per evenemang och 1 200 per år."
   },
   "memberAlerts": {

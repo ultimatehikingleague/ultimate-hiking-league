@@ -125,7 +125,7 @@
     "backRanking": "Retour au classement annuel",
     "backList": "Retour aux classements",
     "provisional": "Classement annuel provisoire",
-    "end": "La saison sportive se termine à la fin du 31 décembre. La suivante commence le 1er janvier. Du 1er au 7 janvier inclus, la ligue vérifie les résultats reçus à temps. Tous les classements annuels précédents restent provisoires jusqu’au 8 janvier à 00 h 00 (Europe/Berlin). Les points, places et titres sont alors définitifs. Les envois tardifs ne les modifient pas. Seuls une fraude, une manipulation ou un défaut administratif, de calcul ou d’attribution avérés permettent une correction expressément autorisée et documentée, y compris le retrait d’un titre.",
+    "end": "31.12. 23:00 – Clôture des envois · 31.12. 24:00 – Fin de saison · 01.01. 00:00 – Début de la nouvelle saison · 01.01. 18:00 – Classement définitif et attribution des titres (Europe/Berlin). Si des résultats de la saison transmis à temps restent à examiner, le classement reste provisoire et devient automatiquement définitif après la dernière décision. Les points, places et titres sont alors définitifs. Les envois tardifs ne les modifient pas. Seuls une fraude, une manipulation ou un défaut administratif, de calcul ou d’attribution avérés permettent une correction expressément autorisée et documentée, y compris le retrait d’un titre.",
     "rounding": "Additionnez les trois scores, puis arrondissez le total à deux décimales. Vous pouvez obtenir jusqu’à 100 points par épreuve et 1 200 par an."
   },
   "memberAlerts": {

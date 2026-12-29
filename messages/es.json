@@ -125,7 +125,7 @@
     "backRanking": "Volver a la clasificación anual",
     "backList": "Volver a las clasificaciones",
     "provisional": "Clasificación anual provisional",
-    "end": "La temporada deportiva termina al finalizar el 31 de diciembre. La siguiente comienza el 1 de enero. Del 1 al 7 de enero, ambos incluidos, la liga revisa los resultados enviados a tiempo. Todas las clasificaciones del año anterior son provisionales hasta las 00:00 del 8 de enero (Europe/Berlin). Los puntos, puestos y títulos pasan a ser definitivos. Los envíos tardíos no los modifican. Solo en caso de fraude, manipulación, errores administrativos o errores técnicos de cálculo o asignación demostrados se permiten correcciones expresamente autorizadas y documentadas, incluida la retirada de títulos.",
+    "end": "31.12. 23:00 – Cierre de envíos · 31.12. 24:00 – Fin de temporada · 01.01. 00:00 – Inicio de la nueva temporada · 01.01. 18:00 – Clasificación definitiva y concesión de títulos (Europe/Berlin). Si quedan por revisar resultados de la temporada enviados a tiempo, la clasificación sigue siendo provisional y se cierra automáticamente tras la última decisión. Los puntos, puestos y títulos pasan a ser definitivos. Los envíos tardíos no los modifican. Solo en caso de fraude, manipulación, errores administrativos o errores técnicos de cálculo o asignación demostrados se permiten correcciones expresamente autorizadas y documentadas, incluida la retirada de títulos.",
     "rounding": "Suma las tres puntuaciones y redondea solo el total a dos decimales. Puedes conseguir 100 puntos por evento y 1200 al año."
   },
   "memberAlerts": {

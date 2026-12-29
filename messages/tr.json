@@ -124,8 +124,8 @@
     "explore": "Etkinlikler",
     "backRanking": "← Yıllık sıralama",
     "backList": "← Sıralamalar",
-    "provisional": "Geçici yıllık duruşlar",
-    "end": "Spor sezonunun sonunda sona eriyor 31 Aralık. Yeni sezon başlıyor 1 Ocak. Başlangıç 1 yoluyla 7 Ocak, lig yöneticileri zamanında sunumları incelemek. Geçen yılın tüm listeleri geçici olarak kalır 00:00 Üstelik 8 Ocak (Europe/Berlin). Sonuçlar, yerler ve başlıklar nihai olur. Geç girişler değiştirilemez. İhale, başlık iptal dahil olmak üzere, açık izin ve belgelendirme gerektirir ve kanıtlanmış dolandırıcılık, manipülasyon, idari hatalar veya teknik hesaplama veya atama hataları ile sınırlıdır.",
+    "provisional": "Geçici yıllık sıralama",
+    "end": "31.12. 23:00 – Son gönderim saati · 31.12. 24:00 – Sezon sonu · 01.01. 00:00 – Yeni sezonun başlangıcı · 01.01. 18:00 – Kesin sıralama ve unvanların verilmesi (Europe/Berlin). Süresinde gönderilen sezon sonuçlarının incelemesi devam ediyorsa sıralama geçici kalır ve son karardan sonra otomatik olarak kesinleşir. Sonuçlar, yerler ve başlıklar nihai olur. Geç girişler değiştirilemez. İhale, başlık iptal dahil olmak üzere, açık izin ve belgelendirme gerektirir ve kanıtlanmış dolandırıcılık, manipülasyon, idari hatalar veya teknik hesaplama veya atama hataları ile sınırlıdır.",
     "rounding": "Üç puanı topla ve yalnızca toplamı iki ondalık basamağa yuvarla. Etkinlik başına en fazla 100, yılda 1.200 puan kazanabilirsin."
   },
   "memberAlerts": {

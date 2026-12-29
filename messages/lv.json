@@ -124,8 +124,8 @@
     "explore": "Pasākumi",
     "backRanking": "← Gada rangs",
     "backList": "← Rangi",
-    "provisional": "Provizoriskās gada tiesības",
-    "end": "Sporta sezona beidzas 31. decembra beigās. Jaunā sezona sākas 1. janvārī. No 1. līdz 7. janvārim līgas administratori pārskata savlaicīgus iesniegumus. Visi iepriekšējo gadu reitingi paliek provizoriski līdz 00:00 uz 8 Janvāris (Europe/Berlin). Vērtējumi, vietas un tituli tad kļūst galīgi. Novēloti ieraksti nevar tos mainīt. Korekcijām, tostarp īpašumtiesību atsaukšanai, ir vajadzīga skaidra atļauja un dokumentācija, un tās attiecas tikai uz pierādītu krāpšanu, manipulācijām, administratīvām kļūdām vai tehnisko aprēķinu vai piedēvēšanas kļūdām.",
+    "provisional": "Provizoriskais gada kopvērtējums",
+    "end": "31.12. 23:00 – Iesniegšanas termiņš · 31.12. 24:00 – Sezonas beigas · 01.01. 00:00 – Jaunās sezonas sākums · 01.01. 18:00 – Galīgais kopvērtējums un titulu piešķiršana (Europe/Berlin). Ja vēl pārbauda laikus iesniegtos sezonas rezultātus, kopvērtējums paliek provizorisks. Pēc pēdējā lēmuma to automātiski apstiprina. Vērtējumi, vietas un tituli tad kļūst galīgi. Novēloti ieraksti nevar tos mainīt. Korekcijām, tostarp īpašumtiesību atsaukšanai, ir vajadzīga skaidra atļauja un dokumentācija, un tās attiecas tikai uz pierādītu krāpšanu, manipulācijām, administratīvām kļūdām vai tehnisko aprēķinu vai piedēvēšanas kļūdām.",
     "rounding": "Saskaiti trīs daļu punktus un tikai summu noapaļo līdz divām zīmēm aiz komata. Par pasākumu var iegūt līdz 100 punktiem, gadā – līdz 1 200."
   },
   "memberAlerts": {

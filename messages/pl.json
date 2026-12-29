@@ -125,7 +125,7 @@
     "backRanking": "Wróć do rankingu rocznego",
     "backList": "Wróć do rankingów",
     "provisional": "Wstępna klasyfikacja roczna",
-    "end": "Sezon sportowy kończy się z upływem 31 grudnia. Nowy sezon zaczyna się 1 stycznia. Od 1 do 7 stycznia włącznie liga sprawdza terminowe zgłoszenia. Wszystkie klasyfikacje za poprzedni rok są wstępne do 8 stycznia do godz. 00:00 (Europe/Berlin). Wtedy punkty, miejsca i tytuły stają się ostateczne. Spóźnione zgłoszenia ich nie zmieniają. Wyraźnie zatwierdzone i udokumentowane korekty, w tym odebranie tytułu, są dopuszczalne tylko w przypadku udowodnionego oszustwa, manipulacji, błędu administracyjnego lub technicznego błędu obliczeń lub przypisania.",
+    "end": "31.12. 23:00 – Termin zgłoszeń · 31.12. 24:00 – Koniec sezonu · 01.01. 00:00 – Początek nowego sezonu · 01.01. 18:00 – Ostateczna klasyfikacja i przyznanie tytułów (Europe/Berlin). Jeśli wyniki sezonu zgłoszone w terminie nadal czekają na weryfikację, klasyfikacja pozostaje wstępna do automatycznego zatwierdzenia po ostatniej decyzji. Wtedy punkty, miejsca i tytuły stają się ostateczne. Spóźnione zgłoszenia ich nie zmieniają. Wyraźnie zatwierdzone i udokumentowane korekty, w tym odebranie tytułu, są dopuszczalne tylko w przypadku udowodnionego oszustwa, manipulacji, błędu administracyjnego lub technicznego błędu obliczeń lub przypisania.",
     "rounding": "Dodaj trzy wyniki i zaokrąglij dopiero sumę do dwóch miejsc po przecinku. Możesz zdobyć 100 punktów za wydarzenie i 1200 rocznie."
   },
   "memberAlerts": {

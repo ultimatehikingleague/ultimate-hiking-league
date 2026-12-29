@@ -124,8 +124,8 @@
     "explore": "Üritused",
     "backRanking": "← Aasta edetabel",
     "backList": "← Edetabelid",
-    "provisional": "Ajutised aastased positsioonid",
-    "end": "Spordihooaeg lõpeb 31. detsembri lõpus. Uus hooaeg algab 1. jaanuaril. Alates 1.–7. jaanuarist vaatavad liiga haldajad õigeaegselt läbi. Kõik eelmise aasta järjekorrad jäävad esialgseks kuni 00:00 Lase käia 8 jaanuar (Europe/Berlin). Tulemusi, kohti ja tiitleid siis saavad lõplik. Hilinenud kirjed ei saa neid muuta. Parandused, sealhulgas pealkirja tühistamine, nõuavad selgesõnalist luba ja dokumentatsiooni ning piirduvad tõendatud pettustega või manipuleerimisest tulenevate haldusvigudega ega tehniliste arvutustega.",
+    "provisional": "Esialgne aastaarvestus",
+    "end": "31.12. 23:00 – Esitamise tähtaeg · 31.12. 24:00 – Hooaja lõpp · 01.01. 00:00 – Uue hooaja algus · 01.01. 18:00 – Lõplik paremusjärjestus ja tiitlite andmine (Europe/Berlin). Kui õigel ajal esitatud hooaja tulemusi veel kontrollitakse, jääb järjestus esialgseks. Pärast viimast otsust kinnitatakse see automaatselt. Tulemusi, kohti ja tiitleid siis saavad lõplik. Hilinenud kirjed ei saa neid muuta. Parandused, sealhulgas pealkirja tühistamine, nõuavad selgesõnalist luba ja dokumentatsiooni ning piirduvad tõendatud pettustega või manipuleerimisest tulenevate haldusvigudega ega tehniliste arvutustega.",
     "rounding": "Liida kolm punktisummat ja ümarda alles tulemus kahe komakohani. Ühe ürituse eest saad kuni 100 ja aastas kuni 1 200 punkti."
   },
   "memberAlerts": {

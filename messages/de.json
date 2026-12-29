@@ -125,7 +125,7 @@
     "backRanking": "Zurück zum Jahresranking",
     "backList": "Zurück zu den Ranglisten",
     "provisional": "Jahreswertung vorläufig",
-    "end": "Die sportliche Saison endet mit Ablauf des 31. Dezember. Am 1. Januar beginnt die neue Saison. Vom 1. bis einschließlich 7. Januar prüft die Ligaleitung rechtzeitig eingereichte Leistungen. Alle Jahreswertungen des Vorjahres bleiben bis zum 8. Januar um 00:00 Uhr (Europe/Berlin) vorläufig. Dann stehen Punkte, Platzierungen und Titel fest. Nachmeldungen ändern daran nichts. Nur bei nachgewiesenem Betrug, Manipulation, Verwaltungsfehlern oder technischen Berechnungs- oder Zuordnungsfehlern dürfen ausdrücklich autorisierte und dokumentierte Korrekturen erfolgen. Titel können dabei auch aberkannt werden.",
+    "end": "31.12. 23:00 – Einsendeschluss · 31.12. 24:00 – Saisonende · 01.01. 00:00 – Saisonbeginn · 01.01. 18:00 – Endgültiger Abschluss und Titelvergabe (Europe/Berlin). Solange fristgerecht eingereichte Leistungen der Saison noch geprüft werden, bleibt die Wertung vorläufig. Der Abschluss erfolgt automatisch nach der letzten Entscheidung. Dann stehen Punkte, Platzierungen und Titel fest. Nachmeldungen ändern daran nichts. Nur bei nachgewiesenem Betrug, Manipulation, Verwaltungsfehlern oder technischen Berechnungs- oder Zuordnungsfehlern dürfen ausdrücklich autorisierte und dokumentierte Korrekturen erfolgen. Titel können dabei auch aberkannt werden.",
     "rounding": "Addiere die drei Teilwerte und runde erst das Ergebnis auf zwei Nachkommastellen. So kannst du pro Veranstaltung bis zu 100 Punkte und pro Jahr bis zu 1.200 Punkte erreichen."
   },
   "memberAlerts": {

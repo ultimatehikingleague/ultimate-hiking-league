@@ -125,7 +125,7 @@
     "backRanking": "Back to annual standings",
     "backList": "Back to rankings",
     "provisional": "Provisional annual standings",
-    "end": "The sporting season ends at the end of 31 December. The new season starts on 1 January. From 1 through 7 January, league administrators review timely submissions. All previous-year rankings remain provisional until 00:00 on 8 January (Europe/Berlin). Scores, places and titles then become final. Late entries cannot change them. Corrections, including title revocation, require explicit authorization and documentation and are limited to proven fraud, manipulation, administrative errors or technical calculation or attribution errors.",
+    "end": "31 Dec 23:00 – Submission deadline · 31 Dec 24:00 – Season ends · 1 Jan 00:00 – New season starts · 1 Jan 18:00 – Final standings and title awards (Europe/Berlin). If any on-time results for the season are still under review, the standings remain provisional and are finalized automatically after the last decision. Scores, places and titles then become final. Late entries cannot change them. Corrections, including title revocation, require explicit authorization and documentation and are limited to proven fraud, manipulation, administrative errors or technical calculation or attribution errors.",
     "rounding": "Add the three scores and round only the total to two decimal places. You can earn up to 100 points per event and 1,200 per year."
   },
   "memberAlerts": {

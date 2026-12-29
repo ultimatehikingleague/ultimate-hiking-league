@@ -124,8 +124,8 @@
     "explore": "Renginiai",
     "backRanking": "← Metinis reitingas",
     "backList": "← Reitingai",
-    "provisional": "Laikinos metinės teisės",
-    "end": "Sporto sezonas baigiasi gruodžio 31 d. pabaigoje. Naujasis sezonas prasideda sausio 1 d. Nuo sausio 1 d. iki 7 d. lygos administratoriai laiku pateikia pasiūlymus. Visi ankstesniųjų metų reitingai lieka laikini iki 00:00 dėl 8 Sausis (Europe/Berlin). Tapo galutiniai rezultatai, vietos ir pavadinimai. Pavėluoti įrašai negali juos pakeisti. Pataisos, įskaitant nuosavybės teisės panaikinimą, reikalauja aiškaus leidimo ir dokumentų, o tik įrodomo sukčiavimo, manipuliavimo, administracinių klaidų arba techninio skaičiavimo ar priskyrimo klaidų.",
+    "provisional": "Preliminari metinė įskaita",
+    "end": "31.12. 23:00 – Pateikimo terminas · 31.12. 24:00 – Sezono pabaiga · 01.01. 00:00 – Naujo sezono pradžia · 01.01. 18:00 – Galutinė įskaita ir titulų skyrimas (Europe/Berlin). Jei laiku pateikti sezono rezultatai dar tikrinami, įskaita lieka preliminari ir automatiškai patvirtinama po paskutinio sprendimo. Tapo galutiniai rezultatai, vietos ir pavadinimai. Pavėluoti įrašai negali juos pakeisti. Pataisos, įskaitant nuosavybės teisės panaikinimą, reikalauja aiškaus leidimo ir dokumentų, o tik įrodomo sukčiavimo, manipuliavimo, administracinių klaidų arba techninio skaičiavimo ar priskyrimo klaidų.",
     "rounding": "Sudėk tris taškų sumas ir tik galutinę sumą suapvalink iki dviejų skaitmenų po kablelio. Už renginį gali gauti iki 100 taškų, per metus – iki 1 200."
   },
   "memberAlerts": {

@@ -2,7 +2,8 @@ import { getMessages } from 'next-intl/server'
 import Unit from './Unit'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { ChevronDown, Trophy } from 'lucide-react'
-import { getSeasonYear, underReview } from '../../lib/season'
+import { getSeasonYear } from '../../lib/season'
+import { underReview } from '../../lib/season-review'
 import { firstYear, formatter, standings } from './data'
 import s from './hoty.module.css'
 
@@ -30,7 +31,7 @@ export default async function HotyProfile({
         <div>
           <span className={s.eyebrow}>
             <Trophy size={16} /> HOTY · {year}
-            {year < current ? ' · ' + (underReview(year) ? g.provisional : g.closed) : ''}
+            {year < current ? ' · ' + ((await underReview(year)) ? g.provisional : g.closed) : ''}
           </span>
         </div>
         <Link className={s.secondary} href={'/leaderboard/hoty?year=' + year}>

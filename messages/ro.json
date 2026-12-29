@@ -124,8 +124,8 @@
     "explore": "Evenimente",
     "backRanking": "← Clasament anual",
     "backList": "← Clasamente",
-    "provisional": "Stabilirea anuală provizorie",
-    "end": "Sezonul sport se termină la sfârşitul anului 31 decembrie. Noul sezon începe la 1 ianuarie. De la 1 până la 7 ianuarie, administratorii ligii revizuiesc în timp util subscripțiile. Toate clasificările din anul precedent rămân provizorii până la 00:00 pe 8 ianuarie (Europe/Berlin). Scori, locuri şi titluri devin apoi final. Nu le pot schimba întârzierile. Corecțiile, inclusiv revocarea titlurilor, necesită autorizare și documentare explicite și se limitează la erorile de fraudă, manipulare, erori administrative sau calcul tehnic sau atribuire.",
+    "provisional": "Clasament anual provizoriu",
+    "end": "31.12. 23:00 – Termen de trimitere · 31.12. 24:00 – Sfârșitul sezonului · 01.01. 00:00 – Începutul noului sezon · 01.01. 18:00 – Clasament final și acordarea titlurilor (Europe/Berlin). Dacă mai sunt de verificat rezultate ale sezonului trimise la timp, clasamentul rămâne provizoriu și se definitivează automat după ultima decizie. Scori, locuri şi titluri devin apoi final. Nu le pot schimba întârzierile. Corecțiile, inclusiv revocarea titlurilor, necesită autorizare și documentare explicite și se limitează la erorile de fraudă, manipulare, erori administrative sau calcul tehnic sau atribuire.",
     "rounding": "Adună cele trei punctaje și rotunjește doar suma la două zecimale. Poți obține cel mult 100 de puncte pe eveniment și 1.200 pe an."
   },
   "memberAlerts": {

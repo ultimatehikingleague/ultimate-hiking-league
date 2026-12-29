@@ -124,8 +124,8 @@
     "explore": "Tapahtumat",
     "backRanking": "← Vuoden sijoitukset",
     "backList": "← Sijoitukset",
-    "provisional": "Väliaikaiset vuotuiset rahoitusaseman arvoiset",
-    "end": "Urheilukausi päättyy 31. joulukuuta. Uusi kausi alkaa 1. tammikuuta. Liigan hallinnoijat tarkastelevat aikajärjestyksessä esitettyjä esityksiä 1.–7. tammikuuta. Kaikki edelliset vuosiluokitukset ovat väliaikaisia, kunnes 00:00 kohta 8 tammikuu (Europe/Berlin). Tulokset, paikkoja ja tittelit tulevat lopullisia. Myöhäiset merkinnät eivät voi muuttaa niitä. Korjaukset, mukaan lukien otsikon peruuttaminen; ne edellyttävät nimenomaista lupaa ja asiakirjoja sekä rajoittuvat todistettuihin petoksiin tai manipulointivirheisiin taikka teknisiin laskelmiin.",
+    "provisional": "Alustava vuosiranking",
+    "end": "31.12. 23:00 – Ilmoitusten määräaika · 31.12. 24:00 – Kausi päättyy · 01.01. 00:00 – Uusi kausi alkaa · 01.01. 18:00 – Lopulliset sijoitukset ja mestaruuksien myöntäminen (Europe/Berlin). Jos ajoissa ilmoitettuja kauden tuloksia vielä tarkistetaan, sijoitukset pysyvät alustavina. Ne vahvistetaan automaattisesti viimeisen päätöksen jälkeen. Tulokset, paikkoja ja tittelit tulevat lopullisia. Myöhäiset merkinnät eivät voi muuttaa niitä. Korjaukset, mukaan lukien otsikon peruuttaminen; ne edellyttävät nimenomaista lupaa ja asiakirjoja sekä rajoittuvat todistettuihin petoksiin tai manipulointivirheisiin taikka teknisiin laskelmiin.",
     "rounding": "Laske kolme pistemäärää yhteen ja pyöristä vasta summa kahden desimaalin tarkkuuteen. Voit saada enintään 100 pistettä tapahtumaa kohden ja 1 200 pistettä vuodessa."
   },
   "memberAlerts": {
