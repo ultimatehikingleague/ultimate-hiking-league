@@ -66,6 +66,7 @@ export function rankDistance(
   hikers: Hiker[],
   seasonRows?: SeasonRow[],
   includeZero = false,
+  shareLead = false,
 ): RankedHiker[] {
   const seasonKm = seasonRows && new Map(seasonRows.map(row => [row.hiker_id, row.season_km]))
   return hikers
@@ -75,7 +76,7 @@ export function rankDistance(
     }))
     .filter(hiker => includeZero || hiker.total_km > 0)
     .sort((a, b) => b.total_km - a.total_km || a.id - b.id)
-    .map((hiker, index) => ({ ...hiker, rank: index + 1 }))
+    .map((hiker, index, list) => ({ ...hiker, rank: shareLead && hiker.total_km > 0 && hiker.total_km === list[0].total_km ? 1 : index + 1 }))
 }
 
 export async function fetchDistanceRanking(year?: number, division?: Division, { weekly = false, profileImages = false } = {}) {
@@ -83,7 +84,7 @@ export async function fetchDistanceRanking(year?: number, division?: Division, {
     fetchActiveHikers(division, { weekly, profileImages }),
     year === undefined ? undefined : fetchSeasonRows(year),
   ])
-  return rankDistance(hikers, seasonRows, year !== undefined && division !== undefined).map(hiker => ({
+  return rankDistance(hikers, seasonRows, year !== undefined && division !== undefined, !!division).map(hiker => ({
     ...hiker,
     movement: division
       ? weeklyMovement(hiker, 'division', hiker.rank, year)
@@ -102,11 +103,10 @@ export async function fetchSkyscraperRanking(
     .map(hiker => ({ ...hiker, totalElevation: elevationByHiker.get(hiker.id) ?? 0 }))
     .filter(hiker => hiker.totalElevation >= SKYSCRAPER_THRESHOLD)
     .sort((a, b) => b.totalElevation - a.totalElevation || a.id - b.id)
-    .map((hiker, index) => ({
-      ...hiker,
-      rank: index + 1,
-      movement: weeklyMovement(hiker, 'skyscraper', index + 1, year),
-    }))
+    .map((hiker, index, list) => {
+      const rank = hiker.totalElevation === list[0].totalElevation ? 1 : index + 1
+      return { ...hiker, rank, movement: weeklyMovement(hiker, 'skyscraper', rank, year) }
+    })
 }
 
 export async function rankingResult<Row>(label: string, request: Promise<Row>) {
@@ -134,7 +134,7 @@ export async function fetchProfileRanking(id: number, year: number) {
     ? rankDistance(activeHikers, seasonRows).find(hiker => hiker.id === id)?.rank ?? null
     : null
   const divisionRank = canRankDistance && division
-    ? rankDistance(activeHikers.filter(hiker => hiker.division === division), seasonRows, useSeason)
+    ? rankDistance(activeHikers.filter(hiker => hiker.division === division), seasonRows, useSeason, true)
         .find(hiker => hiker.id === id)?.rank ?? null
     : null
 

@@ -57,7 +57,7 @@ function Ranking({
           {leader && <RankingLeader hiker={leader} score={score(leader.value)} unit={unit} compact={compactLeader} />}
           <ol className={styles.rows} start={leader ? 2 : 1}>
             {podium.slice(leader ? 1 : 0).map((hiker, index) => (
-              <RankingRow key={hiker.id} hiker={hiker} rank={index + (leader ? 2 : 1)}
+              <RankingRow key={hiker.id} hiker={hiker} rank={hiker.rank ?? index + (leader ? 2 : 1)}
                 score={score(hiker.value)} unit={unit} />
             ))}
           </ol>

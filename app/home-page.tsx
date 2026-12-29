@@ -109,7 +109,7 @@ function RankingColumn({
 }: {
   title: string
   href: string
-  hikers: { id: number; display_name: string | null; country: string | null; value: number }[] | null
+  hikers: { id: number; display_name: string | null; country: string | null; value: number; rank?: number }[] | null
   unit?: 'km' | 'hm'
   divisionStyle?: string
   divisionDotClass?: string
@@ -152,7 +152,7 @@ function RankingColumn({
                   isTop3 ? 'text-white' : 'text-stone-300'
                 }`}
               >
-                {index + 1}.
+                {hiker.rank ?? index + 1}.
               </div>
 
               <div className="w-6 text-center text-base">
@@ -236,7 +236,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
   const distanceRows = (ranking: ReturnType<typeof rankDistance>) =>
     ranking.map(hiker => ({ ...hiker, value: hiker.total_km }))
   const divisionRows = (division: string) => hikers && season !== null
-    ? distanceRows(rankDistance(hikers.filter(hiker => hiker.division === division), season, useSeason)).map(hiker => ({
+    ? distanceRows(rankDistance(hikers.filter(hiker => hiker.division === division), season, useSeason, true)).map(hiker => ({
       ...hiker,
       movement: weeklyMovement(hiker, 'division', hiker.rank, useSeason ? year : undefined),
     }))

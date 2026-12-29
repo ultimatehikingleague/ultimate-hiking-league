@@ -1,5 +1,6 @@
 'use client'
 
+import {copy} from '../achievements/copy'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { usePathname } from 'next/navigation'
@@ -63,6 +64,7 @@ export default function SiteFooter() {
               {leaguePage &&
                 <LiveBrandPlacement surface="footer" />}
               <div className="flex flex-wrap items-center gap-6">
+                {leaguePage && <Link href={`/${locale}/achievements`} className="hover:text-white">{copy(locale).title}</Link>}
                 <Link href="/shop/bestellinformationen" className="hover:text-white transition">{t("orderInfo")}</Link>
                 <Link href="/shop/widerruf" className="hover:text-white transition">{t("withdrawalPolicy")}</Link>
                 <Link href="/shop/widerruf/erklaeren" className="hover:text-white transition">{t("withdrawContract")}</Link>

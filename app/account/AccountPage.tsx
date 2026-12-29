@@ -1,5 +1,7 @@
 'use client'
 
+import Library from '../achievements/Library'
+import Stars from '../achievements/Stars'
 import { invalidateOwnRankingProfile, rememberOwnRankingProfile } from '../lib/own-ranking-profile'
 import ProfileEventReviewLink from '../components/reviews/ProfileEventReviewLink'
 import { useReviewRefresh } from '../lib/review-refresh'
@@ -813,11 +815,12 @@ export default function AccountPage() {
           <div className={profileStyles.overviewHeader}>
             <div className={profileStyles.identity}>
               <label className={`${profileStyles.avatar} cursor-pointer`}>
+                <Stars id={hiker.id}/>
                 {hiker.profile_image ? (
                   <img
                     src={hiker.profile_image}
                     alt={t('profilePicture')}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover rounded-[inherit]"
                   />
                 ) : (
                   '🥾'
@@ -1238,6 +1241,7 @@ export default function AccountPage() {
           </div>
         </section>
 
+        <Library lang={locale} profile={hiker.id} library refresh={recordRefresh}/>
         {openClaimRequests}
 
         <LiveBrandPlacement surface="account" />

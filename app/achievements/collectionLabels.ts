@@ -1,0 +1,42 @@
+import type { Language } from '@/i18n/language-register'
+const labels: Record<Language, string> = {
+  de: 'Alle anzeigen|Weniger|Seltenheit',
+  en: 'Show all|Show less|Rarity',
+  fr: 'Tout afficher|Réduire|Rareté',
+  nl: 'Alles tonen|Minder|Zeldzaamheid',
+  it: 'Mostra tutto|Mostra meno|Rarità',
+  es: 'Ver todo|Ver menos|Rareza',
+  pl: 'Pokaż wszystkie|Zwiń|Rzadkość',
+  cs: 'Zobrazit vše|Sbalit|Vzácnost',
+  da: 'Vis alle|Vis færre|Sjældenhed',
+  nb: 'Vis alle|Vis færre|Sjeldenhet',
+  hu: 'Összes|Kevesebb|Ritkaság',
+  sv: 'Visa alla|Visa färre|Sällsynthet',
+  is: 'Sýna allt|Sýna minna|Sjaldgæfni',
+  pt: 'Ver tudo|Ver menos|Raridade',
+  el: 'Προβολή όλων|Σύμπτυξη|Σπανιότητα',
+  fi: 'Näytä kaikki|Näytä vähemmän|Harvinaisuus',
+  sl: 'Prikaži vse|Prikaži manj|Redkost',
+  sk: 'Zobraziť všetko|Zbaliť|Vzácnosť',
+  et: 'Näita kõiki|Näita vähem|Haruldus',
+  lt: 'Rodyti visus|Rodyti mažiau|Retumas',
+  lv: 'Rādīt visu|Rādīt mazāk|Retums',
+  sr: 'Прикажи све|Прикажи мање|Реткост',
+  ro: 'Arată tot|Restrânge|Raritate',
+  bg: 'Покажи всички|Свий|Рядкост',
+  hr: 'Prikaži sve|Prikaži manje|Rijetkost',
+  ca: 'Mostra-ho tot|Mostra’n menys|Raresa',
+  lb: 'Alles weisen|Manner weisen|Seelenheet',
+  ga: 'Taispeáin gach ceann|Taispeáin níos lú|Minicíocht íseal',
+  mt: 'Uri kollox|Uri inqas|Rarità',
+  tr: 'Tümünü göster|Daha az göster|Nadirlik',
+  rm: 'Mussar tut|Mussar damain|Rarezza',
+  cnr: 'Prikaži sve|Prikaži manje|Rijetkost',
+  nn: 'Vis alle|Vis færre|Sjeldanheit',
+  uk: 'Показати всі|Згорнути|Рідкісність',
+  ru: 'Показать все|Свернуть|Редкость',
+}
+export function collectionLabels(locale: string) {
+  const [all, less, rare] = (labels[locale as Language] ?? labels.en).split('|')
+  return { all, less, rare }
+}

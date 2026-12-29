@@ -5,7 +5,7 @@ export const profileStyles = {
   page: 'min-h-screen bg-[#141312] px-3 py-6 text-stone-100 sm:px-6 md:px-10 md:py-8',
   overviewHeader: 'flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between',
   identity: 'flex min-w-0 items-center gap-3 sm:gap-4',
-  avatar: 'relative flex h-18 w-18 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black/15 text-3xl shadow-lg shadow-black/10 sm:h-24 sm:w-24 sm:rounded-3xl sm:text-4xl',
+  avatar: 'relative flex h-18 w-18 shrink-0 items-center justify-center overflow-hidden has-[[data-stars]]:overflow-visible rounded-2xl border border-white/15 bg-black/15 text-3xl shadow-lg shadow-black/10 sm:h-24 sm:w-24 sm:rounded-3xl sm:text-4xl',
   eyebrow: 'text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400 sm:text-xs',
   name: 'mt-1 text-2xl leading-tight font-bold tracking-tight text-white [overflow-wrap:anywhere] sm:text-3xl lg:text-4xl',
   badges: 'mt-4 flex flex-wrap items-center gap-2',

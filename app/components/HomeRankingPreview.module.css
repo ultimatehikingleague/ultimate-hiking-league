@@ -451,3 +451,6 @@
 .topPair [data-home-ranking=hoty] .leaderScore small{font-size:.5em}
 @media(max-width:899px){.topPair{grid-template-columns:minmax(0,1fr);gap:20px}.topPair>section{display:block}}
 @media(max-width:480px){.topPair .row{gap:6px}.topPair .name{font-size:.85rem}.topPair .score{font-size:.9rem}.topPair nav a{flex:auto;font-size:12px;padding:8px}}
+
+.avatar:has([data-stars]) { overflow: visible }
+.avatar img { border-radius: inherit; }

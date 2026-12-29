@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import Library from '../achievements/Library'
+import Stars from '../achievements/Stars'
 import HotyProfile from '../leaderboard/hoty/Profile'
 import ReviewRefresh from '@/app/components/reviews/ReviewRefresh'
 import ProfileEventReviewLink from '../components/reviews/ProfileEventReviewLink'
@@ -297,12 +299,13 @@ const elevationPerKm =
           <div className={profileStyles.overviewHeader}>
             <div className={profileStyles.identity}>
               <div className={profileStyles.avatar}>
+                <Stars id={hikerId}/>
                 {hikerData.profile_image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={hikerData.profile_image}
                     alt={hikerData.display_name ?? 'Hiker'}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover rounded-[inherit]"
                   />
                 ) : '🥾'}
               </div>
@@ -393,6 +396,7 @@ const elevationPerKm =
           </div>
         </section>
 
+        <Library lang={locale} profile={hikerId}/>
         {hikerData.claimed_profile && hikerData.profile_status === 'active' && (
           <Suspense fallback={null}><HotyProfile id={hikerId} locale={locale} requested={(await searchParams)?.hoty} /></Suspense>
         )}
