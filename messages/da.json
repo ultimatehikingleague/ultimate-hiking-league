@@ -124,8 +124,8 @@
     "explore": "Arrangementer",
     "backRanking": "← Årsrangliste",
     "backList": "← Ranglister",
-    "provisional": "Midlertidige årlige værnemidler",
-    "end": "Idrætssæsonen slutter i slutningen af den 31. december. Den nye sæson begynder den 1. januar. Fra 1 til 7 januar, liga administratorer gennemgå rettidige indsendelser. Alle tidligere års ranglister forbliver foreløbige indtil 00:00 den 8 Januar (Europe/Berlin). Scores, steder og titler bliver derefter endelig. Senere indtastninger kan ikke ændre dem. Berigtigelser, herunder titelophævelse, kræver udtrykkelig tilladelse og dokumentation og er begrænset til bevist svig, manipulation, administrative fejl eller teknisk beregning eller tilgivelsesfejl.",
+    "provisional": "Foreløbig årsstilling",
+    "end": "31.12. 23:00 – Indsendelsesfrist · 31.12. 24:00 – Sæsonslut · 01.01. 00:00 – Ny sæson starter · 01.01. 18:00 – Endelig stilling og tildeling af titler (Europe/Berlin). Hvis sæsonresultater indsendt til tiden stadig afventer kontrol, er stillingen foreløbig og bliver automatisk endelig efter den sidste afgørelse. Scores, steder og titler bliver derefter endelig. Senere indtastninger kan ikke ændre dem. Berigtigelser, herunder titelophævelse, kræver udtrykkelig tilladelse og dokumentation og er begrænset til bevist svig, manipulation, administrative fejl eller teknisk beregning eller tilgivelsesfejl.",
     "rounding": "Læg de tre delresultater sammen, og afrund først summen til to decimaler. Du kan få op til 100 point pr. arrangement og 1.200 pr. år."
   },
   "memberAlerts": {

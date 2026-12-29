@@ -125,7 +125,7 @@
     "backRanking": "Torna alla classifica annuale",
     "backList": "Torna alle classifiche",
     "provisional": "Classifica annuale provvisoria",
-    "end": "La stagione sportiva termina alla fine del 31 dicembre. La nuova stagione inizia il 1° gennaio. Dal 1° al 7 gennaio inclusi la lega verifica le prestazioni inviate in tempo. Tutte le classifiche dell’anno precedente restano provvisorie fino alle 00:00 dell’8 gennaio (Europe/Berlin). Punti, posizioni e titoli diventano quindi definitivi. Gli invii tardivi non li modificano. Solo frodi, manipolazioni, errori amministrativi o errori tecnici di calcolo o attribuzione comprovati consentono correzioni espressamente autorizzate e documentate, inclusa la revoca di titoli.",
+    "end": "31.12. 23:00 – Termine per gli invii · 31.12. 24:00 – Fine della stagione · 01.01. 00:00 – Inizio della nuova stagione · 01.01. 18:00 – Classifica definitiva e assegnazione dei titoli (Europe/Berlin). Se restano da verificare risultati della stagione inviati in tempo, la classifica rimane provvisoria e diventa automaticamente definitiva dopo l’ultima decisione. Punti, posizioni e titoli diventano quindi definitivi. Gli invii tardivi non li modificano. Solo frodi, manipolazioni, errori amministrativi o errori tecnici di calcolo o attribuzione comprovati consentono correzioni espressamente autorizzate e documentate, inclusa la revoca di titoli.",
     "rounding": "Somma i tre punteggi e arrotonda solo il totale a due decimali. Puoi ottenere fino a 100 punti per evento e 1.200 all’anno."
   },
   "memberAlerts": {

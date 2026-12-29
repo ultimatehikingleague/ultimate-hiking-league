@@ -124,8 +124,8 @@
     "explore": "Podujatia",
     "backRanking": "← Ročný rebríček",
     "backList": "← Rebríčky",
-    "provisional": "Dočasné ročné vyrovnanie",
-    "end": "Športová sezóna sa končí na konci 31 december. Nová sezóna sa začína 1 január. Od 1 cez 7 Január, lígií administratívy preskúmať včasné predloženia. Všetky predchádzajúce hodnotenia zostávajú dočasné až do 00:00 na 8 január (Europe/Berlin). Pozície, miesta a tituly sa potom stanú finálovými. Pozdné vstupy ich nemusia zmeniť. Korekcie, vrátane odvolania názvu, vyžadujú výslovné povolenie a dokumentáciu a sú obmedzené na preukázané podvody, manipulácie, administratívne chyby alebo technické výpočtové alebo pridelené chyby.",
+    "provisional": "Predbežné ročné poradie",
+    "end": "31.12. 23:00 – Termín odovzdania výsledkov · 31.12. 24:00 – Koniec sezóny · 01.01. 00:00 – Začiatok novej sezóny · 01.01. 18:00 – Konečné poradie a udelenie titulov (Europe/Berlin). Ak sa ešte overujú včas odovzdané výsledky sezóny, poradie zostáva predbežné. Po poslednom rozhodnutí sa automaticky uzavrie. Pozície, miesta a tituly sa potom stanú finálovými. Pozdné vstupy ich nemusia zmeniť. Korekcie, vrátane odvolania názvu, vyžadujú výslovné povolenie a dokumentáciu a sú obmedzené na preukázané podvody, manipulácie, administratívne chyby alebo technické výpočtové alebo pridelené chyby.",
     "rounding": "Sčítaj tri čiastkové bodové hodnoty a až súčet zaokrúhli na dve desatinné miesta. Za podujatie získaš najviac 100 bodov a za rok 1 200."
   },
   "memberAlerts": {

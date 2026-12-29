@@ -124,8 +124,8 @@
     "explore": "Evenementer",
     "backRanking": "← Joresranglëscht",
     "backList": "← Ranglëschten",
-    "provisional": "Reguläre Joëren",
-    "end": "D’Sportsaison geet den 31. Dezember um Enn vum Dag op en Enn. Déi nei Saison fänkt den 1. Januar un. Vum 1. bis de 7. Januar inklusiv iwwerpréift d’Ligaleedung déi fristgerecht agereecht Leeschtungen. All Joresranglëschte vum Joer virdru bleiwe bis den 8. Januar um 00:00 Auer (Europe/Berlin) provisoresch. Da stinn d’Punkten, d’Plazen an d’Titele fest. Méi spéit agereecht Leeschtungen änneren näischt dorun. Nëmme bei noweislechem Bedruch, Manipulatioun, Verwaltungsfeeler oder technesche Feeler bei der Berechnung oder der Zouuerdnung sinn ausdrécklech autoriséiert an dokumentéiert Korrekturen erlaabt. Titele kënnen dobäi och oferkannt ginn.",
+    "provisional": "Virleefeg Joresklassement",
+    "end": "31.12. 23:00 – Aschéckfrist · 31.12. 24:00 – Enn vun der Saison · 01.01. 00:00 – Ufank vun der neier Saison · 01.01. 18:00 – Definitiivt Klassement a Vergab vun den Titelen (Europe/Berlin). Wa fristgerecht agereecht Resultater vun der Saison nach iwwerpréift ginn, bleift d’Klassement virleefeg. No der leschter Decisioun gëtt et automatesch definitiv. Da stinn d’Punkten, d’Plazen an d’Titele fest. Méi spéit agereecht Leeschtungen änneren näischt dorun. Nëmme bei noweislechem Bedruch, Manipulatioun, Verwaltungsfeeler oder technesche Feeler bei der Berechnung oder der Zouuerdnung sinn ausdrécklech autoriséiert an dokumentéiert Korrekturen erlaabt. Titele kënnen dobäi och oferkannt ginn.",
     "rounding": "Ziel d’Punkte vun deenen dräi Deeler zesummen a ronn eréischt d’Zomm op zwou Dezimalplazen. Du kanns héchstens 100 Punkte pro Evenement an 1.200 Punkten am Joer kréien."
   },
   "memberAlerts": {

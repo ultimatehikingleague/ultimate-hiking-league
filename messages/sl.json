@@ -124,8 +124,8 @@
     "explore": "Prireditve",
     "backRanking": "← Letna lestvica",
     "backList": "← Lestvice",
-    "provisional": "Začasni letni položaji",
-    "end": "Športna sezona se konča konec 31. decembra. Nova sezona se začne 1. januarja. Od 1. do 7. januarja upravljavci lige pregledajo pravočasna predložitev. Vse razvrstitve v prejšnjem letu ostajajo začasne, dokler 00:00 na 8 januar (Europe/Berlin). Rezultati, kraji in naslovi nato postanejo končni. Pozni vnosi jih ne morejo spremeniti. Popravki, vključno z preklicom naslova, zahtevajo izrecno dovoljenje in dokumentacijo ter so omejeni na dokazane goljufije, manipulacije, upravne napake ali tehnične napake v izračunu ali pripisu.",
+    "provisional": "Začasna letna razvrstitev",
+    "end": "31.12. 23:00 – Rok za oddajo · 31.12. 24:00 – Konec sezone · 01.01. 00:00 – Začetek nove sezone · 01.01. 18:00 – Končna razvrstitev in podelitev naslovov (Europe/Berlin). Če se pravočasno oddani rezultati sezone še preverjajo, razvrstitev ostane začasna in se samodejno potrdi po zadnji odločitvi. Rezultati, kraji in naslovi nato postanejo končni. Pozni vnosi jih ne morejo spremeniti. Popravki, vključno z preklicom naslova, zahtevajo izrecno dovoljenje in dokumentacijo ter so omejeni na dokazane goljufije, manipulacije, upravne napake ali tehnične napake v izračunu ali pripisu.",
     "rounding": "Seštej vse tri delne rezultate in šele vsoto zaokroži na dve decimalni mesti. Na prireditvi lahko dosežeš največ 100 točk, na leto pa 1.200."
   },
   "memberAlerts": {

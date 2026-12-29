@@ -124,8 +124,8 @@
     "explore": "Esdeveniments",
     "backRanking": "← Classificació anual",
     "backList": "← Classificacions",
-    "provisional": "Establiments anuals provisionals",
-    "end": "La temporada esportiva acaba al final del 31 de desembre. La nova temporada comença l'1 de gener. Des de l'1 al 7 de gener, els administradors de la Lliga revisen les presentacions oportunes. Tots els rangs de l' any anterior romanen provisionals fins que 00:00 el 8 gener (Europe/Berlin). Les puntuacions, els llocs i els títols esdevenen finals. Les entrades tardàries no les poden canviar. Les correccions, incloent la revocació del títol, requereixen autorització explícita i documentació i es limiten a errors de frau, manipulació, errors administratius o càlcul tècnic o d'atribució comprovats.",
+    "provisional": "Classificació anual provisional",
+    "end": "31.12. 23:00 – Termini d’enviament · 31.12. 24:00 – Fi de temporada · 01.01. 00:00 – Inici de la nova temporada · 01.01. 18:00 – Classificació definitiva i atorgament dels títols (Europe/Berlin). Si encara hi ha resultats de la temporada enviats a temps pendents de revisió, la classificació es manté provisional i es tanca automàticament després de l’última decisió. Les puntuacions, els llocs i els títols esdevenen finals. Les entrades tardàries no les poden canviar. Les correccions, incloent la revocació del títol, requereixen autorització explícita i documentació i es limiten a errors de frau, manipulació, errors administratius o càlcul tècnic o d'atribució comprovats.",
     "rounding": "Suma les tres puntuacions i arrodoneix només el total a dos decimals. Pots obtenir fins a 100 punts per prova i 1.200 a l’any."
   },
   "memberAlerts": {

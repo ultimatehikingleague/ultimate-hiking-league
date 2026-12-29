@@ -124,8 +124,8 @@
     "explore": "Eventos",
     "backRanking": "← Classificação anual",
     "backList": "← Classificações",
-    "provisional": "Posições anuais provisórias",
-    "end": "A estação desportiva termina no final de 31 de Dezembro. A nova temporada começa em 1 de Janeiro. De 1 a 7 de janeiro, os administradores da liga revisam as submissões oportunas. Todos os rankings anteriores permanecem provisórios até 00:00 em 8 Janeiro (Europe/Berlin). As pontuações, lugares e títulos depois se tornam finais. As entradas tardias não as podem alterar. As correções, incluindo a revogação do título, exigem autorização e documentação explícitas e se limitam a erros comprovados de fraude, manipulação, erros administrativos ou cálculo técnico ou de atribuição.",
+    "provisional": "Classificação anual provisória",
+    "end": "31.12. 23:00 – Prazo de envio · 31.12. 24:00 – Fim da época · 01.01. 00:00 – Início da nova época · 01.01. 18:00 – Classificação final e atribuição dos títulos (Europe/Berlin). Se ainda houver resultados da época enviados a tempo por validar, a classificação mantém-se provisória e torna-se definitiva automaticamente após a última decisão. As pontuações, lugares e títulos depois se tornam finais. As entradas tardias não as podem alterar. As correções, incluindo a revogação do título, exigem autorização e documentação explícitas e se limitam a erros comprovados de fraude, manipulação, erros administrativos ou cálculo técnico ou de atribuição.",
     "rounding": "Soma as três pontuações e arredonda apenas o total às duas casas decimais. Podes obter até 100 pontos por evento e 1 200 por ano."
   },
   "memberAlerts": {

@@ -124,8 +124,8 @@
     "explore": "Arrangement",
     "backRanking": "← Årsrangering",
     "backList": "← Rangeringar",
-    "provisional": "Foreløpige årlige standar",
-    "end": "Idrettssesongen sluttar i slutten av 31. desember. Den nye sesongen startar 1. januar. Frå 1. til 7. januar gjennomfer ligaadministratorar rettidige innsendingar. Alle rangeringar i det førre året er føreløpande til 00:00 den 8 Januar (Europe/Berlin). Poeng, stader og titlar vert så ferdige. Senare oppføringar kan ikkje endra dei. Rettingar, inkludert titteltilbakekalling, krev eksplisitt autorisering og dokumentasjon, og avgrensar seg til sanne bedrageri, manipuleringar, administrative feil eller tekniske utrekningar eller tileignasjonsfeil.",
+    "provisional": "Førebels årsstilling",
+    "end": "31.12. 23:00 – Innsendingsfrist · 31.12. 24:00 – Sesongslutt · 01.01. 00:00 – Ny sesong tek til · 01.01. 18:00 – Endeleg stilling og tildeling av titlar (Europe/Berlin). Dersom sesongresultat leverte innan fristen framleis er til vurdering, er stillinga førebels og blir automatisk endeleg etter siste avgjerd. Poeng, stader og titlar vert så ferdige. Senare oppføringar kan ikkje endra dei. Rettingar, inkludert titteltilbakekalling, krev eksplisitt autorisering og dokumentasjon, og avgrensar seg til sanne bedrageri, manipuleringar, administrative feil eller tekniske utrekningar eller tileignasjonsfeil.",
     "rounding": "Legg saman dei tre delpoengsummane og rund berre av summen til to desimalar. Du kan få opptil 100 poeng per arrangement og 1 200 per år."
   },
   "memberAlerts": {

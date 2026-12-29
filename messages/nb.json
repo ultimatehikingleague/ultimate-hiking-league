@@ -124,8 +124,8 @@
     "explore": "Arrangementer",
     "backRanking": "← Årsrangering",
     "backList": "← Rangeringer",
-    "provisional": "Midlertidig årlig evne",
-    "end": "Idrettssesongen avsluttes innen utgangen av 31. desember. Den nye sesongen starter 1. januar. Fra 1. til 7. januar gjennomgår ligaforvalterne rettidige innsendinger. Alle rangeringer i foregående år er foreløpige inntil 00:00 den 8 Januar (Europe/Berlin). Poeng, steder og titler blir så endelig. Senere innslag kan ikke endre dem. Rettelser, herunder tilbakekalling av tittelen, krever uttrykkelig godkjenning og dokumentasjon og er begrenset til påvist bedrageri, manipulering, administrative feil eller tekniske beregninger eller tilvisingsfeil.",
+    "provisional": "Foreløpig årsstilling",
+    "end": "31.12. 23:00 – Innsendingsfrist · 31.12. 24:00 – Sesongslutt · 01.01. 00:00 – Ny sesong starter · 01.01. 18:00 – Endelig stilling og tildeling av titler (Europe/Berlin). Hvis sesongresultater levert innen fristen fortsatt vurderes, er stillingen foreløpig og blir automatisk endelig etter siste avgjørelse. Poeng, steder og titler blir så endelig. Senere innslag kan ikke endre dem. Rettelser, herunder tilbakekalling av tittelen, krever uttrykkelig godkjenning og dokumentasjon og er begrenset til påvist bedrageri, manipulering, administrative feil eller tekniske beregninger eller tilvisingsfeil.",
     "rounding": "Legg sammen de tre delpoengsummene og rund bare av summen til to desimaler. Du kan få opptil 100 poeng per arrangement og 1 200 per år."
   },
   "memberAlerts": {

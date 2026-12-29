@@ -124,8 +124,8 @@
     "explore": "Događaji",
     "backRanking": "← Godišnja rang-lista",
     "backList": "← Rang-liste",
-    "provisional": "Privrijemeni godišnji sudeći postotak",
-    "end": "Sportska sezona završava se istekom 31. decembra. Nova sezona počinje 1. januara. Od 1. do zaključno sa 7. januarom uprava lige provjerava rezultate prijavljene na vrijeme. Sve godišnje rang-liste prethodne godine ostaju privremene do 8. januara u 00:00 (Europe/Berlin). Tada bodovi, plasmani i titule postaju konačni. Naknadne prijave ih ne mijenjaju. Izričito odobrene i dokumentovane ispravke dozvoljene su samo u slučaju dokazane prevare, manipulacije, administrativne greške ili tehničke greške pri obračunu ili dodjeli rezultata. Titule se tada mogu i oduzeti.",
+    "provisional": "Privremeni godišnji plasman",
+    "end": "31.12. 23:00 – Rok za prijavu rezultata · 31.12. 24:00 – Kraj sezone · 01.01. 00:00 – Početak nove sezone · 01.01. 18:00 – Konačni plasman i dodjela titula (Europe/Berlin). Ako se blagovremeno prijavljeni rezultati sezone još provjeravaju, plasman ostaje privremen i automatski se potvrđuje nakon posljednje odluke. Tada bodovi, plasmani i titule postaju konačni. Naknadne prijave ih ne mijenjaju. Izričito odobrene i dokumentovane ispravke dozvoljene su samo u slučaju dokazane prevare, manipulacije, administrativne greške ili tehničke greške pri obračunu ili dodjeli rezultata. Titule se tada mogu i oduzeti.",
     "rounding": "Saberi bodove iz sve tri kategorije i tek zbir zaokruži na dvije decimale. Možeš osvojiti najviše 100 bodova po događaju i 1.200 godišnje."
   },
   "memberAlerts": {
