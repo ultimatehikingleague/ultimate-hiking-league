@@ -1,0 +1,95 @@
+{
+  "uhl-en-a01": {
+    "color": "#d29458"
+  },
+  "uhl-en-a02": {
+    "color": "#e0b558"
+  },
+  "uhl-en-a03": {
+    "color": "#c98769"
+  },
+  "uhl-en-a04": {
+    "color": "#91b8bd"
+  },
+  "uhl-en-a05": {
+    "color": "#e5c365"
+  },
+  "uhl-en-a06": {
+    "color": "#f4b044"
+  },
+  "uhl-en-a07": {
+    "color": "#b9cadf"
+  },
+  "uhl-en-a08": {
+    "color": "#d4aa4c"
+  },
+  "uhl-en-a09": {
+    "color": "#fc9246"
+  },
+  "uhl-en-b01": {
+    "color": "#bf905e"
+  },
+  "uhl-en-b02": {
+    "color": "#dda050"
+  },
+  "uhl-en-b03": {
+    "color": "#da7971"
+  },
+  "uhl-en-b04": {
+    "color": "#eead47"
+  },
+  "uhl-en-b05": {
+    "color": "#86bffa"
+  },
+  "uhl-en-b06": {
+    "color": "#f4b756"
+  },
+  "uhl-en-b07": {
+    "color": "#ef9862"
+  },
+  "uhl-en-b08": {
+    "color": "#67dcec"
+  },
+  "uhl-en-c01": {
+    "color": "#df9a41",
+    "year": [
+      266,
+      52
+    ]
+  },
+  "uhl-en-c02": {
+    "color": "#c58763",
+    "year": [
+      281,
+      48
+    ]
+  },
+  "uhl-en-c03": {
+    "color": "#efbb62",
+    "year": [
+      272,
+      53
+    ]
+  },
+  "uhl-en-c04": {
+    "color": "#e1955a",
+    "year": [
+      274,
+      49
+    ]
+  },
+  "uhl-en-c05": {
+    "color": "#76bfe9",
+    "year": [
+      274,
+      47
+    ]
+  },
+  "uhl-en-c06": {
+    "color": "#e9a47e",
+    "year": [
+      272,
+      54
+    ]
+  }
+}

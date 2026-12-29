@@ -1,3 +1,4 @@
+import { endurance, yearFor } from './endurance'
 import type { Owned } from './api'
 
 export function artwork(emblem: string, season: number) {
@@ -40,7 +41,8 @@ export function paint(
     'champion-platinum': ['#bc90f2', '#fff', '#f1eafa', '#c099ec', '#f6efff'],
     'champion-skyscraper': ['#88ceff', '#fff', '#e1f8ff', '#85c8ed', '#f1ffff'],
   }
-  const colors = palette[award.code] ?? ['#9aa4b1', '#fff', '#f9faff', '#abb3be', '#f8f8fb']
+  const tint=endurance(award.code)?.color
+  const colors = tint ? [tint,'#fff','#fff',tint,'#fff'] : palette[award.code] ?? ['#9aa4b1', '#fff', '#f9faff', '#abb3be', '#f8f8fb']
   function foil(text: string, x: number, y: number, size: number, width: number, spacing: number) {
     c.font = 'bold ' + size + 'px Arial, sans-serif'
     c.letterSpacing = spacing + 'px'
@@ -52,7 +54,7 @@ export function paint(
     c.fillText(text, x, y, width)
   }
   c.textAlign = 'right'
-  foil(String(award.season), story ? 993 : 988, choose(1330, 961, 772), 30, 90, 2)
+  foil(String(yearFor(award)), story ? 993 : 988, choose(1330, 961, 772), 30, 90, 2)
   c.textAlign = 'left'
   foil(
     award.name.toLocaleUpperCase(lang),
