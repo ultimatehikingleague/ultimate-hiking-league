@@ -25,3 +25,10 @@ A valid production release requires the full integrated application. Generate a 
 - Keep the full GeoNames gazetteer, country archives, local indexes and backup files exclusively on the local workstation outside the repository. Never upload them to GitHub, Supabase, Vercel or another production system.
 - For each calendar import follow docs/event-explorer.md. Reconcile the reviewed batch locally with scripts/prepare-event-places.py and a current event_places export. Apply only the reviewed location delta for actual imported events. Preserve all historical mappings and verify uhl_geo.unresolved privately after import.
 - Direct SQL writes may reuse known places only. Paket D must support reviewing unresolved locations and explicitly assigning new places through authorized administrative operations.
+
+## Abnahme weiterer Achievement-Pakete
+
+- Social-Media-Overlays vollständig nach dem freigegebenen Standard v002 erstellen. Emblemgröße und Positionierung, zweizeilige Namensdarstellung mit dynamischer Schriftanpassung, Transparenz und Fotofläche, Logo, Slogan, Website, Sicherheitsabstände und Ausgabeformate (Story, Feed und Quadrat) gemäß dem Master beibehalten. Je Achievement ausschließlich Emblem, Farbgebung, Titel und leistungsbezogene Angaben anpassen.
+- Alle drei Ausgabeformate automatisiert auf Darstellungsfehler, Textüberlagerungen und abgeschnittene Inhalte prüfen. Bei vollständiger Übereinstimmung mit v002 genügt die bestandene technische Prüfung. Eine notwendige Abweichung vom Standard erfordert eine erneute persönliche Overlay-Abnahme.
+- Jedes neu gestaltete Emblem einzeln persönlich abnehmen lassen. Bereits erfolgreich geprüfte allgemeine Achievement-Funktionen bei unverändertem Verhalten als geprüft übernehmen. Die Paketprüfungen auf neue Vergabebedingungen und tatsächlich geänderte Funktionen beschränken.
+- Vor der produktiven Veröffentlichung ausdrücklich die Produktionsfreigabe einholen. Die verbindlichen Nachweise des etablierten Release-Verfahrens gelten weiterhin.

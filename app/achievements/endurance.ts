@@ -1,7 +1,10 @@
-import designs from './endurance.json'
+import distance from './endurance.json'
+import ascent from './mountaineering.json'
+
+const designs = { ...distance, ...ascent }
 
 type Design = { color: string; year?: number[] }
-export function endurance(code: string): Design | undefined {
+export function awardDesign(code: string): Design | undefined {
   return Object.hasOwn(designs, code) ? designs[code as keyof typeof designs] : undefined
 }
 
@@ -16,7 +19,7 @@ export function yearFor(award: { season: number; date: string }) {
 
 // Use the approved 2026 original when possible. For other years only its interchangeable date layer changes.
 export async function badgeUrl(code: string, emblem: string, year: number) {
-  const design = endurance(code)
+  const design = awardDesign(code)
   if (!design?.year || !year || year === 2026) return emblem
   const image = new Image()
   image.src = emblem.replace('/badge.webp', '/undated.webp').replace('/detail.webp', '/detail-undated.webp')

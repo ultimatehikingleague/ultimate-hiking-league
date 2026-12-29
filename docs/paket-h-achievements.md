@@ -2,6 +2,13 @@
 
 H1 ist seit 28.12.2026 produktiv. Die Champion Collection ist ein eigenständiger lokaler Releasekandidat. Gemeinsame Veröffentlichung der vier Titel und zwölf Overlays erst nach persönlicher Gesamtabnahme. Die übrigen Achievements folgen separat.
 
+## Abnahme weiterer Achievement-Pakete
+
+- Social-Media-Overlays vollständig nach dem freigegebenen Standard v002 erstellen. Emblemgröße und Positionierung, zweizeilige Namensdarstellung mit dynamischer Schriftanpassung, Transparenz und Fotofläche, Logo, Slogan, Website, Sicherheitsabstände und Ausgabeformate (Story, Feed und Quadrat) gemäß dem Master beibehalten. Je Achievement ausschließlich Emblem, Farbgebung, Titel und leistungsbezogene Angaben anpassen.
+- Alle drei Ausgabeformate automatisiert auf Darstellungsfehler, Textüberlagerungen und abgeschnittene Inhalte prüfen. Bei vollständiger Übereinstimmung mit v002 genügt die bestandene technische Prüfung. Eine notwendige Abweichung vom Standard erfordert eine erneute persönliche Overlay-Abnahme.
+- Jedes neu gestaltete Emblem einzeln persönlich abnehmen lassen. Bereits erfolgreich geprüfte allgemeine Achievement-Funktionen bei unverändertem Verhalten als geprüft übernehmen. Die Paketprüfungen auf neue Vergabebedingungen und tatsächlich geänderte Funktionen beschränken.
+- Vor der produktiven Veröffentlichung ausdrücklich die Produktionsfreigabe einholen. Die verbindlichen Nachweise des etablierten Release-Verfahrens gelten weiterhin.
+
 ## Zeitkritische Saison 2026
 
 Die separat freigegebene Migration 20270102_uhl_year_titles.sql wurde vor dem Annahmeschluss am 31.12.2026 um 23 Uhr Europe/Berlin eingespielt. Der Dateiname legt keinen Ausführungszeitpunkt fest. Bei versäumter Grenze, bereits archivierter Saison oder vorhandenen Leistungen ab 2027 bricht die Vorprüfung ab. Dann zuerst den historischen Stand anhand belegter Daten prüfen. Keine Ableitung aus dem aktuellen Profil.

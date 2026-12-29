@@ -1,4 +1,4 @@
-import { endurance, yearFor } from './endurance'
+import { awardDesign, yearFor } from './endurance'
 import type { Owned } from './api'
 
 export function artwork(emblem: string, season: number) {
@@ -41,7 +41,7 @@ export function paint(
     'champion-platinum': ['#bc90f2', '#fff', '#f1eafa', '#c099ec', '#f6efff'],
     'champion-skyscraper': ['#88ceff', '#fff', '#e1f8ff', '#85c8ed', '#f1ffff'],
   }
-  const tint = endurance(award.code)?.color
+  const tint = awardDesign(award.code)?.color
   const colors = tint
     ? [tint, '#fff', '#fff', tint, '#fff']
     : (palette[award.code] ?? ['#9aa4b1', '#fff', '#f9faff', '#abb3be', '#f8f8fb'])
@@ -96,6 +96,6 @@ export function paint(
     const gap = Math.min(limit, c.measureText(value).width)
     c.font = (story ? 36 : 34) + 'px Arial, sans-serif'
     c.fillStyle = '#dadce2'
-    c.fillText(sky ? 'hm' : 'km', left + gap + 18, at)
+    c.fillText(sky ? 'hm' : award.unit === 'hm/km' ? 'hm/km' : 'km', left + gap + 18, at)
   }
 }
