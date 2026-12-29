@@ -61,7 +61,9 @@ export function Emblem({
   large?: boolean
 }) {
   const historical = !!season && season !== 2026
-  const dynamic = historical && !!awardDesign(award.code)?.year
+  const design = awardDesign(award.code)
+  const country = award.awards.find((w) => w.season === season)?.country
+  const dynamic = award.code === 'uhl-aa-e01' || (!!season && season !== (design?.original ?? 2026) && !!design?.year)
   const src =
     historical && award.competition
       ? artwork(award.emblem, season)
@@ -76,7 +78,7 @@ export function Emblem({
   useEffect(() => {
     if (!dynamic) return
     let active = true
-    badgeUrl(award.code, src, season)
+    badgeUrl(award.code, src, season, country)
       .then((value) => {
         if (active) setUrl(value)
       })
@@ -84,7 +86,7 @@ export function Emblem({
     return () => {
       active = false
     }
-  }, [award.code, src, season, dynamic])
+  }, [award.code, src, season, dynamic, country])
   const size = large ? 1440 : 512
   return (
     <Image

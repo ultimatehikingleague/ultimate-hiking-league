@@ -98,7 +98,7 @@ export function familyLabels(lang: string) {
 export const familyKey = (a: Award) =>
   a.family?.key ?? (a.code.startsWith('champion-') ? 'champion' : a.code.replace(/\d+$/, ''))
 export function familyName(award: Award, labels: ReturnType<typeof familyLabels>) {
-  return award.family?.title || labels.names.get(familyKey(award))
+  return award.family?.title || award.text.family || labels.names.get(familyKey(award))
 }
 export function groupAwards(items: Award[], visible: Award[]) {
   const matches = new Set(visible)

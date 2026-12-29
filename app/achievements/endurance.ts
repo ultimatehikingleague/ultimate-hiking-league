@@ -1,9 +1,11 @@
 import distance from './endurance.json'
 import ascent from './mountaineering.json'
 
-const designs = { ...distance, ...ascent }
+import annual from './annual.json'
 
-type Design = { color: string; year?: number[] }
+const designs = { ...distance, ...ascent, ...annual }
+
+type Design = { color: string; original?: number; year?: number[] }
 export function awardDesign(code: string): Design | undefined {
   return Object.hasOwn(designs, code) ? designs[code as keyof typeof designs] : undefined
 }
@@ -18,9 +20,10 @@ export function yearFor(award: { season: number; date: string }) {
 }
 
 // Use the approved 2026 original when possible. For other years only its interchangeable date layer changes.
-export async function badgeUrl(code: string, emblem: string, year: number) {
+export async function badgeUrl(code: string, emblem: string, year: number, country?: string | null) {
   const design = awardDesign(code)
-  if (!design?.year || !year || year === 2026) return emblem
+  const national = code === 'uhl-aa-e01'
+  if (!design?.year || (!national && (!year || year === (design.original ?? 2026)))) return emblem
   const image = new Image()
   image.src = emblem.replace('/badge.webp', '/undated.webp').replace('/detail.webp', '/detail-undated.webp')
   await image.decode()
@@ -40,6 +43,8 @@ export async function badgeUrl(code: string, emblem: string, year: number) {
   foil.addColorStop(0.55, design.color)
   foil.addColorStop(1, '#ffecbb')
   c.fillStyle = foil
-  c.fillText(String(year), 256, y, w)
+  const land = national && country ? country.toUpperCase() : ''
+  if (land) c.fillText(land, 217, y, 44)
+  c.fillText(String(year || design.original), land ? 285 : 256, y, w)
   return canvas.toDataURL()
 }

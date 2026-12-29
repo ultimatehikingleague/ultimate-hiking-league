@@ -1,6 +1,7 @@
+import { yearUnit } from './yearUnit'
 import { supabase } from '../lib/supabase'
 import type { categories } from './copy'
-export type Win = { season: number; date: string; unit: string | null; value: number | null; unread: boolean }
+export type Win = { country?: string | null; season: number; date: string; unit: string | null; value: number | null; unread: boolean }
 export type Award = {
   family?: { key: string; title: string }
   code: string
@@ -10,7 +11,7 @@ export type Award = {
   tier: number
   emblem: string
   overlay: string
-  text: { title: string; description: string; requirements: string }
+  text: { family?: string; title: string; description: string; requirements: string }
   rarity: number | null
   progress: number | null
   awards: Win[]
@@ -37,10 +38,11 @@ export async function owned(code: string, season: number, lang: string, mark = f
 export function line(w: Win, lang: string) {
   return [
     w.season || new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Berlin' }).format(new Date(w.date)),
+    w.country,
     w.value != null
       ? new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(w.value) +
         ' ' +
-        (w.unit === 'm' ? 'hm' : w.unit)
+        yearUnit(w.unit, lang)
       : '',
   ]
     .filter(Boolean)

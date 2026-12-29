@@ -120,9 +120,9 @@ test(
       await insert(5, 1, 7)
       assert.equal((await read())[0].count,2)
       assert.equal(await get('(select count(*)::int from uhl_hoty.closed where season=2027)'),0)
-      await db.exec("set test.clock='2028-01-07 22:59:59Z';select uhl_hoty.close_due()")
+      await db.exec("update record_submissions set status='approved';set test.clock='2028-01-01 16:59:59Z';select uhl_hoty.close_due()")
       assert.equal(await get('(select count(*)::int from uhl_hoty.closed where season=2027)'),0)
-      await db.exec("set test.clock='2028-01-07 23:00:00Z'; select uhl_hoty.close_due(); select uhl_hoty.close_due()")
+      await db.exec("set test.clock='2028-01-01 17:00:00Z'; select uhl_hoty.close_due(); select uhl_hoty.close_due()")
       const frozen = await read()
       assert.equal(frozen[0].count, 2)
       // Accept historical evidence without changing its activity year or moving it to this season.
@@ -200,13 +200,13 @@ test('H1 · inaugural titles, review window, ties, rollover and authorized corre
           values (10,1,'2027-01-01',true,1000,9000,10,8,'platinum','verified'),
                  (11,5,'2027-01-01',true,5,0,11,4,'silver','verified');
         update hikers set division='platinum' where id=1;
-        set test.clock='2027-01-07 22:59:59Z';
+        set test.clock='2027-01-01 16:59:59Z';
         insert into records(id,hiker_id,activity_date,verified,distance_km,elevation_gain,
           event_master_id,avg_speed,division,record_status,season_submission_id)
           values (8,5,'2026-12-30',true,20,0,8,6,'gold','verified_admin_submission',8);
         select uhl_hoty.close_due();`)
       assert.deepEqual(await winners(), [])
-      await db.exec(`set test.clock='2027-01-07 23:00:00Z';
+      await db.exec(`update record_submissions set status='approved';set test.clock='2027-01-01 17:00:00Z';
         update hikers set division='gold' where id=4;
         select uhl_hoty.close_due();select uhl_hoty.close_due();`)
       const initial = [
@@ -222,7 +222,7 @@ test('H1 · inaugural titles, review window, ties, rollover and authorized corre
       assert.deepEqual(await rows('select km::int km from uhl_hoty.annual where season=2026 and hiker_id=1'),[{km:10}])
       await assert.rejects(db.exec("insert into uhl_hoty.annual_positions select * from uhl_hoty.annual_positions where season=2026 and hiker_id=2"),/unique/)
       await db.exec(`delete from records where id=1;
-        set test.clock='2028-01-07 23:00:00Z';select uhl_hoty.close_due();`)
+        set test.clock='2028-01-01 17:00:00Z';select uhl_hoty.close_due();`)
       assert.deepEqual(await winners(),initial)
       assert.deepEqual(await rows("select winning_value::int km from uhl_hoty.year_titles where season=2027 and competition='platinum'"),[{km:1000}])
       await db.exec(`
@@ -308,4 +308,34 @@ test('H · catalogue visibility, combined evidence, access to sharing and correc
   assert.equal(await unread(),true)
   assert.equal(Number(await read('(select count(*) from uhl_awards.history)')),2)
  }finally{await db.close()}
+})
+
+test('H5 · pending review delays closure and last decision retries even past 8 January',
+ {skip:!process.env.PGLITE_MODULE}, async()=>{
+  const {PGlite}=await import(process.env.PGLITE_MODULE)
+  const db=new PGlite()
+  const check=async()=> (await db.query('select public.uhl_season_closed(2026) done')).rows[0].done
+  try {
+    await installSeasonArchive(db,true)
+    await db.exec(`
+      insert into records(id,hiker_id,activity_date,verified,distance_km,elevation_gain) values(1,1,'2026-10-01',true,60,1500);
+      set test.clock='2026-12-31 21:59:59Z';
+      insert into record_submissions values (1,1,now(),'pending',10,'2026-12-31'),(2,1,now(),'pending',10,'2027-01-01');
+      insert into record_corrections values(1,'pending','2026-12-31 21:59:59Z',null);
+      set test.clock='2026-12-31 22:00Z';
+      insert into record_submissions values(3,1,now(),'pending',10,'2026-12-31');
+      set test.clock='2027-01-01 17:00Z'; select uhl_hoty.close_due();`)
+    assert.equal(await check(),false)
+    await db.exec(`set test.clock='2027-01-09 10:00Z';
+      update hikers set division='platinum' where id=1;
+      update record_corrections set status='rejected'; select uhl_hoty.close_due();`)
+    assert.equal(await check(),false)
+    await db.exec(`insert into records(id,hiker_id,activity_date,verified,distance_km,elevation_gain,season_submission_id)
+      values(2,1,'2026-12-31',true,10,0,1);
+      update record_submissions set status='approved' where id=1;`)
+    assert.equal(await check(),true)
+    await db.exec('select uhl_hoty.close_due()')
+    assert.deepEqual((await db.query("select competition,winning_value::int as v from uhl_hoty.year_titles where season=2026 order by competition")).rows,
+      [{competition:'gold',v:70},{competition:'skyscraper',v:1500}])
+  }finally{await db.close()}
 })
