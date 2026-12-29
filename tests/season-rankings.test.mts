@@ -38,3 +38,9 @@ test('a failed query is distinguishable from a successful empty result', async (
   assert.equal(await rankingResult('Fixture', Promise.reject(new Error('Offline'))), null)
   assert.deepEqual(await rankingResult('Fixture', Promise.resolve([])), [])
 })
+
+test('only the lead is shared, All Time and lower ties retain ID order', () => {
+  const values = [10, 10, 5, 5].map((total_km, i) => ({...hikers[i], total_km}))
+  assert.deepEqual(rankDistance(values, undefined, false, true).map(x=>x.rank),[1,1,3,4])
+  assert.deepEqual(rankDistance(values).map(x=>x.rank),[1,2,3,4])
+})

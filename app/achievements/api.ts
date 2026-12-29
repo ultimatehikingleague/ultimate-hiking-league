@@ -1,0 +1,47 @@
+import { supabase } from '../lib/supabase'
+import type { categories } from './copy'
+export type Win = { season: number; date: string; unit: string | null; value: number | null; unread: boolean }
+export type Award = {
+  code: string
+  category: (typeof categories)[number]
+  competition: string | null
+  difficulty: number
+  tier: number
+  emblem: string
+  overlay: string
+  text: { title: string; description: string; requirements: string }
+  rarity: number | null
+  progress: number | null
+  awards: Win[]
+}
+export type Owned = Win & {
+  code: string
+  title: string
+  name: string
+  photo: string | null
+  emblem: string
+  overlay: string
+  difficulty: number
+}
+export async function owned(code: string, season: number, lang: string, mark = false): Promise<Owned> {
+  const { data, error } = await supabase.rpc('uhl_owned_award', {
+    p_code: code,
+    p_season: season,
+    lang,
+    mark_seen: mark,
+  })
+  if (error || !data || data.code !== code || data.season !== season) throw Error('Award unavailable')
+  return data
+}
+export function line(w: Win, lang: string) {
+  return [
+    w.season || new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Berlin' }).format(new Date(w.date)),
+    w.value != null
+      ? new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(w.value) +
+        ' ' +
+        (w.unit === 'm' ? 'hm' : w.unit)
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}

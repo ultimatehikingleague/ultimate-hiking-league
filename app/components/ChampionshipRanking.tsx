@@ -1,3 +1,4 @@
+import Stars from '../achievements/Stars'
 import type { ReactNode } from 'react'
 import RankingProfileTarget from './RankingProfileTarget'
 import WeeklyRankingMovement from './WeeklyRankingMovement'
@@ -10,6 +11,7 @@ export type RankedProfile = {
   display_name: string | null
   country: string | null
   profile_image?: string | null
+  rank?: number
   value: number
   movement?: WeeklyMovement
 }
@@ -27,14 +29,15 @@ export type RankingIdentity = keyof typeof identities
 
 function Avatar({ hiker }: { hiker: RankedProfile }) {
   return (
-    <span className={styles.avatar} aria-hidden="true">
-      <span className={styles.fallback}>🥾</span>
-      {hiker.profile_image?.startsWith('https://') && (
+    <span className={styles.avatar}>
+      <span aria-hidden="true" className={styles.fallback}>🥾</span>
+      {(hiker.profile_image?.startsWith('https://') || hiker.profile_image?.startsWith('/images/')) && (
         // Public profile image as stored by the application, like the public profile.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={hiker.profile_image} alt="" width={96} height={96} loading="lazy"
           decoding="async" referrerPolicy="no-referrer" />
       )}
+      <Stars id={hiker.id} round/>
     </span>
   )
 }
