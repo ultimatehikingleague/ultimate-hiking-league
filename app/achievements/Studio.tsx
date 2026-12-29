@@ -48,7 +48,7 @@ export default function Studio({ award, lang, close }: { award: Owned; lang: str
     let active = true
     art(undefined)
     Promise.all([
-      badgeUrl(award.code,artwork(award.emblem,award.season),award.season).then(load),
+      badgeUrl(award.code,artwork(award.emblem,award.season),award.season,award.country).then(load),
       load(award.overlay.replace('/1920.webp', '/' + height + '.webp?v=2')),
     ])
       .then((images) => {

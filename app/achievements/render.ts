@@ -1,3 +1,4 @@
+import { yearUnit } from './yearUnit'
 import { awardDesign, yearFor } from './endurance'
 import type { Owned } from './api'
 
@@ -82,7 +83,7 @@ export function paint(
   )
   if (award.value != null) {
     const sky = award.unit === 'm',
-      digits = sky ? 0 : 2
+      digits = sky || award.unit === 'events' || award.unit === 'activities' ? 0 : 2
     const value = new Intl.NumberFormat(lang, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
@@ -96,6 +97,6 @@ export function paint(
     const gap = Math.min(limit, c.measureText(value).width)
     c.font = (story ? 36 : 34) + 'px Arial, sans-serif'
     c.fillStyle = '#dadce2'
-    c.fillText(sky ? 'hm' : award.unit === 'hm/km' ? 'hm/km' : 'km', left + gap + 18, at)
+    c.fillText(yearUnit(award.unit, lang), left + gap + 18, at, 985 - left - gap - 18)
   }
 }

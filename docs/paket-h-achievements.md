@@ -69,3 +69,7 @@ Erst nach erfolgreicher Smartphone-Abnahme H5 gebündelt vorbereiten. Produktion
 Persönliche Gesamtabnahme einschließlich Smartphone-Prüfung abgeschlossen. Die Bildquellen stehen unmittelbar über der Vorschau. Profilbild, Fotoauswahl, erneuter Wechsel, Ausschnitt und PNG lokal geprüft. Die temporäre WLAN-Freigabe wurde beendet.
 
 Der Release enthält vier Titel mit je drei Formaten und 35 Sprachfassungen. H1 ist bereits produktiv und wird nicht erneut ausgeführt. Die ergänzende wöchentliche Platzierung bildet die gemeinsame Tabellenführung ab. Die Titelanzeige liest das H1-Archiv. Am 08.01.2027 die tatsächliche automatische Vergabe einschließlich geteilter Siege, Archivwert und Sichtbarkeit kontrollieren. Weitere Achievements bleiben zurückgestellt.
+
+## H6.3 · Annual Awards
+
+[24 Jahresauszeichnungen und Vergaberegeln](h63-annual-awards.md). Vergaberegeln aller sechs Familien am 29.12.2026 abschließend freigegeben. 23 Awards ab Saison 2026, HOTY ab 2027. Alle 24 Embleme v001 am 29.12.2026 persönlich endgültig freigegeben. Alle 72 Overlays v002 technisch geprüft. Lokale Integration mit isolierten Daten. Keine Produktionsfreigabe.

@@ -8,6 +8,7 @@ import { awardDesign } from './endurance'
 import { familyName, familyLabels, groupAwards, localizedAward } from './families'
 import { collectionLabels } from './collectionLabels'
 import AchievementDetail, { Emblem } from './AchievementDetail'
+import { publicProfilePreview } from './profilePreview'
 import css from './ui.module.css'
 const Studio = dynamic(() => import('./Studio'), { ssr: false })
 export default function Library({
@@ -32,7 +33,8 @@ export default function Library({
   const [full, expand] = useState(false)
   const compact = !!profile && (!library || !full)
   const earned = items?.flatMap((a) => a.awards.map((w) => ({ ...a, awards: [w] }))) ?? []
-  const preview = full ? earned : earned.slice(0, 4)
+  const summary = profile && !library ? publicProfilePreview(earned) : earned.slice(0, 4)
+  const preview = full ? earned : summary
   const labels = collectionLabels(lang)
   const families = familyLabels(lang)
   const number = new Intl.NumberFormat(lang)
@@ -52,7 +54,7 @@ export default function Library({
                       !!entry.family?.key &&
                       !!entry.family.title &&
                       !!entry.emblem) ||
-                    (['endurance', 'mountaineering'].includes(entry.category) && !!awardDesign(entry.code)) ||
+                    (['endurance', 'mountaineering', 'annual'].includes(entry.category) && !!awardDesign(entry.code)) ||
                     (entry.category === 'championship' &&
                       ['silver', 'gold', 'platinum', 'skyscraper'].includes(String(entry.competition)) &&
                       entry.code === 'champion-' + entry.competition),
@@ -181,7 +183,7 @@ export default function Library({
           <h2>
             {t.title} · {earned.length.toLocaleString(lang)}
           </h2>
-          {(library || earned.length > 4) && (
+          {(library || earned.length > summary.length || summary.length > 4) && (
             <button
               type="button"
               aria-expanded={full}

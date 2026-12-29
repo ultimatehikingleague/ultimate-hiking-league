@@ -5,12 +5,13 @@ export async function installSeasonArchive(db, titlesOnly = false) {
     schema +
       `
    set test.clock='2026-12-01 00:00:00Z';
-   alter table events_master add column country_code text default 'DE';
+   alter table events_master add column event_date date, add column country_code text default 'DE';
    alter table hikers add column profile_image text, add column total_km numeric, add column division text default 'gold';
    alter table records add column division text, add column avg_speed numeric, add column event_id bigint, add primary key(id),add column created_at timestamptz default now();
    create schema uhl_reviews_private;
    create table uhl_reviews_private.self_submitted_records(record_id int, submission_id int);
-   create table record_submissions(id bigint,hiker_id bigint,created_at timestamptz,status text,distance_km numeric default 50);
+   create table record_submissions(id bigint,hiker_id bigint,created_at timestamptz,status text,distance_km numeric default 50, activity_date date,event_master_id bigint);
+   create table record_corrections(record_id bigint,status text,created_at timestamptz,activity_date date);
    create table admin_users(user_id int);
    insert into admin_users values (1);
    create function auth.uid() returns integer language sql as $$select nullif(current_setting('test.uid',true),'')::int$$;
@@ -40,10 +41,12 @@ export async function installSeasonArchive(db, titlesOnly = false) {
     '20261228_uhl_hoty',
     '20261229_uhl_season_close',
     '20270102_uhl_year_titles',
+    '20270106_uhl_season_deadline',
     ...(titlesOnly ? [] : ['20270103_uhl_weekly_leaders', '20270104_uhl_achievements']),
   ]) {
     await db.exec(
       readFileSync('supabase/migrations/' + file + '.sql', 'utf8')
+        .replace(/-- Scheduler[\s\S]*$/, 'commit;')
         .replaceAll('now()', clock)
         .replaceAll('statement_timestamp()', clock),
     )
