@@ -1,26 +1,14 @@
 'use client'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { supabase } from '../lib/supabase'
 import { categories, copy } from './copy'
 import { line, owned, type Award, type Owned } from './api'
-import { badgeUrl, endurance } from './endurance'
-import { artwork } from './render'
+import { endurance } from './endurance'
+import { familyKey, familyLabels, groupAwards, localizedAward } from './families'
 import { collectionLabels } from './collectionLabels'
+import AchievementDetail, { Emblem } from './AchievementDetail'
 import css from './ui.module.css'
-function Emblem({award,season,locked}:{award:Award;season:number;locked:boolean}) {
-  const [src,set]=useState(award.emblem)
-  useEffect(()=>{
-    let active=true
-    const base=award.competition && season ? artwork(award.emblem,season):award.emblem
-    set(base)
-    if(endurance(award.code)?.year && season && season!==2026) {
-      badgeUrl(award.code,base,season).then(url=>{if(active)set(url)}).catch(()=>{if(active)set(base.replace('/badge.webp','/undated.webp'))})
-    }
-    return ()=>{active=false}
-  },[award.code,award.competition,award.emblem,season])
-  return <img loading="lazy" src={src} alt={award.text.title} className={locked?css.locked:undefined}/>
-}
 const Studio = dynamic(() => import('./Studio'), { ssr: false })
 export default function Library({
   lang,
@@ -38,9 +26,7 @@ export default function Library({
   const [failed, fail] = useState(false)
   const [search, query] = useState('')
   const [category, filter] = useState('')
-  const [open, show] = useState('')
-  const exitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const [active, hover] = useState('')
+  const [detail, show] = useState<Award>()
   const [draft, share] = useState<Owned>()
   const [error, warn] = useState(false)
   const [full, expand] = useState(false)
@@ -48,6 +34,8 @@ export default function Library({
   const earned = items?.flatMap((a) => a.awards.map((w) => ({ ...a, awards: [w] }))) ?? []
   const preview = full ? earned : earned.slice(0, 4)
   const labels = collectionLabels(lang)
+  const families = familyLabels(lang)
+  const number = new Intl.NumberFormat(lang)
   useEffect(() => {
     let alive = true
     async function load() {
@@ -57,12 +45,19 @@ export default function Library({
         set(
           error
             ? []
-            : (data ?? []).filter(
-                (entry: Award) =>
-                  (entry.category === 'endurance' && !!endurance(entry.code)) || entry.category === 'championship' &&
-                  ['silver', 'gold', 'platinum', 'skyscraper'].includes(String(entry.competition)) &&
-                  entry.code === 'champion-' + entry.competition,
-              ),
+            : (data ?? [])
+                .filter(
+                  (entry: Award) =>
+                    (categories.includes(entry.category) &&
+                      !!entry.family?.key &&
+                      !!entry.family.title &&
+                      !!entry.emblem) ||
+                    (entry.category === 'endurance' && !!endurance(entry.code)) ||
+                    (entry.category === 'championship' &&
+                      ['silver', 'gold', 'platinum', 'skyscraper'].includes(String(entry.competition)) &&
+                      entry.code === 'champion-' + entry.competition),
+                )
+                .map((a: Award) => localizedAward(a, lang)),
         )
       }
     }
@@ -77,7 +72,14 @@ export default function Library({
     : items?.filter(
         (a) =>
           (!category || a.category === category) &&
-          [a.text.title, a.text.description, a.text.requirements, t.names[categories.indexOf(a.category)]]
+          [
+            a.text.title,
+            a.family?.title ?? families.names.get(familyKey(a)),
+            a.text.description,
+            a.text.requirements,
+            a.text.requirements.replace(/[.,’\s]/g, ''),
+            t.names[categories.indexOf(a.category)],
+          ]
             .join(' ')
             .toLocaleLowerCase(lang)
             .includes(search.trim().toLocaleLowerCase(lang)),
@@ -101,6 +103,76 @@ export default function Library({
       warn(true)
     }
   }
+  function card(a: Award, common: string) {
+    const result = (w: Award['awards'][number]) => (
+      <div key={w.season}>
+        <b>✓ {line(w, lang)}</b>
+        {library && w.unread && (
+          <button className={css.button} aria-label={t.fresh + ' ✓'} onClick={() => ack(a, w.season, false)}>
+            ✓
+          </button>
+        )}
+        {library && (
+          <button className={css.button} onClick={() => ack(a, w.season, true)}>
+            {t.share}
+          </button>
+        )}
+      </div>
+    )
+    const image = (
+      <Emblem
+        key={a.code + a.awards[0]?.season}
+        award={a}
+        season={profile ? (a.awards[0]?.season ?? 0) : 0}
+        locked={library && !a.awards.length}
+      />
+    )
+    const trigger = (
+      <button
+        type="button"
+        className={css.inspect}
+        aria-haspopup="dialog"
+        aria-label={[a.text.title, compact && line(a.awards[0], lang)].filter(Boolean).join(' · ')}
+        onClick={() => show(a)}
+      >
+        {image}
+      </button>
+    )
+    if (compact) return <div key={a.code + ':' + a.awards[0].season}>{trigger}</div>
+    return (
+      <article
+        key={a.code}
+        onClick={(event) => {
+          if (!(event.target as Element).closest('button,summary') && !window.getSelection()?.toString())
+            show(a)
+        }}
+      >
+        {trigger}
+        <strong>{a.text.title}</strong>
+        {!common && <p>{a.text.description}</p>}
+        <p>{a.text.requirements}</p>
+        {a.rarity != null && (
+          <p>
+            {labels.rare} · {a.rarity}/5
+          </p>
+        )}
+        {a.progress != null && (
+          <div>
+            <progress aria-label={a.text.title} max={1} value={a.progress} /> {pct(a.progress)}
+          </div>
+        )}
+        {a.awards[0] && result(a.awards[0])}
+        {a.awards.length > 1 && (
+          <details className={css.seasons}>
+            <summary>
+              {labels.all} · {number.format(a.awards.length)}
+            </summary>
+            {a.awards.slice(1).map(result)}
+          </details>
+        )}
+      </article>
+    )
+  }
   return (
     <section className={profile ? css.library + ' ' + css.integrated : css.library}>
       {!profile && <small>ULTIMATE HIKING LEAGUE</small>}
@@ -115,8 +187,7 @@ export default function Library({
               aria-expanded={full}
               onClick={() => {
                 expand(!full)
-                show('')
-                hover('')
+                show(undefined)
               }}
             >
               {full ? labels.less : labels.all} {full ? '−' : '+'}
@@ -161,115 +232,50 @@ export default function Library({
         </p>
       ) : null}
       {!visible?.length && <p role="status">{items ? '0 / ' + items.length : '…'}</p>}
-      <div className={compact ? css.profile : css.grid}>
-        {visible?.map((a) => {
-          const name = t.names[categories.indexOf(a.category)]
-          const description = (
-            <>
-              <strong>{a.text.title}</strong>
-              <p>{a.text.description}</p>
-              <p>{a.text.requirements}</p>
-            </>
-          )
-          const image = <Emblem award={a} season={profile ? (a.awards[0]?.season ?? 0):0} locked={library && !a.awards.length}/>
-          if (compact)
-            return a.awards.map((w) => {
-              const id = a.code + ':' + w.season
-              const expanded = (active || open) === id
-              return (
-                <div
-                  key={id}
-                  onMouseEnter={() => {
-                    clearTimeout(exitTimer.current)
-                    hover(id)
-                  }}
-                  onMouseLeave={() => {
-                    clearTimeout(exitTimer.current)
-                    exitTimer.current = setTimeout(() => hover(''), 300)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                      show('')
-                      hover('')
-                    }
-                  }}
-                >
-                  <button
-                    aria-expanded={expanded}
-                    aria-label={a.text.title + ' ' + line(w, lang)}
-                    onClick={() => {
-                      hover('')
-                      show(open === id ? '' : id)
-                    }}
-                    onFocus={() => hover(id)}
-                    onBlur={(e) => {
-                      if (e.currentTarget.parentElement?.contains(e.relatedTarget)) return
-                      hover('')
-                      show('')
-                    }}
-                  >
-                    {image}
-                  </button>
-                  {expanded && (
-                    <div className={css.pop} onMouseDown={(e) => e.preventDefault()}>
-                      <strong>{a.text.title}</strong>
-                      <b style={{ display: 'block' }}>{line(w, lang)}</b>
-                      {library && (
-                        <button
-                          type="button"
-                          className={css.button}
-                          onClick={() => {
-                            show('')
-                            hover('')
-                            void ack(a, w.season, true)
-                          }}
-                        >
-                          {t.share}
-                        </button>
-                      )}
+      {compact ? (
+        <div className={css.profile}>{preview.map((a) => card(a, ''))}</div>
+      ) : (
+        groupAwards(items ?? [], visible ?? []).map(({ category: key, groups }) => (
+          <details className={css.category} open key={key + ':' + category + ':' + search}>
+            <summary>{t.names[categories.indexOf(key)]}</summary>
+            {groups.map(({ key: id, entries, common, count, earned }) => (
+              <div className={css.family} key={id}>
+                <div className={css.familyTitle}>
+                  <h3>
+                    {entries[0].family?.title ?? families.names.get(id) ?? id}{' '}
+                    <span>· {number.format(count)}</span>
+                  </h3>
+                  {library && (
+                    <div className={css.total}>
+                      {families.earned}{' '}
+                      <b>
+                        {number.format(earned)} / {number.format(count)}
+                      </b>
+                      <progress
+                        max={count}
+                        value={earned}
+                        aria-label={
+                          families.earned + ' · ' + (entries[0].family?.title ?? families.names.get(id) ?? id)
+                        }
+                      />
                     </div>
                   )}
                 </div>
-              )
-            })
-          return (
-            <article key={a.code}>
-              {image}
-              <small>{name}{endurance(a.code) ? ' · '+['','I','II','III','IV','V'][a.difficulty]:''}</small>
-              {description}
-              {a.rarity != null && (
-                <p>
-                  {labels.rare} · {a.rarity}/5
-                </p>
-              )}
-              {a.progress != null && (
-                <div>
-                  <progress aria-label={a.text.title} max={1} value={a.progress} /> {pct(a.progress)}
-                </div>
-              )}
-              {a.awards.map((w) => (
-                <div key={w.season}>
-                  <b>✓ {line(w, lang)}</b>
-                  {library && w.unread && (
-                    <button
-                      className={css.button}
-                      aria-label={t.fresh + ' ✓'}
-                      onClick={() => ack(a, w.season, false)}
-                    >
-                      ✓
-                    </button>
-                  )}
-                  {library && (
-                    <button className={css.button} onClick={() => ack(a, w.season, true)}>
-                      {t.share}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </article>
-          )
-        })}
-      </div>
+                {common && <p>{common}</p>}
+                <div className={css.grid}>{entries.map((a) => card(a, common))}</div>
+              </div>
+            ))}
+          </details>
+        ))
+      )}
+      {detail && (
+        <AchievementDetail
+          award={detail}
+          lang={lang}
+          close={() => show(undefined)}
+          onShare={library ? (season) => void ack(detail, season, true) : undefined}
+        />
+      )}
       {draft && <Studio lang={lang} award={draft} close={() => share(undefined)} />}
     </section>
   )

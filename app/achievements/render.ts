@@ -32,17 +32,19 @@ export function paint(
   const story = height === 1920,
     square = height === 1080
   const choose = (s: number, f: number, q: number) => (story ? s : square ? q : f)
-  const size = choose(320, 288, 240),
-    left = choose(439, 396, 350)
+  const size = choose(432, 389, 324),
+    left = choose(509, 460, 402)
   c.drawImage(frame, 0, 0, 1080, height)
-  c.drawImage(badge, choose(82, 75, 77), choose(1216, 884, 712), size, size)
+  c.drawImage(badge, choose(54, 48, 48), choose(1106, 789, 636), size, size)
   const palette: Record<string, string[]> = {
     'champion-gold': ['#db9d3e', '#fff9d9', '#ffe19b', '#e0a247', '#fff6cf'],
     'champion-platinum': ['#bc90f2', '#fff', '#f1eafa', '#c099ec', '#f6efff'],
     'champion-skyscraper': ['#88ceff', '#fff', '#e1f8ff', '#85c8ed', '#f1ffff'],
   }
-  const tint=endurance(award.code)?.color
-  const colors = tint ? [tint,'#fff','#fff',tint,'#fff'] : palette[award.code] ?? ['#9aa4b1', '#fff', '#f9faff', '#abb3be', '#f8f8fb']
+  const tint = endurance(award.code)?.color
+  const colors = tint
+    ? [tint, '#fff', '#fff', tint, '#fff']
+    : (palette[award.code] ?? ['#9aa4b1', '#fff', '#f9faff', '#abb3be', '#f8f8fb'])
   function foil(text: string, x: number, y: number, size: number, width: number, spacing: number) {
     c.font = 'bold ' + size + 'px Arial, sans-serif'
     c.letterSpacing = spacing + 'px'
@@ -54,15 +56,29 @@ export function paint(
     c.fillText(text, x, y, width)
   }
   c.textAlign = 'right'
-  foil(String(yearFor(award)), story ? 993 : 988, choose(1330, 961, 772), 30, 90, 2)
+  foil(String(yearFor(award)), story ? 993 : 988, choose(1260, 890, 714), 30, 90, 2)
   c.textAlign = 'left'
-  foil(
-    award.name.toLocaleUpperCase(lang),
-    left - 4,
-    choose(1417, 1047, 850),
-    choose(76, 79, 76),
-    985 - left,
-    1,
+  const font = choose(69, 72, 64)
+  const width = 985 - left
+  c.font = 'bold ' + font + 'px Arial, sans-serif'
+  c.letterSpacing = '1px'
+  const words = award.name.trim().toLocaleUpperCase(lang).split(/\s+/)
+  // The account supplies one immutable display name. Keep full words and balance long names.
+  let parts = [words.join(' ')]
+  let widest = Infinity
+  for (let i = 1; i < words.length; i++) {
+    const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')]
+    const measure = Math.max(...pair.map((part) => c.measureText(part).width))
+    if (measure < widest) {
+      widest = measure
+      parts = pair
+    }
+  }
+  const fit = parts.length === 1 ? font : Math.max(1, Math.min(font, Math.floor((font * width) / widest)))
+  const first = choose(1328, 962, 778),
+    second = choose(1398, 1035, 841)
+  parts.forEach((s, i) =>
+    foil(s, left - 2, parts.length === 1 ? (first + second) / 2 : i ? second : first, fit, width, 1),
   )
   if (award.value != null) {
     const sky = award.unit === 'm',
@@ -74,7 +90,7 @@ export function paint(
     c.letterSpacing = '0px'
     c.font = 'bold ' + (square ? 49 : 54) + 'px Arial, sans-serif'
     c.fillStyle = '#fff'
-    const at = choose(1500, 1133, 922),
+    const at = choose(1485, 1120, 919),
       limit = 890 - left
     c.fillText(value, left, at, limit)
     const gap = Math.min(limit, c.measureText(value).width)

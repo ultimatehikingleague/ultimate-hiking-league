@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 import type { categories } from './copy'
 export type Win = { season: number; date: string; unit: string | null; value: number | null; unread: boolean }
 export type Award = {
+  family?: { key: string; title: string }
   code: string
   category: (typeof categories)[number]
   competition: string | null
