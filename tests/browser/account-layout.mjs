@@ -5,7 +5,7 @@ import fixture from './release-fixture.cjs'
 const {response, user} = fixture
 
 export default async function checkAccountLayout(browser, base) {
-  const {account, ui} = JSON.parse(fs.readFileSync('messages/de.json'))
+  const {account} = JSON.parse(fs.readFileSync('messages/de.json'))
   const context = await browser.newContext({viewport:{width:390,height:844}, timezoneId:'Europe/Berlin'})
   const scenario = {live:true, long:false, photo:true, balance:1260}
   await context.addCookies([{name:'uhl_language',value:'de',url:base}])
@@ -22,6 +22,9 @@ export default async function checkAccountLayout(browser, base) {
     if (req.method() === 'OPTIONS') return route.fulfill({status:204,headers})
     const name = url.pathname.split('/').at(-1)
     let body = response(url,new Headers(req.headers())).body
+    if (name === 'uhl_personal_bests') body = { stats: [
+      {season:2026,km:33,gain:1600}, {season:0,km:scenario.long ? 9876543.21 : 14000,gain:4000},
+    ]}
     if (name === 'milestone_shop_is_live') body = scenario.live
     if (name === 'get_my_milestone_balance') body = scenario.balance
     if (name === 'hikers' && Array.isArray(body)) body = body.map(row => row.id !== 1 ? row : {
@@ -39,6 +42,7 @@ export default async function checkAccountLayout(browser, base) {
   const load = async () => {
     await page.goto(base+'/account')
     await overview.getByRole('heading',{level:1}).waitFor()
+    await overview.locator('#profile-season').waitFor()
     if (scenario.live) await wallet.getByText(scenario.balance.toLocaleString('de-DE'),{exact:true}).waitFor()
   }
   const fits = async () => {
@@ -54,9 +58,14 @@ export default async function checkAccountLayout(browser, base) {
       await load()
       await fits()
       const cards = overview.locator('[data-account-stat]')
-      assert.equal(await cards.count(),10,'All current-year metrics remain visible')
-      assert.match(await overview.getByText(ui.allTimeDistance,{exact:true}).locator('..').innerText(),/14\.000,00 km/)
-      const first = await cards.nth(0).boundingBox(), second = await cards.nth(1).boundingBox()
+      assert.equal(await cards.count(),24,'Six standings and two sets of nine statistics')
+      const columns = overview.locator('#profile-season > section')
+      const distances = columns.locator('[data-account-stat]')
+      assert.equal(await columns.count(),2)
+      for (const column of await columns.all()) assert.equal(await column.locator('[data-account-stat]').count(),9)
+      assert.match(await distances.first().innerText(),/33 km/i)
+      assert.match(await distances.nth(9).innerText(),/14\.000 km/i)
+      const first = await distances.first().boundingBox(), second = await distances.nth(9).boundingBox()
       assert.ok(Math.abs(first.y-second.y)<1 && second.x>first.x,'Distance metrics share one row on mobile')
       assert.ok(first.height<=120,'Metric cards should remain compact')
       for (const name of [account.goToTheShop.replace(/\s*→$/, ''),account.myRewards.replace(/\s*→$/, '')]) {
