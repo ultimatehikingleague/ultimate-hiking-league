@@ -74,11 +74,11 @@ export default function RecordEditRequestForm({
     const fileBuffer = await proofFile.arrayBuffer()
 
     const { error } = await supabase.storage
-      .from('record-proofs')
+      .from('correction-proofs')
       .upload(filePath, fileBuffer, {
         upsert: false,
         contentType: proofFile.type || 'application/octet-stream',
-        cacheControl: '3600',
+        cacheControl: '0',
       })
 
     return error
@@ -103,7 +103,7 @@ export default function RecordEditRequestForm({
       if (proofFile) {
         const fileExt = proofFile.name.split('.').pop()?.toLowerCase() ?? 'file'
         const safeExt = fileExt.replace(/[^a-z0-9]/g, '') || 'file'
-        const filePath = `record-corrections/${hikerId}/${session.user.id}-${recordId}-${Date.now()}.${safeExt}`
+        const filePath = `${session.user.id}/${hikerId}/${recordId}-${Date.now()}.${safeExt}`
 
         const uploadError = await uploadCorrectionProof(filePath, proofFile)
 
@@ -112,11 +112,7 @@ export default function RecordEditRequestForm({
           return
         }
 
-        const { data: publicUrlData } = supabase.storage
-          .from('record-proofs')
-          .getPublicUrl(filePath)
-
-        proofUrl = publicUrlData.publicUrl
+        proofUrl = 'correction-private:' + filePath
       }
 
       const { error } = await supabase.from('record_corrections').insert({
