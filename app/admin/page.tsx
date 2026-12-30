@@ -1,5 +1,7 @@
 'use client'
 
+import CorrectionCard, {ArchivedProofs, type RecordCorrection} from './CorrectionCard'
+
 import { readEventPages } from '../lib/event-query-pages'
 
 import DashboardEvents from './events/DashboardEvents'
@@ -64,28 +66,6 @@ type RecordSubmission = {
   reviewed_at: string | null
 }
 
-type RecordCorrection = {
-  description: string | null
-  id: number
-  record_id: number
-  hiker_id: number
-  user_id: string | null
-  activity_name: string | null
-  activity_date: string | null
-  official_distance_km: number | null
-  actual_distance_km: number | null
-  proposed_time_text: string | null
-  elevation_gain: number | null
-  country: string | null
-  location: string | null
-  record_source: string | null
-  notes: string | null
-  admin_note: string | null
-  proof_url: string | null
-  status: string | null
-  created_at: string | null
-  reviewed_at: string | null
-}
 
 type SubmissionDraft = {
   activity_name: string
@@ -119,20 +99,6 @@ type EventDistanceMatch = {
   event_id: number
   distance_km: number
   label: string | null
-}
-
-type CurrentCorrectionRecord = {
-  custom_description: string | null
-  id: number
-  distance_km: number | null
-  time_text: string | null
-  activity_date: string | null
-  elevation_gain: number | null
-  record_source: string | null
-  custom_title: string | null
-  custom_location: string | null
-  custom_country: string | null
-  event_master_id: number | null
 }
 
 function normalizeText(value: string | null | undefined) {
@@ -527,42 +493,6 @@ function parseTimeTextToHours(timeText: string) {
   return null
 }
 
-function normalizeDiffValue(value: string | number | null | undefined) {
-  if (value === null || value === undefined) return ''
-  return String(value).trim()
-}
-
-function renderDiffRow(
-  label: string,
-  currentValue: string | number | null | undefined,
-  nextValue: string | number | null | undefined
-) {
-  const currentNormalized = normalizeDiffValue(currentValue)
-  const nextNormalized = normalizeDiffValue(nextValue)
-
-  if (currentNormalized === nextNormalized) return null
-
-  const currentDisplay = currentNormalized || '—'
-  const nextDisplay = nextNormalized || '—'
-
-  return (
-    <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-      <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-        {label}
-      </div>
-
-      <div className="mt-3 flex flex-col gap-2 text-sm">
-        <div className="text-red-300 line-through decoration-red-400/70">
-          {currentDisplay}
-        </div>
-        <div className="text-emerald-300">
-          {nextDisplay}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function createSubmissionDraft(
   submission: RecordSubmission
 ): SubmissionDraft {
@@ -602,10 +532,8 @@ export default function AdminPage() {
   const [claims, setClaims] = useState<ClaimRequest[]>([])
   const [recordSubmissions, setRecordSubmissions] = useState<RecordSubmission[]>([])
   const [resolvedSubmissionCount, setResolvedSubmissionCount] = useState(0)
+  const [correctionProfiles, setCorrectionProfiles] = useState<Record<number, {display_name: string; profile_image: string | null}>>({})
   const [recordCorrections, setRecordCorrections] = useState<RecordCorrection[]>([])
-  const [currentCorrectionRecords, setCurrentCorrectionRecords] = useState<
-    Record<number, CurrentCorrectionRecord>
-  >({})
   const [submissionDrafts, setSubmissionDrafts] = useState<Record<number, SubmissionDraft>>({})
   const [userEmail, setUserEmail] = useState('')
   const [actionLoadingKey, setActionLoadingKey] = useState<string | null>(null)
@@ -662,7 +590,7 @@ export default function AdminPage() {
                     supabase
             .from('record_corrections')
             .select(
-              'id, record_id, hiker_id, user_id, activity_name, description, activity_date, official_distance_km, actual_distance_km, proposed_time_text, elevation_gain, country, location, record_source, notes, admin_note, proof_url, status, created_at, reviewed_at'
+              'id, record_id, hiker_id, user_id, proposed_distance_km, activity_name, description, activity_date, official_distance_km, actual_distance_km, proposed_time_text, elevation_gain, country, location, record_source, notes, admin_note, proof_url, status, created_at, reviewed_at'
             )
             .order('created_at', { ascending: false }),
         ])
@@ -692,30 +620,10 @@ export default function AdminPage() {
         if (!correctionsError && correctionRows) {
           const rows = correctionRows as RecordCorrection[]
           setRecordCorrections(rows)
-
-          const correctionRecordIds = rows
-            .map((row) => row.record_id)
-            .filter((id): id is number => typeof id === 'number')
-          
-
-          if (correctionRecordIds.length > 0) {
-            const { data: currentRecordRows, error: currentRecordsError } = await supabase
-              .from('records')
-              .select(
-                'id, distance_km, time_text, activity_date, elevation_gain, record_source, custom_title, custom_location, custom_country, custom_description, event_master_id'
-              )
-              .in('id', correctionRecordIds)
-
-            if (!currentRecordsError && currentRecordRows) {
-              const nextMap: Record<number, CurrentCorrectionRecord> = {}
-
-              ;(currentRecordRows as CurrentCorrectionRecord[]).forEach((row) => {
-                nextMap[row.id] = row
-              })
-              
-
-              setCurrentCorrectionRecords(nextMap)
-            }
+          const ids = [...new Set(rows.map(row => row.hiker_id))]
+          if (ids.length) {
+            const {data} = await supabase.rpc('uhl_correction_profiles')
+            setCorrectionProfiles(Object.fromEntries((data ?? []).map((h: {id:number;display_name:string;profile_image:string|null}) => [h.id, h])))
           }
         }
 
@@ -1116,195 +1024,6 @@ export default function AdminPage() {
     }
   }
 
-    async function handleApproveCorrection(correction: RecordCorrection) {
-      setActionLoadingKey(`correction-approve-${correction.id}`)
-      setPageMessage('')
-
-      try {
-        const note = window.prompt(
-          'Optionaler Admin-Vermerk für die Genehmigung:',
-          correction.admin_note ?? ''
-        )
-
-        const { data: currentRecord, error: currentRecordError } = await supabase
-          .from('records')
-          .select(
-            'id, event_master_id, event_distance_id, distance_km, time_text, time_hours, avg_speed, activity_date, elevation_gain, record_source, custom_title, custom_location, custom_country, garmin_verified'
-          )
-          .eq('id', correction.record_id)
-          .single()
-
-        if (currentRecordError || !currentRecord) {
-          setPageMessage(
-            `Fehler beim Laden des aktuellen Records: ${currentRecordError?.message ?? 'Unbekannt'}`
-          )
-          return
-        }
-
-        if (!currentRecord.garmin_verified) {
-          const isOfficialEvent = !!currentRecord.event_master_id
-
-          const nextDistance =
-            !isOfficialEvent
-              ? typeof correction.actual_distance_km === 'number'
-                ? correction.actual_distance_km
-                : currentRecord.distance_km
-              : currentRecord.distance_km
-
-          const nextTimeText = correction.proposed_time_text?.trim() || null
-          const nextTimeHours = nextTimeText
-            ? parseTimeTextToHours(nextTimeText)
-            : null
-
-          if (nextTimeText && (nextTimeHours === null || nextTimeHours <= 0)) {
-            setPageMessage(
-              'Gesamtzeit ist ungültig. Bitte nutze z. B. 08:34 oder 08:34:12.'
-            )
-            return
-          }
-
-          const nextAvgSpeed =
-            nextDistance && nextTimeHours && nextTimeHours > 0
-              ? Number((nextDistance / nextTimeHours).toFixed(2))
-              : null
-
-          const nextElevationGain =
-            typeof correction.elevation_gain === 'number'
-              ? correction.elevation_gain
-              : currentRecord.elevation_gain
-
-          const nextRecordSource =
-            correction.record_source?.trim() || currentRecord.record_source || null
-
-          const nextActivityDate =
-            !isOfficialEvent
-              ? correction.activity_date || currentRecord.activity_date || null
-              : currentRecord.activity_date || null
-
-          const nextCustomTitle =
-            !isOfficialEvent
-              ? correction.activity_name?.trim() || currentRecord.custom_title || null
-              : currentRecord.custom_title || null
-
-          const nextCustomLocation =
-            !isOfficialEvent
-              ? correction.location?.trim() || currentRecord.custom_location || null
-              : currentRecord.custom_location || null
-
-          const nextCustomCountry =
-            !isOfficialEvent
-              ? correction.country?.trim() || currentRecord.custom_country || null
-              : currentRecord.custom_country || null
-
-          const { error: recordError } = await supabase
-            .from('records')
-            .update({
-              distance_km: nextDistance,
-              time_text: nextTimeText,
-              time_hours: nextTimeHours,
-              avg_speed: nextAvgSpeed,
-              activity_date: nextActivityDate,
-              elevation_gain: nextElevationGain,
-              record_source: nextRecordSource,
-              custom_title: nextCustomTitle,
-              custom_location: nextCustomLocation,
-              custom_country: nextCustomCountry,
-              is_corrected: true,
-            })
-            .eq('id', correction.record_id)
-
-          if (recordError) {
-            setPageMessage(
-              `Fehler beim Aktualisieren des Records: ${recordError.message}`
-            )
-            return
-          }
-        }
-
-        const { error: correctionError } = await supabase
-          .from('record_corrections')
-          .update({
-            status: 'approved',
-            admin_note: note?.trim() ? note.trim() : null,
-            reviewed_at: new Date().toISOString(),
-          })
-          .eq('id', correction.id)
-
-        if (correctionError) {
-          setPageMessage(
-            `Fehler beim Aktualisieren der Bearbeitung: ${correctionError.message}`
-          )
-          return
-        }
-
-        setRecordCorrections((prev) =>
-          prev.map((item) =>
-            item.id === correction.id
-              ? {
-                  ...item,
-                  status: 'approved',
-                  admin_note: note?.trim() ? note.trim() : null,
-                  reviewed_at: new Date().toISOString(),
-                }
-              : item
-          )
-        )
-
-        setPageMessage('Eintrags-Bearbeitung wurde genehmigt.')
-      } catch (error: any) {
-        setPageMessage(`Fehler: ${error?.message ?? 'Unbekannt'}`)
-      } finally {
-        setActionLoadingKey(null)
-      }
-    }
-
-    async function handleRejectCorrection(correction: RecordCorrection) {
-      setActionLoadingKey(`correction-reject-${correction.id}`)
-      setPageMessage('')
-
-      try {
-        const note = window.prompt(
-          'Optionaler Admin-Vermerk für die Ablehnung:',
-          correction.admin_note ?? ''
-        )
-
-        const { error } = await supabase
-          .from('record_corrections')
-          .update({
-            status: 'rejected',
-            admin_note: note?.trim() ? note.trim() : null,
-            reviewed_at: new Date().toISOString(),
-          })
-          .eq('id', correction.id)
-
-        if (error) {
-          setPageMessage(
-            `Fehler beim Ablehnen der Bearbeitung: ${error.message}`
-          )
-          return
-        }
-
-        setRecordCorrections((prev) =>
-          prev.map((item) =>
-            item.id === correction.id
-              ? {
-                  ...item,
-                  status: 'rejected',
-                  admin_note: note?.trim() ? note.trim() : null,
-                  reviewed_at: new Date().toISOString(),
-                }
-              : item
-          )
-        )
-
-        setPageMessage('Eintrags-Bearbeitung wurde abgelehnt.')
-      } catch (error: any) {
-        setPageMessage(`Fehler: ${error?.message ?? 'Unbekannt'}`)
-      } finally {
-        setActionLoadingKey(null)
-      }
-    }
-
   const pendingClaims = useMemo(
     () => claims.filter((claim) => claim.status === 'pending'),
     [claims]
@@ -1660,182 +1379,10 @@ export default function AdminPage() {
               Aktuell keine offenen Bearbeitungen.
             </div>
           ) : (
-            pendingCorrections.map((correction) => {
-              const currentRecord = currentCorrectionRecords[correction.record_id]
-
-              return (
-                <div
-                  key={correction.id}
-                  className="rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-5 shadow-xl shadow-black/10"
-                >
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm text-stone-500">
-                        Eingereicht am {formatDate(correction.created_at)}
-                      </div>
-
-                      <div className="mt-1 text-xl font-semibold text-white">
-                        {correction.activity_name ?? currentRecord?.custom_title ?? 'Unbekannter Eintrag'}
-                      </div>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-stone-400">
-                        <span>Record-ID: {correction.record_id}</span>
-                        <span>·</span>
-                        <span>Hiker-ID: {correction.hiker_id}</span>
-                      </div>
-                    </div>
-
-                    <div
-                      className={`inline-flex rounded-full px-3 py-1 text-xs ${getStatusClass(
-                        correction.status
-                      )}`}
-                    >
-                      {correction.status ?? 'pending'}
-                    </div>
-                  </div>
-
-                  <div className="mt-5">
-                    <div className="mb-3 text-xs uppercase tracking-[0.18em] text-stone-500">
-                      Geänderte Felder
-                    </div>
-
-                    <div className="grid gap-3 md:grid-cols-2">
-                      {renderDiffRow(
-                        'Titel',
-                        currentRecord?.custom_title,
-                        correction.activity_name
-                      )}
-
-                      {renderDiffRow(
-                        'Datum',
-                        currentRecord?.activity_date,
-                        correction.activity_date
-                      )}
-
-                      {!currentRecord?.event_master_id &&
-                        renderDiffRow(
-                          'Distanz',
-                          currentRecord?.distance_km,
-                          correction.actual_distance_km
-                        )}
-
-                      {renderDiffRow(
-                        'Zeit',
-                        currentRecord?.time_text,
-                        correction.proposed_time_text
-                      )}
-
-                      {renderDiffRow(
-                        'Höhenmeter',
-                        currentRecord?.elevation_gain,
-                        correction.elevation_gain
-                      )}
-
-                      {!currentRecord?.event_master_id &&
-                        renderDiffRow(
-                          'Land',
-                          currentRecord?.custom_country,
-                          correction.country
-                        )}
-
-                      {!currentRecord?.event_master_id &&
-                        renderDiffRow(
-                          'Ort',
-                          currentRecord?.custom_location,
-                          correction.location
-                        )}
-
-                      {renderDiffRow(
-                        'Veranstalter',
-                        currentRecord?.record_source,
-                        correction.record_source
-                      )}
-                    </div>
-
-                    {[
-                      renderDiffRow('Titel', currentRecord?.custom_title, correction.activity_name),
-                      renderDiffRow('Beschreibung', currentRecord?.custom_description, correction.description),
-                      renderDiffRow('Datum', currentRecord?.activity_date, correction.activity_date),
-                      !currentRecord?.event_master_id
-                        ? renderDiffRow('Distanz', currentRecord?.distance_km, correction.actual_distance_km)
-                        : null,
-                      renderDiffRow('Zeit', currentRecord?.time_text, correction.proposed_time_text),
-                      renderDiffRow('Höhenmeter', currentRecord?.elevation_gain, correction.elevation_gain),
-                      !currentRecord?.event_master_id
-                        ? renderDiffRow('Land', currentRecord?.custom_country, correction.country)
-                        : null,
-                      !currentRecord?.event_master_id
-                        ? renderDiffRow('Ort', currentRecord?.custom_location, correction.location)
-                        : null,
-                      renderDiffRow('Veranstalter', currentRecord?.record_source, correction.record_source),
-                    ].filter(Boolean).length === 0 ? (
-                      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-stone-400">
-                        Keine inhaltlichen Änderungen erkannt.
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-5 grid gap-3 md:grid-cols-2">
-                    <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                      <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                        User-Notiz
-                      </div>
-
-                      <div className="mt-2 text-sm text-stone-200">
-                        {correction.notes ?? '—'}
-                      </div>
-
-                      {correction.proof_url ? (
-                        <div className="mt-4">
-                          <a
-                            href={correction.proof_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-block text-sm font-medium text-white underline underline-offset-4 transition hover:text-stone-300"
-                          >
-                            Nachweis öffnen
-                          </a>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="rounded-2xl border border-white/8 bg-black/10 p-4">
-                      <div className="text-xs uppercase tracking-[0.18em] text-stone-500">
-                        Admin-Notiz
-                      </div>
-
-                      <div className="mt-2 text-sm text-stone-200">
-                        {correction.admin_note ?? '—'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleApproveCorrection(correction)}
-                      disabled={actionLoadingKey === `correction-approve-${correction.id}`}
-                      className="rounded-2xl border border-emerald-400/30 bg-emerald-400/12 px-4 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/18 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {actionLoadingKey === `correction-approve-${correction.id}`
-                        ? 'Wird verarbeitet…'
-                        : 'Genehmigen'}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRejectCorrection(correction)}
-                      disabled={actionLoadingKey === `correction-reject-${correction.id}`}
-                      className="rounded-2xl border border-red-400/30 bg-red-400/12 px-4 py-2 text-sm font-medium text-red-200 transition hover:bg-red-400/18 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {actionLoadingKey === `correction-reject-${correction.id}`
-                        ? 'Wird verarbeitet…'
-                        : 'Ablehnen'}
-                    </button>
-                  </div>
-                </div>
-              )
-            })
+            pendingCorrections.map(c => <CorrectionCard key={c.id} request={c} done={(status,admin_note)=>{
+              setRecordCorrections(prev=>prev.map(row=>row.id===c.id?{...row,status,admin_note,reviewed_at:new Date().toISOString()}:row))
+              setPageMessage(status==='approved'?'Änderung übernommen.':'Antrag abgelehnt.')
+            }}/>)
           )} 
           </div>
         </section>
@@ -2347,7 +1894,12 @@ export default function AdminPage() {
                     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-white">
+                          <a className="flex items-center gap-2 text-amber-200" href={'/'+correction.hiker_id}>
+                            {correctionProfiles[correction.hiker_id]?.profile_image && <img className="size-9 rounded-full object-cover" alt="" src={correctionProfiles[correction.hiker_id].profile_image!} />}
+                            {correctionProfiles[correction.hiker_id]?.display_name || 'Profilname nicht verfügbar – Zuordnung prüfen'} · Hiker-ID {correction.hiker_id} ↗
+                          </a>
                           {correction.activity_name ?? 'Unbekannter Eintrag'}
+                          <div>Beantragt am {correction.created_at && new Date(correction.created_at).toLocaleString('de-DE',{timeZone:'Europe/Berlin',timeZoneName:'short'})}</div>
                         </div>
                         <div className="mt-1 text-xs text-stone-500">
                           Record-ID {correction.record_id} ·{' '}
@@ -2364,6 +1916,7 @@ export default function AdminPage() {
                       </div>
                     </div>
 
+                    <ArchivedProofs request={correction}/>
                     {correction.admin_note ? (
                       <div className="mt-3 text-sm text-stone-300">
                         {correction.admin_note}
