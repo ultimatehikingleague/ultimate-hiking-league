@@ -25,12 +25,14 @@ import {
 } from 'lucide-react'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { supabase } from '../lib/supabase'
+import WeeklyRankingMovement from '../components/WeeklyRankingMovement'
+import { weeklyMovement, type WeeklyReference } from '../lib/weekly-ranking'
 import { ProfileStatCard } from '../components/ProfilePresentation'
 import FullSportRanking from '../components/FullSportRanking'
 import styles from '../components/HomeRankingPreview.module.css'
 import { useRouter } from 'next/navigation'
 import { words, sectionNames } from './terms'
-import { getSeasonYear } from '../lib/season'
+import { getSeasonYear, SEASON_RANKINGS_START } from '../lib/season'
 
 type Best = {
   country?: string
@@ -228,6 +230,7 @@ export function RecordsBoard({ metric, focus }: { metric: number; focus: number 
 export function ProfileStats({
   person,
   division,
+  weekly,
   divRank,
   sky,
   refresh,
@@ -236,6 +239,7 @@ export function ProfileStats({
 }: {
   person: number
   division: string | null
+  weekly?: WeeklyReference
   divRank?: number | null
   sky?: number | null
   refresh?: number
@@ -337,13 +341,23 @@ export function ProfileStats({
           'HOTY',
         ].map((label, i) => {
           const v = [division?.toUpperCase(), divRank, data.overall, sky, data.national, data.hoty][i]
+          const board = i === 1 ? 'division' : i === 2 ? 'all' : i === 3 ? 'skyscraper' : undefined
+          const trend = weekly && board && typeof v === 'number'
+            ? weeklyMovement(weekly, board, v, board === 'division' && year < SEASON_RANKINGS_START ? undefined : year)
+            : undefined
+          const value = v ? (i ? '#' : '') + v : '—'
           return (
             <ProfileStatCard
               key={i}
               label={label}
               icon={[Layers, Medal, Trophy, Mountain, MapPin, Crown][i]}
               division={division}
-              value={v ? (i ? '#' : '') + v : '—'}
+              value={trend?.places ? (
+                <span className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span>{value}</span>
+                  <WeeklyRankingMovement movement={trend} />
+                </span>
+              ) : value}
             />
           )
         })}

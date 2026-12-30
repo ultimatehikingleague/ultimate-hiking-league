@@ -249,6 +249,7 @@ export default function AccountPage() {
   const [records, setRecords] = useState<RecordItem[]>([])
   const [claimRequests, setClaimRequests] = useState<ClaimRequest[]>([])
   const [overallRank, setOverallRank] = useState<number | null>(null)
+  const [weekly, setWeekly] = useState<Awaited<ReturnType<typeof fetchProfileRanking>>['weekly']>()
   const [divisionRank, setDivisionRank] = useState<number | null>(null)
   const [eventAvgSpeed, setEventAvgSpeed] = useState<number | null>(null)
   const [seasonUnavailable, setSeasonUnavailable] = useState(false)
@@ -393,6 +394,7 @@ export default function AccountPage() {
           season_elevation_gain: Number(row.season_elevation_gain ?? 0),
         })))
         setOverallRank(ranks.overall)
+        setWeekly(ranks.weekly)
         setDivisionRank(ranks.division)
         setSkyscraperRank(ranks.skyscraper)
         setSkyscraperUnavailable(ranks.skyscraperUnavailable)
@@ -537,6 +539,7 @@ export default function AccountPage() {
       } catch (error) {
         console.error('AccountPage loadData error:', error)
         setOverallRank(null)
+        setWeekly(undefined)
         setDivisionRank(null)
         setSkyscraperRank(null)
       } finally {
@@ -1128,7 +1131,7 @@ export default function AccountPage() {
             )}
           </div>
 
-          <ProfileStats person={hiker.id} division={hiker.division} divRank={divisionRank} sky={skyscraperRank} refresh={recordRefresh} selectYear={setPickedSeasonYear}>
+          <ProfileStats person={hiker.id} division={hiker.division} weekly={weekly} divRank={divisionRank} sky={skyscraperRank} refresh={recordRefresh} selectYear={setPickedSeasonYear}>
           {seasonYears.length > 1 ? (
             <div className="mt-5">
               <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">

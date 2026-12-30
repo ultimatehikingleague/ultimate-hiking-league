@@ -26,14 +26,8 @@ export default function WeeklyRankingMovement({ movement }: { movement?: WeeklyM
   const t = useTranslations('weekly')
   if (!movement || movement.places === 0) return null
 
-  const newcomer = t('newcomer')
   const { places } = movement
   const base = 'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold tabular-nums leading-none'
-  if (places === null) return (
-    <span className={`${base} text-sky-300`} data-rank-movement="new" title={newcomer}>
-      <span className="sr-only">{newcomer}</span><span aria-hidden="true" lang="en" translate="no">NEW</span>
-    </span>
-  )
   const rising = places > 0
   const count = new Intl.NumberFormat(locale).format(Math.abs(places))
   const description = t(rising ? 'up' : 'down', { n: count })

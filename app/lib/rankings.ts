@@ -118,7 +118,7 @@ export async function rankingResult<Row>(label: string, request: Promise<Row>) {
 }
 
 export async function fetchProfileRanking(id: number, year: number) {
-  const hikers = fetchActiveHikers()
+  const hikers = fetchActiveHikers(undefined, { weekly: true })
   const useSeason = year >= SEASON_RANKINGS_START
   const season = fetchSeasonRows(year)
   const [activeHikers, seasonRows, skyscraper] = await Promise.all([
@@ -127,7 +127,8 @@ export async function fetchProfileRanking(id: number, year: number) {
     rankingResult('Skyscraper', fetchSkyscraperRanking(year, hikers, season)),
   ])
 
-  const division = activeHikers?.find(hiker => hiker.id === id)?.division
+  const member = activeHikers?.find(hiker => hiker.id === id)
+  const division = member?.division
   const canRankDistance = activeHikers && seasonRows !== null
   const overall = canRankDistance
     ? rankDistance(activeHikers, seasonRows).find(hiker => hiker.id === id)?.rank ?? null
@@ -138,6 +139,11 @@ export async function fetchProfileRanking(id: number, year: number) {
     : null
 
   return {
+    weekly: member && {
+      weekly_reference: member.weekly_reference,
+      weekly_start: member.weekly_start,
+      weekly_initialized_at: member.weekly_initialized_at,
+    },
     overall,
     division: divisionRank,
     skyscraper: skyscraper?.find(hiker => hiker.id === id)?.rank ?? null,
