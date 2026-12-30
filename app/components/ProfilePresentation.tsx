@@ -49,7 +49,7 @@ export function ProfileStatCard({
   prominent = false,
 }: {
   label: string
-  value: string
+  value: ReactNode
   division: string | null
   icon: LucideIcon
   prominent?: boolean

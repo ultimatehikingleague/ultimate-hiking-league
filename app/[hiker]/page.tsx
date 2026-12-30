@@ -356,7 +356,7 @@ const elevationPerKm =
             ) : null}
           </div>
 
-          <ProfileStats person={hikerId} division={hikerData.division} divRank={ranks.division} sky={ranks.skyscraper}>
+          <ProfileStats person={hikerId} division={hikerData.division} weekly={ranks.weekly} divRank={ranks.division} sky={ranks.skyscraper}>
           <div className={`${profileStyles.stats} xl:grid-cols-5`}>
             <ProfileStatCard
               label={ui('seasonDistance', { year })}
