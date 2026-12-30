@@ -1,3 +1,4 @@
+import exploration from './exploration.json'
 import dedication from './dedication.json'
 import performance from './performance.json'
 import distance from './endurance.json'
@@ -5,7 +6,7 @@ import ascent from './mountaineering.json'
 
 import annual from './annual.json'
 
-const designs = { ...dedication, ...performance, ...distance, ...ascent, ...annual }
+const designs = { ...exploration, ...dedication, ...performance, ...distance, ...ascent, ...annual }
 
 type Design = { color: string; original?: number; year?: number[] }
 export function awardDesign(code: string): Design | undefined {
