@@ -35,6 +35,26 @@ export default function Library({
   const earned = items?.flatMap((a) => a.awards.map((w) => ({ ...a, awards: [w] }))) ?? []
   const summary = profile && !library ? publicProfilePreview(earned) : earned.slice(0, 4)
   const preview = full ? earned : summary
+  const [viewer, setViewer] = useState<string>()
+  const [ownId, setOwnId] = useState<number | null>(null)
+  // Public profiles render on the server, but the active session lives in the browser.
+  useEffect(() => {
+    if (!profile || library) return
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      setViewer(session?.user.id)
+    })
+    return () => subscription.unsubscribe()
+  }, [profile, library])
+  useEffect(() => {
+    setOwnId(null)
+    if (!profile || library || !viewer) return
+    let current = true
+    void supabase.from('hikers').select('id').eq('id', profile)
+      .eq('claimed_by_user_id', viewer).maybeSingle().then(({ data }) => {
+        if (current) setOwnId(data?.id ?? null)
+      })
+    return () => { current = false }
+  }, [profile, library, viewer])
   const labels = collectionLabels(lang)
   const families = familyLabels(lang)
   const number = new Intl.NumberFormat(lang)
@@ -183,7 +203,7 @@ export default function Library({
           <h2>
             {t.title} · {earned.length.toLocaleString(lang)}
           </h2>
-          {(library || earned.length > summary.length || summary.length > 4) && (
+          {(library || ownId === profile) && (
             <button
               type="button"
               aria-expanded={full}
@@ -192,7 +212,7 @@ export default function Library({
                 show(undefined)
               }}
             >
-              {full ? labels.less : labels.all} {full ? '−' : '+'}
+              {lang === 'de' ? 'Achievements' : t.title}
             </button>
           )}
         </div>

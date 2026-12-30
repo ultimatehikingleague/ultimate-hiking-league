@@ -1,6 +1,8 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import Image from 'next/image'
+import { copy } from '../achievements/copy'
+import { useLocale, useTranslations } from 'next-intl'
 import Link from '@/i18n/prototype/LocalizedLink'
 import { usePathname } from 'next/navigation'
 import { splitLanguagePath } from '../../i18n/public-paths'
@@ -15,21 +17,26 @@ type NavItemProps = {
   subtitle?: string
   active?: boolean
   fixedTitle?: boolean
+  emblem?: boolean
   eventEntry?: boolean
 }
 
-function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry }: NavItemProps) {
+function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry, emblem }: NavItemProps) {
   const Entry = eventEntry ? EventEntry : Link
   return (
     <Entry
       href={href}
-      className={`group min-w-0 rounded-2xl border px-3 py-4 text-center [overflow-wrap:anywhere] transition-all duration-300 ${
+      className={`group min-w-0 rounded-2xl border px-3 ${emblem ? "py-2 xl:py-4" : "py-4"} text-center [overflow-wrap:anywhere] transition-all duration-300 ${
         active
           ? 'uhl-selected'
           : 'border-white/10 bg-black/20 text-stone-100 backdrop-blur-sm hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10 hover:shadow-[0_12px_30px_rgba(0,0,0,0.22)]'
       }`}
     >
       <div translate={fixedTitle ? 'no' : undefined} className={`text-balance text-sm font-semibold ${fixedTitle ? 'notranslate' : ''}`}>{title}</div>
+      {emblem && (
+        <Image src="/awards/uhl-le-d01/badge.webp" alt="" width={32} height={32} unoptimized
+          className="mx-auto mt-1 size-8 object-contain" />
+      )}
       {subtitle && <div
         className={`mt-1 text-balance text-xs uppercase tracking-[0.12em] transition ${
           active
@@ -45,10 +52,12 @@ function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry }: NavI
 
 export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boolean }) {
   const t = useTranslations('ui')
+  const locale = useLocale()
   const eventsLabel = t('navEventsLabel')
   const faqLabel = t('navFaqLabel')
   const currentPath = usePathname()
   const pathname = splitLanguagePath(currentPath)?.pathname ?? currentPath
+  const home = pathname === '/'
   const isShop = pathname === '/shop' || pathname.startsWith('/shop/')
   const [isLoggedIn, setIsLoggedIn] = useState(false)
 
@@ -82,17 +91,15 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
   )
 
   return (
-    <nav className={'relative grid w-full sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 ' + (compactOnMobile
-      ? 'grid-cols-2 gap-2 sm:gap-3 max-sm:[&>a]:flex max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center max-sm:[&>a]:justify-center max-sm:[&>a]:px-2 max-sm:[&>a]:py-1.5 max-sm:[&>a>div:nth-child(2)]:hidden'
+    <nav className={'relative grid w-full ' + (home
+      ? 'grid-rows-[auto] auto-rows-fr sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 '
+      : 'sm:grid-cols-3 xl:grid-cols-9 xl:[&>a]:px-1.5 ') + (compactOnMobile
+      ? 'grid-cols-2 gap-2 sm:gap-3 max-sm:[&>a]:flex max-sm:[&>a]:flex-col max-sm:[&>a>img]:size-6 max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center max-sm:[&>a]:justify-center max-sm:[&>a]:px-2 max-sm:[&>a]:py-1.5 max-sm:[&>a>div:nth-child(2)]:hidden'
       : 'gap-3')}>
       <div className="col-span-full flex justify-end">
         <LanguageSwitcher className="relative" compact={pathname !== '/'} />
       </div>
-      <NavItem
-        href="/"
-        title={t("home")}
-        active={pathname === '/'}
-      />
+      {!home && <NavItem href="/" title={t("home")} />}
 
       <NavItem
         href="/leaderboard/overall"
@@ -101,6 +108,12 @@ export default function Nav({ compactOnMobile = false }: { compactOnMobile?: boo
         active={pathname === '/leaderboard' || pathname.startsWith('/leaderboard/')}
       />
 
+      <NavItem
+        href={`/${locale}/achievements`}
+        title={locale === 'de' ? 'Achievements' : copy(locale).title}
+        emblem
+        active={pathname === '/achievements'}
+      />
       <NavItem
         href="/division"
         title={t("divisions")}
