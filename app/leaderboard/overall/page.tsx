@@ -1,6 +1,8 @@
 'use client'
+import { boards } from '../../personal-bests/metrics'
 
 import { useTranslations } from 'next-intl'
+import { RecordsBoard } from '../../personal-bests/Stats'
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from '@/i18n/prototype/LocalizedLink'
@@ -36,10 +38,11 @@ function OverallLeaderboard() {
         description={t(useSeason ? 'seasonRankingDescription' : 'overallDescription')}
         rows={current?.rows ?? []} loading={current === null} failed={current?.rows === null}
         showDivision scoreDetail={t('totalPerformance')}
-        extraNavigation={seasonAvailable && (
+        extraNavigation={(
           <nav className={styles.fullSwitch} aria-label={t('rankings')}>
             <Link href="/leaderboard/overall" aria-current={!useSeason ? 'page' : undefined}>{t('allTimeRanking')}</Link>
-            <Link href="/leaderboard/overall?season=current" aria-current={useSeason ? 'page' : undefined}>{t('seasonRanking', { year })}</Link>
+            {seasonAvailable && <Link href="/leaderboard/overall?season=current" aria-current={useSeason ? 'page' : undefined}>{t('seasonRanking', { year })}</Link>}
+            <Link href="/leaderboard/overall?pb=1">Personal Bests</Link>
           </nav>
         )}
       />
@@ -47,6 +50,12 @@ function OverallLeaderboard() {
   )
 }
 
+function RankingSelection(){
+  const query=useSearchParams()
+  const metric=Number(query.get('pb'))
+  return boards.includes(metric) ? <RecordsBoard metric={metric} focus={Number(query.get('hiker'))}/> : <OverallLeaderboard/>
+}
+
 export default function OverallLeaderboardPage() {
-  return <Suspense><OverallLeaderboard /></Suspense>
+  return <Suspense><RankingSelection /></Suspense>
 }

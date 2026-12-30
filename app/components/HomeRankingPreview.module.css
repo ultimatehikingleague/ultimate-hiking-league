@@ -454,3 +454,18 @@
 
 .avatar:has([data-stars]) { overflow: visible }
 .avatar img { border-radius: inherit; }
+
+.fullRanking[data-record-board] .rankingHead h1 {
+  background: linear-gradient(175deg, #fff8df 10%, #edca85 65%, #b2874e);
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+.fullRanking[data-record-board] .fullSwitch { margin: 0 0 6px; }
+.fullRanking[data-record-board] .fullSwitch a[aria-current] { color:#ffe1a0; border-color:#c49a54; background:#deae5321; }
+.fullRanking[data-record-board] .fullInputs { align-items:end; }
+.fullRanking[data-record-board] [data-personal-focus] {
+  background-color:#cfa65524;
+  box-shadow:inset 0 0 0 1px #e4ba70;
+  border-radius:12px;
+}

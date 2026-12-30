@@ -21,6 +21,7 @@ import ProfileBrandBar from '../components/ProfileBrandBar'
 import ClaimProfilePanel from '../components/ClaimProfilePanel'
 import { countryToFlag } from '../lib/country'
 import { Building2, Footprints, Gauge, Medal, Mountain, Route, ShieldCheck, TrendingUp, Trophy } from 'lucide-react'
+import { ProfileStats } from '../personal-bests/Stats'
 import { ProfileRecordMetric, ProfileStatCard, profileOverviewClass, profileStyles } from '../components/ProfilePresentation'
 
 
@@ -355,6 +356,7 @@ const elevationPerKm =
             ) : null}
           </div>
 
+          <ProfileStats person={hikerId} division={hikerData.division} divRank={ranks.division} sky={ranks.skyscraper}>
           <div className={`${profileStyles.stats} xl:grid-cols-5`}>
             <ProfileStatCard
               label={ui('seasonDistance', { year })}
@@ -394,9 +396,11 @@ const elevationPerKm =
               icon={Building2}
             />
           </div>
+        </ProfileStats>
         </section>
 
         <Library lang={locale} profile={hikerId}/>
+        <div id="personal-records" />
         {hikerData.claimed_profile && hikerData.profile_status === 'active' && (
           <Suspense fallback={null}><HotyProfile id={hikerId} locale={locale} requested={(await searchParams)?.hoty} /></Suspense>
         )}
@@ -429,7 +433,7 @@ const elevationPerKm =
 
                 return (
                   <div
-                    key={record.id}
+                    id={'activity-'+record.id} key={record.id}
                     className={profileStyles.record}
                   >
                     <div className={profileStyles.recordHeader}>
