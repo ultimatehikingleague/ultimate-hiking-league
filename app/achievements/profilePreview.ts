@@ -1,7 +1,7 @@
 import type { Award } from './api'
 
 // Only explicit categories and individually designated special awards qualify.
-const exclusiveCategories = new Set<Award['category']>(['championship', 'annual'])
+const exclusiveCategories = new Set<Award['category']>(['championship', 'annual', 'legends'])
 const exclusiveCodes = new Set<string>(['uhl-aa-a01'])
 
 export function publicProfilePreview(earned: Award[]) {

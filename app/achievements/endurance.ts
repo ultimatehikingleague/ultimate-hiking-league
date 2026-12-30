@@ -1,3 +1,5 @@
+import legends from './legends.json'
+import versatility from './versatility.json'
 import exploration from './exploration.json'
 import dedication from './dedication.json'
 import performance from './performance.json'
@@ -6,9 +8,9 @@ import ascent from './mountaineering.json'
 
 import annual from './annual.json'
 
-const designs = { ...exploration, ...dedication, ...performance, ...distance, ...ascent, ...annual }
+const designs = { ...legends, ...versatility, ...exploration, ...dedication, ...performance, ...distance, ...ascent, ...annual }
 
-type Design = { color: string; original?: number; year?: number[] }
+type Design = { color: string; legendLine?: string; original?: number; year?: number[] }
 export function awardDesign(code: string): Design | undefined {
   return Object.hasOwn(designs, code) ? designs[code as keyof typeof designs] : undefined
 }
