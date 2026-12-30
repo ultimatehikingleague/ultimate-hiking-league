@@ -1,5 +1,6 @@
 'use client'
 
+import HikeCountry from './HikeCountry'
 import { useLocale, useMessages, useTranslations } from 'next-intl'
 import { readEventPages } from '../lib/event-query-pages'
 
@@ -80,6 +81,7 @@ export default function RecordSubmissionForm({
     : activityDateInBerlin(new Date(garminActivity.startTimeInSeconds * 1000).toISOString()) ?? '')
   const [elapsedTimeText, setElapsedTimeText] = useState(garminActivity?.elapsed ?? '')
   const [elevationGain, setElevationGain] = useState(garminActivity?.ascent?.toString() ?? '')
+  const [privateCode, setPrivateCode] = useState('')
   const [country, setCountry] = useState('')
   const [location, setLocation] = useState('')
   const [organizer, setOrganizer] = useState('')
@@ -239,8 +241,12 @@ export default function RecordSubmissionForm({
     e?.preventDefault()
     if (e && garminActivity) return
     if ((garminActivity && (!garminSubmissionEnabled || !garminKind || !garminReady)) || activeRead.current || submitting) return
-    setSubmitting(true)
     setSuccessMessage('')
+    if (!isOfficialEvent && !privateCode) {
+      setErrorMessage({ key: 'completeAllRequiredFields' })
+      return
+    }
+    setSubmitting(true)
     setErrorMessage(null)
 
     try {
@@ -272,7 +278,7 @@ export default function RecordSubmissionForm({
           method: 'POST',
           headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            hikerId, activity_name: activityName, activityDate, description, country, location,
+            hikerId, activity_name: activityName, activityDate, description, country: isOfficialEvent ? country : privateCode, location,
             reviewKey: garminActivity.reviewKey, kind: garminKind,
             ...(isOfficialEvent && { officialDistanceKm: official, organizer, eventMasterId: garminEventId }),
           }),
@@ -424,7 +430,7 @@ if (isOfficialEvent) {
           distance_km: Number.isNaN(parsedDistance as number) ? null : parsedDistance,
           elapsed_time_text: importDuration ?? timeInput,
           elevation_gain: Number.isNaN(parsedElevation as number) ? null : parsedElevation,
-          country: country.trim() || null,
+          country: isOfficialEvent ? country.trim() || null : privateCode,
           location: location.trim() || null,
           record_source: isOfficialEvent
             ? organizer.trim() || null
@@ -456,6 +462,7 @@ if (isOfficialEvent) {
       setActivityDate('')
       setElapsedTimeText('')
       setElevationGain('')
+      setPrivateCode('')
       setCountry('')
       setLocation('')
       setNotes('')
@@ -734,6 +741,7 @@ if (isOfficialEvent) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
+          {!isOfficialEvent ? <HikeCountry label={t('country')} locale={locale} value={privateCode} change={setPrivateCode}/> :
           <div>
             <label className="mb-2 block text-sm font-medium text-stone-200">
               {t('country')}
@@ -747,7 +755,7 @@ if (isOfficialEvent) {
               placeholder={t('countryExample')}
               className="w-full rounded-2xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white outline-none transition placeholder:text-stone-500 focus:border-white/20 focus:bg-black/20"
             />
-          </div>
+          </div>}
 
           <div>
             <label className="mb-2 block text-sm font-medium text-stone-200">

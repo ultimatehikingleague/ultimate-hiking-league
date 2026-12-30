@@ -32,3 +32,9 @@ A valid production release requires the full integrated application. Generate a 
 - Alle drei Ausgabeformate automatisiert auf Darstellungsfehler, Textüberlagerungen und abgeschnittene Inhalte prüfen. Bei vollständiger Übereinstimmung mit v002 genügt die bestandene technische Prüfung. Eine notwendige Abweichung vom Standard erfordert eine erneute persönliche Overlay-Abnahme.
 - Jedes neu gestaltete Emblem einzeln persönlich abnehmen lassen. Bereits erfolgreich geprüfte allgemeine Achievement-Funktionen bei unverändertem Verhalten als geprüft übernehmen. Die Paketprüfungen auf neue Vergabebedingungen und tatsächlich geänderte Funktionen beschränken.
 - Vor der produktiven Veröffentlichung ausdrücklich die Produktionsfreigabe einholen. Die verbindlichen Nachweise des etablierten Release-Verfahrens gelten weiterhin.
+
+## Administrative Kulanzentscheidungen
+
+Individuell administrativ genehmigte Wanderungen sind verbindliche Einzelfallentscheidungen. Bei Datenprüfungen, Migrationen und Modernisierungen begründet eine Abweichung von einer automatisierten Regel allein keinen Datenfehler. Keine rückwirkende Aberkennung, Änderung des Verifizierungsstatus oder eigenmächtige Korrektur genehmigter Leistungsdaten. Unklare Sachverhalte neutral dokumentieren und vor Änderungen gezielt zur administrativen Entscheidung vorlegen.
+
+Kulanz ändert weder das allgemeine UHL-Regelwerk noch die bestehenden Wertungsmechanismen oder ausdrücklichen Achievement-Voraussetzungen. Aus einer Genehmigung folgt keine automatische Zulassung zu allen Wertungen. Keine Ausnahmen auf andere Aktivitäten oder Personen übertragen.

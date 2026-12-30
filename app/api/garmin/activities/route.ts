@@ -1,3 +1,4 @@
+import { hikeCountries } from '../../../lib/hikeCountries'
 import { NextResponse } from 'next/server'
 import {
   authenticateGarmin, decryptGarminValue, encryptGarminTokens, garminDigest, GarminIdentityError,
@@ -191,6 +192,7 @@ export async function POST(request: Request) {
 
     const kind = body.kind
     if (kind !== 'private' && kind !== 'official_event') return garminResponse(400)
+    if (kind === 'private' && !hikeCountries.includes(body.country)) return garminResponse(400)
     const event = kind === 'official_event'
     if (event && (typeof body.officialDistanceKm !== 'number' || !Number.isFinite(body.officialDistanceKm) ||
       body.officialDistanceKm <= 0 || typeof body.organizer !== 'string' || body.organizer.length > 240 ||

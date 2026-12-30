@@ -125,7 +125,7 @@ export function groupAwards(items: Award[], visible: Award[]) {
 }
 export function localizedAward(a: Award, lang: string) {
   const fmt = new Intl.NumberFormat(lang)
-  if (a.category === 'performance' || a.category === 'dedication') {
+  if (a.category === 'performance' || a.category === 'dedication' || a.category === 'exploration') {
     const requirements = a.text.requirements.replace(/\d+(?:\.\d+)?/g, n =>
       new Intl.NumberFormat(lang, {minimumFractionDigits: n.includes('.') ? 1 : 0}).format(Number(n)))
     return {...a, text: {...a.text, requirements}}

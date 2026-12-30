@@ -28,9 +28,14 @@ test('season ordering precedes the top ten and breaks ties by hiker ID', () => {
   assert.deepEqual(rankDistance(hikers).slice(0, 10).map(row => row.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 })
 
-test('missing season rows give zero only in division lists and preserve lifetime data', () => {
+test('division rankings skip missing and zero season distances without changing lifetime data', () => {
   assert.deepEqual(rankDistance(hikers, []), [])
-  assert.deepEqual(rankDistance(hikers, [], true).map(row => row.total_km), Array(hikers.length).fill(0))
+  assert.deepEqual(rankDistance(hikers, [], true), [])
+  const rows = [0, 25, 25, 10, null].map((season_km, i) => ({
+    hiker_id: i + 1, season_km, season_elevation_gain: 0,
+  }))
+  assert.deepEqual(rankDistance(hikers, rows, true).map(({ id, rank }) => [id, rank]), [[2, 1], [3, 1], [4, 3]])
+  assert.equal(hikers[0].division, 'gold')
   assert.equal(rankDistance(hikers)[0].total_km, 1000)
 })
 
@@ -41,6 +46,6 @@ test('a failed query is distinguishable from a successful empty result', async (
 
 test('only the lead is shared, All Time and lower ties retain ID order', () => {
   const values = [10, 10, 5, 5].map((total_km, i) => ({...hikers[i], total_km}))
-  assert.deepEqual(rankDistance(values, undefined, false, true).map(x=>x.rank),[1,1,3,4])
+  assert.deepEqual(rankDistance(values, undefined, true).map(x=>x.rank),[1,1,3,4])
   assert.deepEqual(rankDistance(values).map(x=>x.rank),[1,2,3,4])
 })

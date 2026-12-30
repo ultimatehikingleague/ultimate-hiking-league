@@ -129,7 +129,7 @@ test('Garmin members list their own imports and submit only their own eligible a
   const request = (method: string, id = '', owner = true, origin = 'https://uhl.example', key = reviewKey(id), fields: Record<string, unknown> = {}) =>
     new Request(`${endpoint}?id=${id}`, {
       method, headers: { Origin: origin, Authorization: owner ? 'Bearer owner-token' : 'Bearer other-token' },
-      body: method === 'POST' ? JSON.stringify({ hikerId: 42, activity_name: ' Titel ', activityDate: '2026-10-11', reviewKey: key, description: ' Test ', location: '', country: '', distance_km: 999, is_public: true, status: 'approved', kind: 'private', ...fields }) : undefined,
+      body: method === 'POST' ? JSON.stringify({ hikerId: 42, activity_name: ' Titel ', activityDate: '2026-10-11', reviewKey: key, description: ' Test ', location: '', country: fields.kind === 'official_event' ? '' : 'AT', distance_km: 999, is_public: true, status: 'approved', kind: 'private', ...fields }) : undefined,
     })
   assert.equal((await GET(new Request(endpoint))).status, 401)
   assert.equal((await POST(request('POST', '2', false))).status, 404)
@@ -167,6 +167,9 @@ test('Garmin members list their own imports and submit only their own eligible a
   assert.ok(!JSON.stringify(data).includes('private-identifier'))
   assert.equal((await POST(request('POST', '2'))).status, 404)
   process.env.GARMIN_SUBMISSION_ENABLED = 'true'
+  for (const country of [undefined, '', 'Österreich']) {
+    assert.equal((await POST(request('POST', '2', true, 'https://uhl.example', reviewKey('2'), { country }))).status, 400)
+  }
   assert.equal((await POST(request('POST', '2', false))).status, 409)
   otherConnected = true
   const otherInbox = await (await GET(request('GET', '', false))).json()
@@ -203,7 +206,7 @@ test('Garmin members list their own imports and submit only their own eligible a
   assert.equal(writes[0].p_owner, ownerId)
   assert.equal(writes[0].p_hiker_id, 42)
   assert.deepEqual(writes[0].p_metadata, {
-    activity_name: 'Titel', description: 'Test', country: null, location: null, activity_date: '2026-10-11', submission_type: 'private',
+    activity_name: 'Titel', description: 'Test', country: 'AT', location: null, activity_date: '2026-10-11', submission_type: 'private',
   })
   assert.deepEqual(writes.at(-1)?.p_expected, [
     privateSummary, {}, {}, [review.status, review.evidence, review.conflicting_feeds, review.reason],

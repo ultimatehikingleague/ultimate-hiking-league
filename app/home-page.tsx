@@ -236,7 +236,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
   const distanceRows = (ranking: ReturnType<typeof rankDistance>) =>
     ranking.map(hiker => ({ ...hiker, value: hiker.total_km }))
   const divisionRows = (division: string) => hikers && season !== null
-    ? distanceRows(rankDistance(hikers.filter(hiker => hiker.division === division), season, useSeason, true)).map(hiker => ({
+    ? distanceRows(rankDistance(hikers.filter(hiker => hiker.division === division), season, true)).map(hiker => ({
       ...hiker,
       movement: weeklyMovement(hiker, 'division', hiker.rank, useSeason ? year : undefined),
     }))
