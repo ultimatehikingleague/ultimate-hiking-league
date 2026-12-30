@@ -83,7 +83,7 @@ export function paint(
   )
   if (award.value != null) {
     const sky = award.unit === 'm',
-      digits = sky || award.unit === 'events' || award.unit === 'activities' ? 0 : 2
+      digits = award.code.startsWith('uhl-de-') || sky || award.unit === 'events' || award.unit === 'activities' ? 0 : 2
     const value = new Intl.NumberFormat(lang, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
