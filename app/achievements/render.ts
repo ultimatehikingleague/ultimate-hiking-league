@@ -83,7 +83,7 @@ export function paint(
   )
   if (award.value != null) {
     const sky = award.unit === 'm',
-      digits = award.code.startsWith('uhl-ex-') || award.code.startsWith('uhl-de-') || sky || award.unit === 'events' || award.unit === 'activities' ? 0 : 2
+      digits = award.code.startsWith('uhl-ve-') || award.code.startsWith('uhl-ex-') || award.code.startsWith('uhl-de-') || sky || award.unit === 'events' || award.unit === 'activities' ? 0 : 2
     const value = new Intl.NumberFormat(lang, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
@@ -93,6 +93,17 @@ export function paint(
     c.fillStyle = '#fff'
     const at = choose(1485, 1120, 919),
       limit = 890 - left
+    const legendLine = awardDesign(award.code)?.legendLine
+    if (legendLine || award.code.startsWith('uhl-ve-')) {
+      const line = legendLine ?? (value + ' ' + yearUnit(award.unit, lang))
+      const available = 985 - left
+      for (let size = story ? 36 : 34; size >= 18; size--) {
+        c.font = 'bold ' + size + 'px Arial, sans-serif'
+        if (c.measureText(line).width <= available) break
+      }
+      c.fillText(line, left, at, available)
+      return
+    }
     c.fillText(value, left, at, limit)
     const gap = Math.min(limit, c.measureText(value).width)
     c.font = (story ? 36 : 34) + 'px Arial, sans-serif'

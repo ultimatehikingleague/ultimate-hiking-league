@@ -15,3 +15,7 @@ Gezielt lokal geprüft mit tests/moderation.mjs und PGlite. Vier interaktive Bei
 Offene und bearbeitete Anträge zeigen den verknüpften Profilnamen, ersatzweise den hinterlegten Namen, das verfügbare Profilbild, Profil-Link, beide IDs und den Zeitpunkt in Berlin. Der geschützte Abruf ist auf Administratoren beschränkt. Die Historie kann Nachweise erneut öffnen.
 
 Nur den isolierten Präfix record-corrections/ nach vollständiger Sicherung, Prüfung auf Fremdverweise und bytegleichem Nachweis im privaten Bucket übertragen. Die alten Antragsreferenzen bleiben unverändert und werden intern auf den privaten Objektschlüssel aufgelöst. Nicht verknüpfte Objekte erhalten keine erfundene Zuordnung. Reguläre Nachweise im gemeinsamen Bestand und seine allgemeinen Zugriffsrechte bleiben unverändert.
+
+## Abschluss nach persönlicher Live-Abnahme
+
+Moderation und SQL-Hotfix sind abgeschlossen. Der Administrator hat Antrag 71 selbst genehmigt und die Veranstaltungszuordnung und Leistungsanzeige für Record 4524 bestätigt. Die Migration 20270117_uhl_moderation_trigger_path.sql ist produktiv ausgeführt und unter sql/moderation-trigger-path-20270117 versioniert. Beim nächsten regulären Release unverändert in main aufnehmen und als bereits angewendet behandeln. Keine erneute Ausführung.

@@ -1,0 +1,42 @@
+{
+  "uhl-le-a01": {
+    "color": "#efb54c",
+    "legendLine": "36 MONTHS · 200 KM + 5.000 HM"
+  },
+  "uhl-le-a02": {
+    "color": "#72e8bf",
+    "legendLine": "4 QUARTERS · 100 KM + 2.000 HM"
+  },
+  "uhl-le-a03": {
+    "color": "#75bcff",
+    "legendLine": "52 WEEKS · 50 KM"
+  },
+  "uhl-le-b01": {
+    "color": "#e58551",
+    "legendLine": "150 KM · 5.000 HM"
+  },
+  "uhl-le-b02": {
+    "color": "#9cceff",
+    "legendLine": "100 KM · 3.000 HM · 5,0 KM/H"
+  },
+  "uhl-le-b03": {
+    "color": "#55e2cf",
+    "legendLine": "10 × (50 KM + 3.000 HM) / YEAR"
+  },
+  "uhl-le-c01": {
+    "color": "#bdabff",
+    "legendLine": "10 COUNTRIES · 100 KM"
+  },
+  "uhl-le-c02": {
+    "color": "#7ad8a8",
+    "legendLine": "15 COUNTRIES · 10.000 HM"
+  },
+  "uhl-le-c03": {
+    "color": "#ff655a",
+    "legendLine": "25 SERIES · 100 KM"
+  },
+  "uhl-le-d01": {
+    "color": "#ffc949",
+    "legendLine": "5 YEARS · 3.000 KM + 100.000 HM + 100 HIKES"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "uhl-ve-a01": {
+    "color": "#c88756"
+  },
+  "uhl-ve-a02": {
+    "color": "#9bc8ee"
+  },
+  "uhl-ve-a03": {
+    "color": "#ffc453"
+  },
+  "uhl-ve-b01": {
+    "color": "#e59752"
+  },
+  "uhl-ve-b02": {
+    "color": "#69d9fe"
+  },
+  "uhl-ve-c01": {
+    "color": "#df8749"
+  },
+  "uhl-ve-c02": {
+    "color": "#85aaff"
+  },
+  "uhl-ve-c03": {
+    "color": "#eeb341"
+  },
+  "uhl-ve-c04": {
+    "color": "#b6d6ef"
+  },
+  "uhl-ve-c05": {
+    "color": "#f8bb39"
+  },
+  "uhl-ve-d01": {
+    "color": "#c5d5f1",
+    "year": [
+      274,
+      36
+    ]
+  },
+  "uhl-ve-d02": {
+    "color": "#ffce48",
+    "year": [
+      274,
+      36
+    ]
+  }
+}
