@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Odstránenie je neplatné alebo uplynulo.",
     "invalid": "Invalidné alebo neúplné obnovenie link.",
-    "minLength": "Nový heslo musí byť aspoň 6 Dlhé postavy.",
+    "minLength": "Nový heslo musí byť aspoň 12 Dlhé postavy.",
     "mismatch": "heslá sa nezhodujú.",
     "updated": "Vaše heslo sa úspešne zmenilo. Teraz môžete opäť prihlásiť.",
     "backArrow": "← Prihlásiť sa",

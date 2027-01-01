@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Le lien de récupération est invalide ou a expiré.",
     "invalid": "Le lien de récupération est invalide ou incomplet.",
-    "minLength": "Le nouveau mot de passe doit contenir au moins 6 caractères.",
+    "minLength": "Le nouveau mot de passe doit contenir au moins 12 caractères.",
     "mismatch": "Les mots de passe ne correspondent pas.",
     "updated": "Votre mot de passe a bien été modifié. Vous pouvez maintenant vous reconnecter.",
     "backArrow": "Retour à la connexion",

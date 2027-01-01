@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Endurheimta tengingin er ógild eða útrunnin.",
     "invalid": "Ógild eða ókláruð endurheimta tengill.",
-    "minLength": "Lykilorðið verður að vera að minnsta kosti 6 stafir á lengd.",
+    "minLength": "Lykilorðið verður að vera að minnsta kosti 12 stafir á lengd.",
     "mismatch": "Lykilorðin samsvara ekki.",
     "updated": "Lykilorðið þitt var breytt. Þú mátt skrá þig aftur.",
     "backArrow": "← Skrá inn",

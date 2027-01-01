@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Il link da recuperaziun n'è betg valid u è scadì.",
     "invalid": "Colliaziun da restabiliment nunvalaivla u incumpletta.",
-    "minLength": "Il nov password sto esser al minimum 6 caracters.",
+    "minLength": "Il nov password sto esser al minimum 12 caracters.",
     "mismatch": "Las passwords na correspundan betg.",
     "updated": "La vostra password è vegnida modifitgada cun success. Vus pudais uss sa registrar puspè.",
     "backArrow": "← S’annunziar",

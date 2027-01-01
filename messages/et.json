@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Taastamisühendus on vigane või aegunud.",
     "invalid": "Vigane või mittetäielik taastamisühendus.",
-    "minLength": "Uus parool peab olema vähemalt 6 tähemärki.",
+    "minLength": "Uus parool peab olema vähemalt 12 tähemärki.",
     "mismatch": "Paroolid ei sobi.",
     "updated": "Parool muudeti edukalt. Võid nüüd uuesti sisse kirjutada.",
     "backArrow": "← Logi sisse",

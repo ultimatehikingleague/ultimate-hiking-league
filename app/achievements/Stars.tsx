@@ -1,8 +1,13 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-const colors = { silver: '#cbd4da', gold: '#edcc81', platinum: '#b995ef', skyscraper: '#85d5ff' }
-type Star = { hiker_id: number; season: number; competition: keyof typeof colors }
+const metals = {
+  silver: '/awards/stars/silver.svg',
+  gold: '/awards/stars/gold.svg',
+  platinum: '/awards/stars/platinum.svg',
+  skyscraper: '/awards/stars/skyscraper.svg',
+}
+type Star = { hiker_id: number; season: number; competition: keyof typeof metals }
 type Listener = (s: Star[]) => void
 const batch = new Map<number, Set<Listener>>()
 async function flush() {
@@ -32,7 +37,8 @@ export default function Stars({ id, round = false }: { id: number | null; round?
   const count = stars.length
   // Arc length sampling follows the avatar, including the rounded profile corners.
   const path = round ? 'circle(50% at center)' : 'inset(0 round 24%)'
-  const step = Math.min(8, 100 / count)
+  const step = Math.min(round ? 11 : 10, 100 / count)
+  const size = 'min(25.2px, ' + Math.min(32.2, (round ? 295 : 330) / count) + 'cqw)'
   return (
     <span
       data-stars={count}
@@ -56,29 +62,11 @@ export default function Stars({ id, round = false }: { id: number | null; round?
             offsetPath: path,
             offsetDistance: (round ? 25 : 50) + (i - (count - 1) / 2) * step + '%',
             offsetRotate: '0deg',
-            lineHeight: 1,
-            fontSize: 'min(18px, ' + Math.min(23, 290 / count) + 'cqw)',
-            textShadow: '0 0 2px #000',
-            color: colors[s.competition],
+            width: size,
+            height: size,
+            background: 'center / contain no-repeat url(' + metals[s.competition] + ')',
           }}
-        >
-          <svg
-            aria-hidden="true"
-            width="1em"
-            height="1em"
-            viewBox="0 0 24 24"
-            style={{ overflow: 'visible' }}
-          >
-            <path
-              d="M12 0 15.1 8.45 24 8.7 17 14.4 19.4 23 12 18 4.6 23 7 14.4 0 8.7 8.9 8.45Z"
-              fill="currentColor"
-              stroke="#131115"
-              strokeWidth="2.6"
-              strokeLinejoin="round"
-              paintOrder="stroke"
-            />
-          </svg>
-        </span>
+        />
       ))}
     </span>
   )

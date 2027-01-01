@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Återställningslänken är ogiltig eller har gått ut.",
     "invalid": "Återställningslänken är ogiltig eller ofullständig.",
-    "minLength": "Det nya lösenordet måste innehålla minst 6 tecken.",
+    "minLength": "Det nya lösenordet måste innehålla minst 12 tecken.",
     "mismatch": "Lösenorden stämmer inte överens.",
     "updated": "Lösenordet har ändrats. Nu kan du logga in igen.",
     "backArrow": "← Logga in",

@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "De herstellink is ongeldig of verlopen.",
     "invalid": "De herstellink is ongeldig of onvolledig.",
-    "minLength": "Het nieuwe wachtwoord moet minimaal 6 tekens bevatten.",
+    "minLength": "Het nieuwe wachtwoord moet minimaal 12 tekens bevatten.",
     "mismatch": "De wachtwoorden komen niet overeen.",
     "updated": "Je wachtwoord is gewijzigd. Je kunt nu opnieuw inloggen.",
     "backArrow": "Terug naar inloggen",

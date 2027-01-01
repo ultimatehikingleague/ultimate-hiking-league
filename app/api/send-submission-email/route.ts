@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js'
 import { requestLanguage, communication } from '@/i18n/communication'
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
@@ -15,23 +16,17 @@ export async function POST(req: Request) {
 
   const resend = new Resend(apiKey)
   try {
-    const body = await req.json()
-    const { email, type } = body
-
-    if (!email) {
-      return NextResponse.json(
-        { success: false, error: ui.authProviderIssue },
-        { status: 400 }
-      )
-    }
-
-    if (type !== 'welcome') {
-      return NextResponse.json(
-        { success: false, error: ui.authProviderIssue },
-        { status: 400 }
-      )
-    }
-
+    const token = req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1]
+    if (!token) return new Response(null, {status:401})
+    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+    })
+    const {data:{user}, error:authError} = await db.auth.getUser(token)
+    if (authError || !user?.email || !user.email_confirmed_at || user.app_metadata.provider !== 'email')
+      return new Response(null,{status:403})
+    const age = Date.now()-Date.parse(user.email_confirmed_at)
+    if (!(age >= 0 && age < 3600000)) return new Response(null,{status:403})
+    const email = user.email
     const base = 'https://www.ultimatehikingleague.com'
     const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     const { error } = await resend.emails.send({
@@ -54,10 +49,10 @@ export async function POST(req: Request) {
         ui.rankings + ` · ${base}/${locale}/leaderboard/overall`,
         'Show us who you are.',
       ].join('\n\n'),
-    })
+    }, { idempotencyKey: 'uhl-welcome-' + user.id })
 
     if (error) {
-      console.error('Resend error:', error)
+      console.error('Welcome mail delivery failed')
       return NextResponse.json(
         { success: false, error: ui.authProviderIssue },
         { status: 500 }
@@ -65,8 +60,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: true })
-  } catch (error) {
-    console.error('send-submission-email error:', error)
+  } catch {
     return NextResponse.json(
       { success: false, error: ui.authProviderIssue },
       { status: 500 }

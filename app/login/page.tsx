@@ -43,18 +43,28 @@ async function postLoginDestination() {
   return '/'
 }
 
+async function welcome(token: string) {
+  await fetch('/api/send-submission-email', {
+    method:'POST', headers:{Authorization:'Bearer '+token},
+  }).catch(() => undefined)
+}
+
 type Mode = 'login' | 'register' | 'forgot_password'
 
 export default function LoginPage() {
   const locale = useLocale()
   const t = useTranslations('login')
+  const mail = useTranslations('mail')
+  const reset = useTranslations('resetPassword')
   const ui = useTranslations('ui')
   const [mode, setMode] = useState<Mode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState<'' | 'blockedLogin' | 'blockedRegistration' | 'loginUnavailable' | 'registered' | 'registrationUnavailable' | 'resetRequested' | 'signedIn' | { providerError: string; code?: string }>('')
+  const [message, setMessage] = useState<'' | 'blockedLogin' | 'blockedRegistration' | 'loginUnavailable' | 'confirmEmail' | 'shortPassword' | 'registered' | 'registrationUnavailable' | 'resetRequested' | 'signedIn' | { providerError: string; code?: string }>('')
   function displayMessage() {
+    if (message === 'confirmEmail') return mail('confirmEmail')
+    if (message === 'shortPassword') return reset('minLength')
     if (typeof message !== 'object') return message ? t(message) : ''
     return ui(message.code === 'invalid_credentials' ? 'authInvalidCredentials' : 'authProviderIssue')
   }
@@ -94,6 +104,7 @@ export default function LoginPage() {
           return
         }
 
+        if (new URLSearchParams(location.search).get('welcome') === '1') await welcome(session.access_token)
         await restoreLanguage(locale)
         if (milestoneReturnPath()) window.location.replace(await postLoginDestination())
       } catch (error) {
@@ -111,6 +122,7 @@ export default function LoginPage() {
     setMessage('')
 
     if (mode === 'register') {
+      if (Array.from(password).length < 12) { setLoading(false); setMessage('shortPassword'); return }
       const banResponse = await fetch('/api/check-user-ban', {
         method: 'POST',
         headers: {
@@ -137,29 +149,20 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { uhl_language: locale }, ...(destination && { emailRedirectTo: milestoneAuthCallback() }) },
+        options: { data: { uhl_language: locale }, emailRedirectTo: destination ? milestoneAuthCallback() + '&welcome=1' : authCallback + '?welcome=1' },
       })
 
       if (error) {
         setMessage({ providerError: error.message, code: error.code })
       } else {
-        await fetch('/api/send-submission-email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email,
-            type: 'welcome',
-          }),
-        })
+        if (data.session) await welcome(data.session.access_token)
 
         if (destination && data.session) {
           window.location.assign(await postLoginDestination())
           return
         }
 
-        setMessage('registered')
+        setMessage(data.session ? 'registered' : 'confirmEmail')
         setMode('login')
         setPassword('')
       }
@@ -313,10 +316,12 @@ export default function LoginPage() {
             {mode !== 'forgot_password' && (
               <div>
                 <label className="mb-2 block text-sm font-medium text-stone-300">
-                  {t('password')}
+                  {t('password')} {mode === 'register' && <small>{reset('minLength')}</small>}
                 </label>
                 <input
                   type="password"
+                  minLength={mode === 'register' ? 12 : undefined}
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required

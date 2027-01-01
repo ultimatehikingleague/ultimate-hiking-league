@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Atgūšanas savienojums ir nederīgs vai beidzies.",
     "invalid": "Nederīga vai nepilnīga atgūšanas saikne.",
-    "minLength": "Jaunajai parolei jābūt vismaz 6 rakstzīmes garai.",
+    "minLength": "Jaunajai parolei jābūt vismaz 12 rakstzīmes garai.",
     "mismatch": "Paroles neatbilst.",
     "updated": "Jūsu parole tika veiksmīgi mainīta. Tagad jūs varat pieteikties vēlreiz.",
     "backArrow": "← Pieteikties",

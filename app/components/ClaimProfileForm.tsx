@@ -1,5 +1,6 @@
 'use client'
 
+import { evidenceBucket, evidencePrefix, uploadPath } from '../lib/private-evidence'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -52,10 +53,10 @@ export default function ClaimProfileForm({
 
       const fileExt = proofFile.name.split('.').pop()?.toLowerCase() ?? 'file'
       const safeExt = fileExt.replace(/[^a-z0-9]/g, '') || 'file'
-      const filePath = `claim-${hikerId}/${session.user.id}-${Date.now()}.${safeExt}`
+      const filePath = uploadPath('claim', session.user.id, safeExt)
 
       const { error: uploadError } = await supabase.storage
-        .from('claim-proofs')
+        .from(evidenceBucket)
         .upload(filePath, proofFile, {
           upsert: false,
         })
@@ -66,11 +67,7 @@ export default function ClaimProfileForm({
         return
       }
 
-      const { data: publicUrlData } = supabase.storage
-        .from('claim-proofs')
-        .getPublicUrl(filePath)
-
-      const proofUrl = publicUrlData.publicUrl
+      const proofUrl = evidencePrefix + filePath
 
       const { error } = await supabase.from('claim_requests').insert({
         hiker_id: hikerId,

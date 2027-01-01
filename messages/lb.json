@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "D' Ervirhalungslink ass ongülteg oder ass verhënnere.",
     "invalid": "Ongültege oder onvollstännege Verfallsslink.",
-    "minLength": "D' neit Passwuert muss mindestens 6 Zeechen laang sinn.",
+    "minLength": "D' neit Passwuert muss mindestens 12 Zeechen laang sinn.",
     "mismatch": "D' Passwierder passen net",
     "updated": "D'Passwuert gouf erfollegräich geännert. Dir kënnt elo eng Kéier ageloggt.",
     "backArrow": "← Umellen",

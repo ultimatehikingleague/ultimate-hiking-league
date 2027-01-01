@@ -15,12 +15,18 @@ const languages=['de','en','fr','nl','pl','it','es','cs']
         const session=JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-token',expires_at:1890000000,user})
         for(const k of ['sb-astdepkrdkmufsydxviz-auth-token','sb-build-fixture-auth-token'])localStorage.setItem(k,session)
       },user)
+      let adminVerified = false
       await context.route('**/*',route=>{
         const request=route.request(),url=new URL(request.url())
         if(url.hostname==='127.0.0.1')return route.continue()
         if(!url.hostname.endsWith('.supabase.co')&&url.hostname!=='build-fixture.invalid')return route.abort()
         const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,HEAD,OPTIONS','access-control-allow-headers':'*'}
         if(request.method()==='OPTIONS')return route.fulfill({status:204,headers:cors})
+        if(url.pathname==='/rest/v1/rpc/uhl_admin_access'){
+          assert.equal(request.method(),'POST')
+          assert.equal(request.headers().authorization,'Bearer fixture-token')
+          return route.fulfill({json:adminVerified ? {state:'ready',seconds:3600} : {state:'pending'},headers:cors})
+        }
         if(url.pathname==='/rest/v1/rpc/uhl_personal_bests'){
           const {person,metric}=request.postDataJSON()
           assert.equal(Number(person),1)
@@ -78,6 +84,11 @@ const languages=['de','en','fr','nl','pl','it','es','cs']
         await page.goto(base+'/de/skyscraper')
         await page.locator('[data-full-sport-ranking] [data-rank-row="1"]').getByText('Zora Season').waitFor()
         await page.goto(base+'/admin')
+        const retry=page.getByRole('button',{name:'Zugang erneut prüfen',exact:true})
+        await retry.waitFor()
+        assert.equal(await heading('Garmin-Monitoring').count(),0)
+        adminVerified=true
+        await retry.click()
         await heading('Garmin-Monitoring').waitFor()
         const monitor=page.locator('section[aria-labelledby="garmin-monitoring-title"]')
         await monitor.getByText('9 / 1.000 · 0,9 %',{exact:true}).waitFor()

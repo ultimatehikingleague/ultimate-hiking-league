@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Tá an nasc athshlánaithe neamhbhailí nó tá sé imithe in éag.",
     "invalid": "Nasc neamhbhailí nó neamhiomlán a ghnóthú.",
-    "minLength": "Ní mór an focal faire nua a bheith 6 charachtar ar a laghad ar fad.",
+    "minLength": "Ní mór an focal faire nua a bheith 12 charachtar ar a laghad ar fad.",
     "mismatch": "Ní ionann na focail fhaire.",
     "updated": "D' éirigh le hathrú d' fhocal faire. Is féidir leat síniú isteach arís.",
     "backArrow": "← Logáil isteach",

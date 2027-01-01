@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "A helyreállítási kapcsolat érvénytelen vagy lejárt.",
     "invalid": "Érvénytelen vagy hiányos visszanyerési kapcsolat.",
-    "minLength": "Az új jelszónak legalább 6 karakter hosszúnak kell lennie.",
+    "minLength": "Az új jelszónak legalább 12 karakter hosszúnak kell lennie.",
     "mismatch": "A jelszavak nem egyeznek meg.",
     "updated": "A jelszót sikeresen megváltoztatták. Most már újra bejelentkezhet.",
     "backArrow": "← Belépés",

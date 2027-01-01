@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Der Wiederherstellungslink ist ungültig oder abgelaufen.",
     "invalid": "Ungültiger oder unvollständiger Wiederherstellungslink.",
-    "minLength": "Das neue Passwort muss mindestens 6 Zeichen lang sein.",
+    "minLength": "Das neue Passwort muss mindestens 12 Zeichen lang sein.",
     "mismatch": "Die Passwörter stimmen nicht überein.",
     "updated": "Dein Passwort wurde erfolgreich geändert. Du kannst dich jetzt neu einloggen.",
     "backArrow": "Zurück zum Login",

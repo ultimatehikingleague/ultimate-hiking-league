@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Odkaz pro obnovení hesla je neplatný nebo jeho platnost vypršela.",
     "invalid": "Neplatný nebo neúplný odkaz pro obnovení hesla.",
-    "minLength": "Nové heslo musí mít alespoň 6 znaků.",
+    "minLength": "Nové heslo musí mít alespoň 12 znaků.",
     "mismatch": "Hesla se neshodují.",
     "updated": "Heslo bylo změněno. Nyní se můžete znovu přihlásit.",
     "backArrow": "Zpět k přihlášení",

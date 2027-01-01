@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Povezava za izterjavo je neveljavna ali je potekla.",
     "invalid": "Neveljavna ali nepopolna povezava za izterjavo.",
-    "minLength": "Novo geslo mora biti dolga vsaj 6 znakov.",
+    "minLength": "Novo geslo mora biti dolga vsaj 12 znakov.",
     "mismatch": "Gesla ne ustrezajo.",
     "updated": "Vaše geslo je bilo uspešno spremenjeno. Sedaj se lahko spet prijaviš.",
     "backArrow": "← Prijava",

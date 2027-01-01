@@ -1,5 +1,6 @@
 'use client'
 
+import { evidenceBucket, evidencePrefix, uploadPath } from '../lib/private-evidence'
 import HikeCountry from './HikeCountry'
 import { useLocale, useMessages, useTranslations } from 'next-intl'
 import { readEventPages } from '../lib/event-query-pages'
@@ -85,7 +86,7 @@ export default function RecordSubmissionForm({
   const [country, setCountry] = useState('')
   const [location, setLocation] = useState('')
   const [organizer, setOrganizer] = useState('')
-  const [isPublic, setIsPublic] = useState(!garminActivity && !initialPrivate)
+  const [isPublic, setIsPublic] = useState(!garminActivity)
   
   const [reviewEnabled, setReviewEnabled] = useState(false)
   const [reviewDraft, setReviewDraft] = useState(emptyReviewDraft)
@@ -158,11 +159,11 @@ export default function RecordSubmissionForm({
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const { error } = await supabase.storage
-        .from('record-proofs')
+        .from(evidenceBucket)
         .upload(filePath, fileBuffer, {
           upsert: false,
           contentType: proofFile.type || 'application/octet-stream',
-          cacheControl: '3600',
+          cacheControl: '0',
         })
 
       if (!error) {
@@ -220,7 +221,6 @@ export default function RecordSubmissionForm({
       setImported({ ...result, file, id: crypto.randomUUID() })
       if (!preselectedEvent) {
         setIsOfficialEvent(false)
-        setIsPublic(false)
         setDescription(activity.name ?? '')
         setActivityDate(activityDateInBerlin(activity.start) ?? '')
       }
@@ -378,7 +378,7 @@ if (isOfficialEvent) {
       } else if (proofFile) {
         const fileExt = proofFile.name.split('.').pop()?.toLowerCase() ?? 'file'
         const safeExt = fileExt.replace(/[^a-z0-9]/g, '') || 'file'
-        const filePath = `record-${hikerId}/${session.user.id}-${Date.now()}.${safeExt}`
+        const filePath = uploadPath('record', session.user.id, safeExt)
 
         const uploadError = await uploadRecordProof(filePath, proofFile)
 
@@ -398,11 +398,7 @@ if (isOfficialEvent) {
           return
         }
 
-        const { data: publicUrlData } = supabase.storage
-          .from('record-proofs')
-          .getPublicUrl(filePath)
-
-        proofImageUrl = publicUrlData.publicUrl
+        proofImageUrl = evidencePrefix + filePath
       } else {
         return
       }
@@ -587,10 +583,10 @@ if (isOfficialEvent) {
       {!garminActivity && <div className="flex gap-3 mb-4">
   <button
     type="button"
-    onClick={() => setIsOfficialEvent(true)}
+    aria-pressed={isOfficialEvent} onClick={() => setIsOfficialEvent(true)}
     className={`rounded-xl px-4 py-2 text-sm ${
       isOfficialEvent
-        ? 'uhl-selected'
+        ? 'bg-amber-300/20 text-amber-100 ring-1 ring-inset ring-amber-300/45'
         : 'bg-white/10 text-white'
     }`}
   >
@@ -599,10 +595,10 @@ if (isOfficialEvent) {
 
   <button
     type="button"
-    onClick={() => setIsOfficialEvent(false)}
+    aria-pressed={!isOfficialEvent} onClick={() => setIsOfficialEvent(false)}
     className={`rounded-xl px-4 py-2 text-sm ${
       !isOfficialEvent
-        ? 'uhl-selected'
+        ? 'bg-emerald-300/20 text-emerald-100 ring-1 ring-inset ring-emerald-300/45'
         : 'bg-white/10 text-white'
     }`}
   >

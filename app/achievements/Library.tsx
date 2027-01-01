@@ -31,10 +31,11 @@ export default function Library({
   const [draft, share] = useState<Owned>()
   const [error, warn] = useState(false)
   const [full, expand] = useState(false)
+  const [allEarned, setAllEarned] = useState(false)
   const compact = !!profile && (!library || !full)
   const earned = items?.flatMap((a) => a.awards.map((w) => ({ ...a, awards: [w] }))) ?? []
   const summary = profile && !library ? publicProfilePreview(earned) : earned.slice(0, 4)
-  const preview = full ? earned : summary
+  const preview = (allEarned || full) ? [...summary, ...earned.filter(entry => !summary.includes(entry))] : summary
   const [viewer, setViewer] = useState<string>()
   const [ownId, setOwnId] = useState<number | null>(null)
   // Public profiles render on the server, but the active session lives in the browser.
@@ -203,6 +204,11 @@ export default function Library({
           <h2>
             {t.title} · {earned.length.toLocaleString(lang)}
           </h2>
+          {compact && !full && earned.length > summary.length && (
+            <button type="button" aria-expanded={allEarned} onClick={() => setAllEarned(!allEarned)}>
+              {allEarned ? labels.less : labels.all}
+            </button>
+          )}
           {(library || ownId === profile) && (
             <button
               type="button"

@@ -1,6 +1,6 @@
 import type { Language } from '@/i18n/language-register'
 const labels: Record<Language, string> = {
-  de: 'Alle anzeigen|Weniger|Seltenheit',
+  de: 'Alle anzeigen|Weniger anzeigen|Seltenheit',
   en: 'Show all|Show less|Rarity',
   fr: 'Tout afficher|Réduire|Rareté',
   nl: 'Alles tonen|Minder|Zeldzaamheid',

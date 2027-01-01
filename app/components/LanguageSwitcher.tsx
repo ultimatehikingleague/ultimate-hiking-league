@@ -45,6 +45,7 @@ export default function LanguageSwitcher({ className = '', compact = false, prev
   const { manual, contextual, browser } = preview ? { ...preview, contextual: false } : preference
   const explicit = preview ? Boolean(preview.explicit) : Boolean(prefixed)
   const choices = preview ? [...publishedLanguages, ...pilotLanguages] : locales
+  const [menuOpened, setMenuOpened] = useState(false)
   const [query, setQuery] = useState('')
   const visible = [...choices]
     .sort((a, b) => names[a].name.localeCompare(names[b].name, 'en', { sensitivity: 'base' }))
@@ -111,6 +112,7 @@ export default function LanguageSwitcher({ className = '', compact = false, prev
   const row = 'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-200 disabled:opacity-60 md:min-h-9'
   return (
     <details ref={details} onToggle={event => {
+        setMenuOpened(event.currentTarget.open)
         if (!event.currentTarget.open) setQuery('')
       }} className={`group relative z-30 w-fit max-w-full text-stone-100 ${className}`}
       onKeyDown={event => {
@@ -140,7 +142,7 @@ export default function LanguageSwitcher({ className = '', compact = false, prev
           <output className="text-xs tabular-nums text-stone-400">{visible.length}/{choices.length}</output>
         </label>
         <div key={query} className="uhl-language-list min-h-0 overflow-y-auto overscroll-contain">
-        {visible.map(choice => (
+        {menuOpened && visible.map(choice => (
           <button key={choice} type="button" className={row + (choice === locale ? ' bg-amber-200/10 font-semibold text-amber-200' : '')} lang={names[choice].tag} translate="no"
             disabled={!hydrated || pending} aria-current={choice === locale}
             onClick={() => choose(choice)}>

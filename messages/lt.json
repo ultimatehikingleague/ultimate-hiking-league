@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Išieškojimo nuoroda netinkama arba nebegalioja.",
     "invalid": "Netinkamas arba neišsamus atsigavimo ryšys.",
-    "minLength": "Naujas slaptažodis turi būti ne mažiau kaip 6 simbolių ilgio.",
+    "minLength": "Naujas slaptažodis turi būti ne mažiau kaip 12 simbolių ilgio.",
     "mismatch": "Slaptažodžiai neatitinka.",
     "updated": "Jūsų slaptažodis buvo sėkmingai pakeistas. Dabar galite vėl prisijungti.",
     "backArrow": "← Prisijungti",
