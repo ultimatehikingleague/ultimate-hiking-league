@@ -1,5 +1,6 @@
 'use client'
 
+import { collectionLabels } from '../achievements/collectionLabels'
 import Library from '../achievements/Library'
 import Stars from '../achievements/Stars'
 import { invalidateOwnRankingProfile, rememberOwnRankingProfile } from '../lib/own-ranking-profile'
@@ -295,7 +296,7 @@ export default function AccountPage() {
   const selectedSeasonKm = selectedSeason?.season_km ?? 0
   const selectedSeasonElevation = selectedSeason?.season_elevation_gain ?? 0
 
-  const displayedRecords = useSeason && pickedSeasonYear!==0
+  const displayedRecords = useSeason && !!pickedSeasonYear
     ? records.filter(record => record.activity_date?.slice(0, 4) === String(pickedSeasonYear??selectedSeasonYear))
     : records
   const [elevationPerKm, setElevationPerKm] = useState<number | null>(null)
@@ -399,7 +400,7 @@ export default function AccountPage() {
         setSkyscraperRank(ranks.skyscraper)
         setSkyscraperUnavailable(ranks.skyscraperUnavailable)
 
-        const { data: recordRows, error: recordsError } = await supabase
+        const recordPage = (offset: number) => supabase
           .from('records')
           .select(
             'id, event_id, event_master_id, is_public, event_distance_id, distance_km, time_hours, avg_speed, activity_date, division, record_status, verified, time_text, record_source, is_corrected, elevation_gain, custom_title, custom_location, custom_country, garmin_verified, garmin_record_attributions(device_model), custom_description'
@@ -407,6 +408,17 @@ export default function AccountPage() {
           .eq('hiker_id', currentHiker.id)
           .order('activity_date', { ascending: false })
 
+          .order('id', { ascending: false })
+          .range(offset, offset + 499)
+        const { data: recordRows, error: recordsError } = await recordPage(0)
+        if (recordRows) {
+          while (recordRows.length && recordRows.length % 500 === 0) {
+            const next = await recordPage(recordRows.length)
+            if (next.error) throw next.error
+            if (!next.data.length) break
+            recordRows.push(...next.data)
+          }
+        }
         if (recordsError || !recordRows || recordRows.length === 0) {
           setRecords([])
           setLoading(false)
@@ -1131,6 +1143,10 @@ export default function AccountPage() {
             )}
           </div>
 
+          <div className="my-5">
+            <RecordSubmissionPanel hikerId={hiker.id} onPublished={() => setRecordRefresh(value => value + 1)} />
+          </div>
+
           <ProfileStats person={hiker.id} division={hiker.division} weekly={weekly} divRank={divisionRank} sky={skyscraperRank} refresh={recordRefresh} selectYear={setPickedSeasonYear}>
           {seasonYears.length > 1 ? (
             <div className="mt-5">
@@ -1267,10 +1283,9 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="mb-5">
-            <RecordSubmissionPanel hikerId={hiker.id} onPublished={() => setRecordRefresh(value => value + 1)} />
-          </div>
-
+          {!!pickedSeasonYear && <button className="mb-4 text-amber-200" type="button" onClick={() => setPickedSeasonYear(0)}>
+            {t('myRecords')} · {collectionLabels(locale).all} ({records.length})
+          </button>}
           <div className="space-y-4">
             {displayedRecords.length === 0 ? (
               <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-stone-400">

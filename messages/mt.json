@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Ir-rabta ta' rkupru hija invalida jew skadiet.",
     "invalid": "Link ta' rkupru invalidu jew mhux kompluta.",
-    "minLength": "Il-password il-ġdida għandha tkun twila mill-inqas 6 karattri.",
+    "minLength": "Il-password il-ġdida għandha tkun twila mill-inqas 12 karattri.",
     "mismatch": "Il-passwords ma jaqblux.",
     "updated": "Il-password tiegħek inbidlet b'suċċess. Issa tista' terġa' tiffirma.",
     "backArrow": "← Idħol",

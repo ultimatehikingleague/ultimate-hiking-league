@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "The recovery link is invalid or has expired.",
     "invalid": "Invalid or incomplete recovery link.",
-    "minLength": "The new password must be at least 6 characters long.",
+    "minLength": "The new password must be at least 12 characters long.",
     "mismatch": "The passwords do not match.",
     "updated": "Your password was changed successfully. You can now sign in again.",
     "backArrow": "Back to sign-in",

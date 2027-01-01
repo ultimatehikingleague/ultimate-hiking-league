@@ -49,7 +49,7 @@ export default function EventEntry({ children, className }: { children: ReactNod
       </Link>
     )
   return (
-    <Link href="/events" className={classes}>
+    <Link href="/events" prefetch={false} className={classes}>
       {children}
       <Pending />
     </Link>

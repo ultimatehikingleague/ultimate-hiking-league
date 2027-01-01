@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Veza za povratak je neispravna ili je istekla.",
     "invalid": "Neispravna ili nepotpuna veza za oporavak.",
-    "minLength": "Nova lozinka mora biti najmanje 6 znakova.",
+    "minLength": "Nova lozinka mora biti najmanje 12 znakova.",
     "mismatch": "Lozinke se ne poklapaju",
     "updated": "Vaša lozinka je uspješno izmijenjena. Sada se možete opet prijaviti.",
     "backArrow": "← Prijava",

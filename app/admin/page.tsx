@@ -1,13 +1,12 @@
 'use client'
 
-import CorrectionCard, {ArchivedProofs, type RecordCorrection} from './CorrectionCard'
+import CorrectionCard, {PrivateEvidence, ArchivedProofs, type RecordCorrection} from './CorrectionCard'
 
 import { readEventPages } from '../lib/event-query-pages'
 
 import DashboardEvents from './events/DashboardEvents'
 import PrivateScreenshotProof from '../components/PrivateScreenshotProof'
 import { privateScreenshotPaths, privateScreenshotPrefix } from '../lib/activity/screenshot-proof'
-import { screenshotProofPrefix, screenshotProofUrls } from '../lib/activity/screenshot'
 import { ActivityOriginal } from '../components/ActivityImportPreview'
 import { eligibility } from '../lib/activity/normalize'
 
@@ -948,6 +947,14 @@ export default function AdminPage() {
         status: 'approved',
         reviewed_at: new Date().toISOString(),
       }
+      if (submission.submission_type === 'official_event' && draft.submission_type === 'private') {
+        const {error} = await supabase.rpc('uhl_approve_as_private', {p_id:submission.id,p_review:review})
+        if (error) throw error
+        setRecordSubmissions(prev => prev.map(item => item.id === submission.id
+          ? {...item,...review,event_master_id:null,record_source:submission.record_source} : item))
+        setPageMessage('Als private Wanderung genehmigt.')
+        return
+      }
       const { error: recordError } = await supabase.from('records').insert(record)
       if (recordError) {
         setPageMessage(`Fehler beim Schreiben in records: ${recordError.message}`)
@@ -1281,14 +1288,7 @@ export default function AdminPage() {
 
                       <div className="mt-2 text-sm text-stone-200">
                         {claim.proof_url ? (
-                          <a
-                            href={claim.proof_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-medium text-white underline underline-offset-4 transition hover:text-stone-300"
-                          >
-                            Nachweis öffnen
-                          </a>
+                          <PrivateEvidence reference={claim.proof_url} owner={claim.user_id} kind="claim"/>
                         ) : (
                           '—'
                         )}
@@ -1462,7 +1462,14 @@ export default function AdminPage() {
                         </div>
 
                         <div className="space-y-3">
-                          {submission.submission_type === 'official_event' ? (
+                          {submission.status === 'pending' && submission.submission_type === 'official_event' && !submission.garmin_source_key && (
+                            <label className="flex items-center gap-3 rounded-xl border border-amber-300/40 p-3 text-amber-100">
+                              <input type="checkbox" checked={draft.submission_type === 'private'}
+                                onChange={e => updateSubmissionDraft(submission.id, 'submission_type', e.target.checked ? 'private' : 'official_event')} />
+                              Als private Wanderung ohne Veranstaltungszuordnung werten. Sichtbarkeit bleibt erhalten.
+                            </label>
+                          )}
+                          {draft.submission_type === 'official_event' ? (
                             <div>
                               <label className="mb-2 block text-sm text-stone-300">
                                 Name des offiziellen Events
@@ -1521,7 +1528,7 @@ export default function AdminPage() {
                               />
                             </div>
 
-                            {submission.submission_type === 'official_event' ? (
+                            {draft.submission_type === 'official_event' ? (
                               <div className="grid gap-3 md:grid-cols-2">
                                 <div>
                                   <label className="mb-2 block text-sm text-stone-300">
@@ -1739,22 +1746,7 @@ export default function AdminPage() {
                                 <PrivateScreenshotProof key={path} path={path} index={index} />
                               ))}
                             </div>
-                          ) : submission.proof_image_url?.startsWith(screenshotProofPrefix) ? (
-                            <ul className="space-y-2">
-                              {screenshotProofUrls(submission.proof_image_url).map((url, index) => (
-                                <li key={url}><a href={url} target="_blank" rel="noreferrer" className="text-sm text-white underline">
-                                  Original-Screenshot {index + 1} öffnen
-                                </a></li>
-                              ))}
-                            </ul>
-                          ) : <a
-                            href={submission.proof_image_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-block text-sm font-medium text-white underline underline-offset-4 transition hover:text-stone-300"
-                          >
-                            Nachweis öffnen
-                          </a>}
+                          ) : <PrivateEvidence reference={submission.proof_image_url} owner={submission.user_id} kind="record"/>}
                         </div>
 
                         {(draft.admin_note || submission.reviewed_at) && (
@@ -1788,7 +1780,7 @@ export default function AdminPage() {
                         {actionLoadingKey ===
                         `submission-approve-${submission.id}`
                           ? 'Wird verarbeitet…'
-                          : submission.garmin_source_key && submission.submission_type === 'private' ? 'Privat genehmigen' : 'Anpassen & genehmigen'}
+                          : draft.submission_type === 'private' ? 'Privat genehmigen' : 'Anpassen & genehmigen'}
                       </button>
 
                       <button

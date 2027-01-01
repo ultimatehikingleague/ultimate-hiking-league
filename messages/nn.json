@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Gjenopprettingslenkja er ugyldig eller har gått ut på dato.",
     "invalid": "Ugyldig eller ufullstendig gjenopprettingslenkje.",
-    "minLength": "Det nye passordet må vera minst 6 teikn langt.",
+    "minLength": "Det nye passordet må vera minst 12 teikn langt.",
     "mismatch": "Passorda er ikkje like.",
     "updated": "Passordet vart endra. Du kan no logga inn på nytt.",
     "backArrow": "← Logg inn",

@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Link do odzyskiwania dostępu jest nieprawidłowy lub wygasł.",
     "invalid": "Link do odzyskiwania dostępu jest nieprawidłowy lub niekompletny.",
-    "minLength": "Nowe hasło musi mieć co najmniej 6 znaków.",
+    "minLength": "Nowe hasło musi mieć co najmniej 12 znaków.",
     "mismatch": "Hasła się nie zgadzają.",
     "updated": "Hasło zostało zmienione. Możesz się ponownie zalogować.",
     "backArrow": "Wróć do logowania",

@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "L' enllaç de recuperació no és vàlid o ha caducat.",
     "invalid": "Enllaç de recuperació no vàlid o incomplet.",
-    "minLength": "La nova contrasenya ha de tenir com a mínim 6 caràcters de llarg.",
+    "minLength": "La nova contrasenya ha de tenir com a mínim 12 caràcters de llarg.",
     "mismatch": "Les contrasenyes no coincideixen.",
     "updated": "La vostra contrasenya s' ha canviat correctament. Ara pots tornar a connectar-te.",
     "backArrow": "← Inicia la sessió",

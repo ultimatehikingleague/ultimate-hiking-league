@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "A ligação de recuperação é inválida ou expirou.",
     "invalid": "A ligação de recuperação é inválida ou está incompleta.",
-    "minLength": "A nova palavra-passe deve ter pelo menos 6 caracteres.",
+    "minLength": "A nova palavra-passe deve ter pelo menos 12 caracteres.",
     "mismatch": "As palavras-passe não coincidem.",
     "updated": "A palavra-passe foi alterada. Já pode voltar a iniciar sessão.",
     "backArrow": "← Iniciar sessão",

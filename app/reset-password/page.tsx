@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
     e.preventDefault()
     setMessage('')
 
-    if (password.length < 6) {
+    if (Array.from(password).length < 12) {
       setMessage('minLength')
       return
     }

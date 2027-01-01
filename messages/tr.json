@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "İyileşme bağlantısı geçersiz veya sona erdi.",
     "invalid": "Yıkımlı veya eksik kurtarma bağlantısı.",
-    "minLength": "Yeni şifre en azından 6 karakter uzun.",
+    "minLength": "Yeni şifre en azından 12 karakter uzun.",
     "mismatch": "Şifre eşleşmiyor.",
     "updated": "Şifreniz başarıyla değiştirildi. Şimdi tekrar kaydolabilirsiniz.",
     "backArrow": "← Giriş yap",

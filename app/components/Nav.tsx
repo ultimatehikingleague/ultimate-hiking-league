@@ -25,6 +25,7 @@ function NavItem({ href, title, subtitle, active, fixedTitle, eventEntry, emblem
   const Entry = eventEntry ? EventEntry : Link
   return (
     <Entry
+      prefetch={false}
       href={href}
       className={`group min-w-0 rounded-2xl border px-3 ${emblem ? "py-2 xl:py-4" : "py-4"} text-center [overflow-wrap:anywhere] transition-all duration-300 ${
         active

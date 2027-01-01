@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useState} from 'react'
+import {evidenceLocation, type Kind} from '../lib/private-evidence'
 import {supabase} from '../lib/supabase'
 import {ActivityOriginal} from '../components/ActivityImportPreview'
 import type {SubmittedActivity} from '../lib/activity/compare'
@@ -44,19 +45,32 @@ const fields=[
 const input='min-w-0 w-full rounded-xl border border-white/15 bg-stone-950 p-2 text-sm text-white disabled:opacity-60'
 const btn='rounded-xl border border-amber-300/40 px-4 py-2 text-sm text-amber-200 disabled:opacity-50'
 function FileView({bucket,path,index}:{bucket:string;path:string;index:number}){
+ const [download,setDownload]=useState(false)
  const [url,setUrl]=useState(''),[error,setError]=useState(false),[pdf,setPdf]=useState(false)
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url])
  async function open(){
   try{
    const {data}=await supabase.storage.from(bucket).download(path)
-   if(!data||!['application/pdf','image/jpeg','image/webp','image/png'].includes(data.type))throw Error()
-   setPdf(data.type==='application/pdf');setUrl(URL.createObjectURL(data));setError(false)
+   if(!data)throw Error()
+   const safe=['application/pdf','image/jpeg','image/webp','image/png'].includes(data.type)
+   setDownload(!safe)
+   setPdf(data.type==='application/pdf');setUrl(URL.createObjectURL(safe?data:new Blob([data],{type:"application/octet-stream"})));setError(false)
   }catch{setError(true)}
  }
  return <div><button className={btn} onClick={()=>url?setUrl(''):open()}>Nachweis {index+1} · {path.split('.').pop()?.toUpperCase()} {url?'schließen':'öffnen'}</button>
  {error&&<p role="alert">Nachweis technisch nicht verfügbar oder Zugriff verweigert.</p>}
- {url&&<><a className="ml-3 text-amber-200" target="_blank" rel="noopener noreferrer" href={url}>Vergrößern ↗</a>
+ {url&&download&&<a href={url} download="Nachweis.bin">Originaldatei herunterladen</a>}
+ {url&&!download&&<><a className="ml-3 text-amber-200" target="_blank" rel="noopener noreferrer" href={url}>Vergrößern ↗</a>
  {pdf?<iframe title="Nachweis" className="h-96 w-full" src={url}/>:<img className="max-h-96 max-w-full" src={url} alt="Leistungsnachweis"/>}</>}</div>
+}
+export function PrivateEvidence({reference,owner,kind}:{reference:string;owner:string;kind:Kind}) {
+ if(!reference)return <p>Kein Nachweis hinterlegt.</p>
+ const refs=reference.startsWith(screenshotProofPrefix)?screenshotProofUrls(reference):[reference]
+ if(!refs.length)return <p>Nachweis technisch nicht verfügbar.</p>
+ return <>{refs.map((src,i)=>{
+   const loc=evidenceLocation(src,kind,owner)
+   return loc ? <FileView key={loc.bucket+loc.path} {...loc} index={i}/> : <p key={i}>Nachweis technisch nicht verfügbar.</p>
+ })}</>
 }
 export function Proofs({reference,owner,original}:{reference?:string|null;owner:string;original?:Context['submission']}){
  if(!reference)return <p>{original?'Kein Originalnachweis verfügbar.':'Keine zusätzlichen Nachweise eingereicht.'}</p>
@@ -67,17 +81,10 @@ export function Proofs({reference,owner,original}:{reference?:string|null;owner:
  else if(reference.startsWith('correction-private:')){
   bucket='correction-proofs';const key=reference.slice(19)
   if(key.startsWith(owner+'/')&&!key.includes('..'))paths=[key]
- }else{
-  for(const src of reference.startsWith(screenshotProofPrefix)?screenshotProofUrls(reference):[reference]){
-   try{const u=new URL(src), prefix='/storage/v1/object/public/record-proofs/'
-    if(u.pathname.startsWith(prefix)){
-     const key=decodeURIComponent(u.pathname.slice(prefix.length))
-     if(!original && key.startsWith('record-corrections/'))bucket='correction-proofs'
-     if(!key.includes('..'))paths.push(key)
-    }
-   }catch{/* No arbitrary external proof links. */}
-  }
- }
+ }else if(!original && reference.includes('/record-proofs/record-corrections/')){
+  const loc=evidenceLocation(reference,'record',owner)
+  if(loc?.path.startsWith('record-corrections/')){bucket='correction-proofs';paths=[loc.path]}
+ }else return <PrivateEvidence reference={reference} owner={owner} kind="record"/>
  return paths.length?<><p>Dateien · {paths.length}</p>{paths.map((path,i)=><FileView key={path} path={path} index={i} bucket={bucket}/>)}</>:<p>Nachweis technisch nicht verfügbar.</p>
 }
 export function ArchivedProofs({request:c}:{request:RecordCorrection}){

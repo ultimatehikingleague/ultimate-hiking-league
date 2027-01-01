@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Palautuslinkki on virheellinen tai vanhentunut.",
     "invalid": "Palautuslinkki on virheellinen tai puutteellinen.",
-    "minLength": "Uudessa salasanassa on oltava vähintään 6 merkkiä.",
+    "minLength": "Uudessa salasanassa on oltava vähintään 12 merkkiä.",
     "mismatch": "Salasanat eivät täsmää.",
     "updated": "Salasana vaihdettiin. Voit nyt kirjautua uudelleen.",
     "backArrow": "← Kirjaudu sisään",

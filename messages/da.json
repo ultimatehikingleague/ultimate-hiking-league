@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Gendannelseslinket er ugyldigt eller udløbet.",
     "invalid": "Gendannelseslinket er ugyldigt eller ufuldstændigt.",
-    "minLength": "Den nye adgangskode skal indeholde mindst 6 tegn.",
+    "minLength": "Den nye adgangskode skal indeholde mindst 12 tegn.",
     "mismatch": "Adgangskoderne er ikke ens.",
     "updated": "Din adgangskode er ændret. Du kan nu logge ind igen.",
     "backArrow": "← Log ind",

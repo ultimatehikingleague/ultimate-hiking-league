@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "El enlace de recuperación no es válido o ha caducado.",
     "invalid": "Enlace de recuperación no válido o incompleto.",
-    "minLength": "La nueva contraseña debe tener al menos 6 caracteres.",
+    "minLength": "La nueva contraseña debe tener al menos 12 caracteres.",
     "mismatch": "Las contraseñas no coinciden.",
     "updated": "Has cambiado la contraseña. Ya puedes volver a iniciar sesión.",
     "backArrow": "Volver al inicio de sesión",

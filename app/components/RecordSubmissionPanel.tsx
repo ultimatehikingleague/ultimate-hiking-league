@@ -36,7 +36,7 @@ export default function RecordSubmissionPanel({ hikerId, onPublished }: { hikerI
         </p>
       )}
       {entry === 'closed' && (
-        <button type="button" className={button} onClick={() => {
+        <button type="button" className="uhl-action uhl-primary w-full sm:w-auto" onClick={() => {
           setSubmitted(null)
           setEntry('choose')
         }}>{submitted ? t('addAnotherHike') : t('addAHike')}</button>

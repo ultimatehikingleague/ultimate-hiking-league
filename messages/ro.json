@@ -673,7 +673,7 @@
   "resetPassword": {
     "expired": "Legătura de recuperare este invalidă sau a expirat.",
     "invalid": "Legătura de recuperare nevalidă sau incompletă.",
-    "minLength": "Noua parolă trebuie să fie de cel puțin 6 caractere lungi.",
+    "minLength": "Noua parolă trebuie să fie de cel puțin 12 caractere lungi.",
     "mismatch": "Parola nu se potrivește.",
     "updated": "Parola dvs. a fost modificată cu succes. Acum poţi să intri din nou.",
     "backArrow": "← Autentificare",
